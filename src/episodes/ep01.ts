@@ -72,7 +72,7 @@ export const EP01: EpisodeSpec = {
       durationInFrames: 75, // 0.0s - 2.5s
       camera: 'hook-push-in',
       focusX: -0.45,
-      speaker: 'Char 2',
+      speaker: 'Kasya',
       accentColor: '#FFD447',
       caption: 'JANGAN PENCET ITU!',
       ttsNote: '[nada panik tapi lucu] Eh eh, jangan pencet itu!',
@@ -83,7 +83,7 @@ export const EP01: EpisodeSpec = {
       durationInFrames: 75, // 2.5s - 5.0s
       camera: 'two-shot',
       focusX: 0.0,
-      speaker: 'Char 1',
+      speaker: 'Kenz',
       accentColor: '#5AD2F4',
       caption: 'EMANG KENAPA?',
       ttsNote: '[santai, penasaran] Emang kenapa sih? Aman kali.',
@@ -95,7 +95,7 @@ export const EP01: EpisodeSpec = {
       camera: 'punch-in',
       focusX: 1.35,
       focusZ: -0.6,
-      speaker: 'Char 4',
+      speaker: 'Rian',
       accentColor: '#FF6B6B',
       caption: 'LOH KOK MELEDAK?!',
       ttsNote: '<gasp> [teriak kaget] Loh kok meledak?!',

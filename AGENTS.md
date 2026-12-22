@@ -47,3 +47,4 @@ Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
 - `docs/03-voiceover-google-tts.md` — panduan lengkap tag `<...>`, `|...|`, style, & format output VO siap salin ke Google AI Studio Speech Playground.
 - `docs/04-visual-hak-cipta-monetisasi.md` — aturan skin/voxel, hak cipta, label AI, & strategi monetisasi Indonesia.
 - `docs/05-referensi-riset.md` — tautan sumber resmi (buka hanya jika perlu verifikasi update API, hak cipta, atau kebijakan monetisasi).
+- `docs/06-karakter.md` — karakteristik baku 4 karakter (nama, sifat, tipe mata, warna pupil).

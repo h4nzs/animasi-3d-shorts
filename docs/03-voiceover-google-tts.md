@@ -21,7 +21,7 @@ URL resmi: `https://aistudio.google.com/learn/text-to-speech`
 4. **Listener Backchanneling (khusus dialog 2 karakter):**
    Sisipkan `|uh-huh|`, `|wait|`, `|yeah|` di dalam kalimat Pembicara A agar Pembicara B menyelipkan reaksi bersamaan di latar belakang tanpa memotong kalimat.
 5. **Batas 2 Pembicara per Job:**
-   Satu kali generate multi-speaker hanya mendukung **maksimal 2 karakter**. Karena proyek ini punya **4 karakter**, tetapkan suara *prebuilt* (mis. dari daftar 30 suara studio seperti `Aoede`, `Puck`, `Charon`, `Fenrir`, `Kore`, `Callirrhoe`, `Leda`, `Despina`, `Sadachbia` atau Extended Voice Library) lalu generate per pasang karakter (Job 1: Char 1 & Char 2, Job 2: Char 3 & Char 4) dan gabungkan di Remotion dengan `<Sequence from={...}><Audio ... /></Sequence>`.
+   Satu kali generate multi-speaker hanya mendukung **maksimal 2 karakter**. Karena proyek ini punya **4 karakter**, tetapkan suara *prebuilt* (mis. dari daftar 30 suara studio seperti `Aoede`, `Puck`, `Charon`, `Fenrir`, `Kore`, `Callirrhoe`, `Leda`, `Despina`, `Sadachbia` atau Extended Voice Library) lalu generate per pasang karakter (Job 1: Kenz & Kasya, Job 2: Kairo & Rian) dan gabungkan di Remotion dengan `<Sequence from={...}><Audio ... /></Sequence>`.
 6. **Model:** Pilih **`gemini-3.8-flash-tts`** untuk akting komedi/dialog ekspresif; gunakan `gemini-3.8-flash-lite-tts` hanya untuk narasi datar bervolume tinggi.
 
 ## Format Output VO yang Wajib Diberikan AI Agent
@@ -29,23 +29,23 @@ Setiap kali membuat atau menyempurnakan naskah episode, agent **wajib** memberik
 
 ### Contoh Template Output Siap Copy-Paste (Ep01)
 **Job 1 — Speaker Setup (2 Pembicara):**
-- `Char 2` (Voice: `Puck` | Style: `Panicked, fast-paced, comedic urgency`)
-- `Char 1` (Voice: `Charon` | Style: `Calm, casual, slightly teasing`)
+- `Kasya` (Voice: `Puck` | Style: `Panicked, fast-paced, comedic urgency`)
+- `Kenz` (Voice: `Charon` | Style: `Calm, casual, slightly teasing`)
 
 **Transcript (salin persis ke kotak Text):**
 ```text
-Char 2: Eh eh eh! <gasp> Jangan pencet tombol merah itu! <short pause> Serius, jangan!
-Char 1: <chuckle> Emang kenapa sih? |wait| Aman kali, paling cuma bunyi doang.
+Kasya: Eh eh eh! <gasp> Jangan pencet tombol merah itu! <short pause> Serius, jangan!
+Kenz: <chuckle> Emang kenapa sih? |wait| Aman kali, paling cuma bunyi doang.
 ```
 
 **Job 2 — Speaker Setup (1-2 Pembicara):**
-- `Char 4` (Voice: `Fenrir` | Style: `Shocked, loud comedic disbelief`)
-- `Char 3` (Voice: `Aoede` | Style: `Amused, smug, playful laugh`)
+- `Rian` (Voice: `Fenrir` | Style: `Shocked, loud comedic disbelief`)
+- `Kairo` (Voice: `Aoede` | Style: `Amused, smug, playful laugh`)
 
 **Transcript (salin persis ke kotak Text):**
 ```text
-Char 4: <gasp> LOH! <shout> KOK MELEDAK?!
-Char 3: <laugh> <short pause> Udah dibilangin juga!
+Rian: <gasp> LOH! <shout> KOK MELEDAK?!
+Kairo: <laugh> <short pause> Udah dibilangin juga!
 ```
 
 ## Tips Praktis
