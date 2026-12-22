@@ -104,33 +104,48 @@ export function createCozyRoomEnvironment(): ExtraEnvironment {
   return { root, dispose: () => disposeGroup(root) };
 }
 
-/** Gang kota malam: dinding bata gelap, neon, lampu jalan, genangan air. */
+/** Gang kota malam: lorong sempit, neon di dalam frame, skyline + jendela menyala, lampu jalan, genangan. */
 export function createNightStreetEnvironment(): ExtraEnvironment {
   const root = new THREE.Group();
 
-  root.add(box(7, 0.1, 8, '#1F2937', 0, -0.05, 0)); // aspal
-  root.add(box(0.4, 5.5, 8, '#111827', -2.7, 2.75, 0)); // dinding kiri
-  root.add(box(0.4, 5.5, 8, '#1F2937', 2.8, 2.75, 0)); // dinding kanan
-  root.add(box(7, 7, 0.3, '#0B1120', 0, 3.5, -4.2)); // dinding belakang
+  // Aspal memanjang sampai kaki skyline; lorong dibuka di ujung belakang (tanpa dinding belakang).
+  root.add(box(7, 0.1, 11, '#1F2937', 0, -0.05, -1.5));
+  root.add(box(0.4, 5.5, 7.6, '#1B2434', -2.7, 2.75, 0)); // dinding kiri
+  const rightWall = box(0.4, 5.5, 7.6, '#222B3A', 2.8, 2.75, 0); // dinding kanan
+  root.add(rightWall);
 
-  // Genangan tipis memantulkan neon (plane datar)
-  const puddleMat = new THREE.MeshBasicMaterial({ color: '#312E81', transparent: true, opacity: 0.55 });
-  const puddle = new THREE.Mesh(new THREE.CircleGeometry(1.25, 18), puddleMat);
+  // Genangan tipis + pantulan neon datar (tanpa lighting, hemat).
+  const puddle = new THREE.Mesh(
+    new THREE.CircleGeometry(1.25, 18),
+    new THREE.MeshBasicMaterial({ color: '#312E81', transparent: true, opacity: 0.55 }),
+  );
   puddle.rotation.x = -Math.PI / 2;
   puddle.scale.set(1.6, 0.7, 1);
   puddle.position.set(0.2, 0.005, 0.75);
   root.add(puddle);
 
-  // Papan neon di dinding kanan & belakang
+  const reflection = (color: string, x: number, z: number, w: number, d: number, opacity: number) => {
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, d),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity }),
+    );
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(x, 0.01, z);
+    root.add(plane);
+  };
+  reflection('#F472B6', 1.05, -2.6, 0.55, 2.2, 0.12);
+  reflection('#22D3EE', 0.15, -2.9, 0.45, 1.8, 0.1);
+  reflection('#A3E635', -1.15, -2.7, 0.5, 2.0, 0.1);
+
+  // Papan neon menghadap kamera, di depan skyline agar terbaca di frame 9:16.
   const neon1 = createNeonSign('#F472B6', '#22D3EE');
-  neon1.position.set(2.56, 2.6, 0.2);
-  neon1.rotation.y = -Math.PI / 2;
-  neon1.scale.setScalar(1.1);
+  neon1.position.set(1.35, 2.75, -4.35);
+  neon1.scale.setScalar(0.95);
   root.add(neon1);
 
   const neon2 = createNeonSign('#A3E635', '#FACC15');
-  neon2.position.set(-0.6, 3.05, -4.0);
-  neon2.scale.setScalar(1.0);
+  neon2.position.set(-1.45, 2.95, -4.35);
+  neon2.scale.setScalar(0.95);
   root.add(neon2);
 
   // Lampu jalan: tiang + kepala lampu + kerucut cahaya
@@ -149,20 +164,30 @@ export function createNightStreetEnvironment(): ExtraEnvironment {
   cone.position.set(-1.0, 1.7, 0.9);
   root.add(pole, arm, head, glow, cone);
 
-  // Siluet gedung jauh di belakang
+  // Skyline jauh: warna lebih terang dari langit (#0B1120) + jendela menyala deterministik.
   const skyline = [
-    [-2.1, 2.4, 1.1, '#0F172A'],
-    [-0.9, 3.2, 1.5, '#111827'],
-    [0.5, 2.7, 1.2, '#0F172A'],
-    [1.8, 3.8, 1.6, '#111827'],
-    [3.0, 2.2, 1.0, '#0F172A'],
+    [-2.85, 3.1, 1.35, '#1E293B'],
+    [-1.55, 4.5, 1.25, '#1E3A5F'],
+    [-0.3, 3.7, 1.2, '#1E293B'],
+    [0.95, 5.0, 1.35, '#273449'],
+    [2.25, 3.4, 1.55, '#1E3A5F'],
   ] as const;
-  skyline.forEach(([x, h, w, c]) => {
-    root.add(box(w, h, 0.4, c, x, h / 2 + 0.1, -4.5));
-    for (let r = 0; r < 3; r++) {
+  const litColors = ['#FDE68A', '#93C5FD', '#FCA5A5'] as const;
+
+  skyline.forEach(([x, h, w, c], bi) => {
+    const zCenter = -5.8;
+    const frontZ = zCenter + 0.26;
+    root.add(box(w, h, 0.5, c, x, h / 2, zCenter));
+
+    const rows = Math.max(3, Math.floor((h - 0.9) / 0.58));
+    for (let r = 0; r < rows; r++) {
       for (let k = 0; k < 2; k++) {
-        const win = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.18), basic(r % 2 === k ? '#FDE68A' : '#334155'));
-        win.position.set(x - w * 0.22 + k * w * 0.44, 0.5 + r * 0.55, -4.29);
+        const lit = (bi + r * 2 + k) % 3 !== 0;
+        const win = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.14, 0.2),
+          basic(lit ? litColors[(bi + r + k) % 3] : '#334155'),
+        );
+        win.position.set(x - w * 0.22 + k * w * 0.44, 0.55 + r * 0.58, frontZ);
         root.add(win);
       }
     }

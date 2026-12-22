@@ -87,6 +87,14 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Setelah menambah/mengupdate skill: cek `skills-lock.json`, daftar di docs/10, jangan pasang skill YAML rusak/bentrok nama; catat pelajaran bila non-trivial.
 - [ ] Jika symlink memori hilang: `ln -sfn ../../skills/animasi-3d-shorts .agents/skills/animasi-3d-shorts`; `.agents/` memang gitignored, skill sumber ada di `skills/`.
 
+## 4f. QA ekspor foto & video (LabReel/lab)
+- [ ] Cek multi-frame still `--scale=0.5` atau keyframe full dulu sebelum render video; file bernama `element-<frame>.jpeg` di direktori tanpa ekstensi.
+- [ ] Cek frame batas hard cut (x9/x0) dan caption pop di contact sheet; tidak ada sisa objek/caption shot sebelumnya.
+- [ ] `ffprobe`: codec H.264, `yuv420p`, dimensi genap, 30 fps, jumlah frame = durasi yang diminta; draft `--scale=0.5 --crf=28` (jangan 0.667).
+- [ ] Full-res JPEG minimal 1 keyframe per shot sudah dilihat langsung (bukan hanya percaya log) dan ukurannya 1080x1920.
+- [ ] Warning `THREE.Clock` dari internal R3F/three dicatat sebagai non-blocking; tidak ada warning kode proyek sendiri (delayRender/timeout).
+- [ ] Perbarui contact sheet lama bila aset berubah (mis. `out/lab/sheet-env.jpg` setelah perbaikan nightStreet).
+
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
 - [ ] Temuan baru ditambahkan ke `docs/agent-dataset/lessons.jsonl` + `experiments.md` bila perlu.

@@ -153,6 +153,26 @@ Pelajarannya yang sudah matang diringkas ke `lessons.jsonl` dengan ID terkait.
 - **Output docs/dataset:** `docs/10-skill-review.md` (peta 15 gaya, provenance & isi skill terpasang, override aturan proyek, backlog 9 ide, perawatan, sumber); 8 pelajaran baru L-097..L-104 (total 104); playbook bagian 20; checklist QA 4e; README tabel + sesi 09; AGENTS menautkan docs/10 + skill memori; docs/01 memperbarui daftar Tools & Skill Pendamping.
 - **Keputusan:** skill lokal tetap referensi; skill resmi Remotion/Three.js/ffmpeg/video-design dipakai sebagai rujukan saat menulis scene/render; belum ada ide backlog yang dirender di sesi ini. Tidak commit/push (belum diminta). Batasan: `video-design` merujuk tool yang tidak terpasang (pakai prinsip saja); `ffmpeg` skill ada flag scanner tapi Markdown-only; 4 query riset Tvly sesi 07 masih belum terisi.
 
+## Sesi 10 — Perbaikan nightStreet & ekspor foto/video LabReel (2026-12-23)
+
+- **Tujuan:** menindaklanjuti izin user untuk commit lalu melanjutkan eksperimen ekspor (foto/video) yang bermanfaat; sekaligus memperbaiki known issue `nightStreet`.
+- **Perbaikan nightStreet (`extra.ts`):** dinding belakang solid di z=-4.2 dihapus (sebelumnya menutupi skyline), disisakan dinding samping; skyline dipindah ke z=-5.8 dengan 3 warna gedung + jendela menyala deterministik; neon pink/cyan ke (1.35,2.75,-4.35) dan lime/kuning ke (-1.45,2.95,-4.35) scale .95 menghadap kamera (sebelumnya x=2.56 di luar FOV horizontal 9:16); ditambah 3 plane refleksi neon transparan tipis di aspal. Dicek lewat `EnvLab` (`out/lab/env-nightStreet.jpeg`, 28,3 dtk) dan `LabReel` shot 4: kedua neon masuk frame, skyline + jendela terbaca, karakter tetap jelas; `out/lab/sheet-env.jpg` diperbarui.
+- **Mini-reel `LabReel` (`src/scenes/LabReelScene.tsx`, 300f = 10 dtk, 5 shot x 60f):** memakai aset lab tanpa menyentuh EP01/OfficeDemo.
+  1. `JAM 2 PAGI.` — Kasya (`shy`/`blush`) di cozyRoom.
+  2. `IDE BELUM SELESAI.` — Kenz (`think`) di cafe.
+  3. `JANGAN PENCET ITU!` — Kairo (`point`/`shock`) di studioButton (tombol merah).
+  4. `KENAPA DIPENCET?!` — Kairo (`panic`/`shock`) di nightStreet yang sudah diperbaiki.
+  5. `KANTOR NUNGGU.` — Rian (`slump`/`sad`) di studioDesk (meja, mug, kursi ungu).
+  Semua pose/face diterapkan sinkron per `localFrame`; rig dimuat sekali via `useReelRigs` (delayRender/continueRender/cancelRender); world di-dispose saat ganti shot; caption memakai `Captions` placement bottom; kamera push-in halus `Easing.out(cubic)`.
+- **Ekspor yang dilakukan:**
+  - Multi-frame checkpoint scale .5: `npx remotion render src/index.ts LabReel out/reel-check --frames=20,80,140,200,260 --image-format=jpeg --scale=0.5` → ~41 dtk, 5 file `element-020.jpeg` dst; semua shot terbaca.
+  - **Video draft:** `npx remotion render src/index.ts LabReel out/lab-reel-draft.mp4 --scale=0.5 --crf=28` → **3m17s**, **361,9 KB**, H.264, 540x960, 30fps, yuv420p, 300 frame, 10,0 dtk. ffprobe lolos. Warning `THREE.Clock deprecated` berasal dari internal R3F/three (bukan kode proyek).
+  - **Contact sheet:** `out/lab-reel/sheet-draft.jpg` (frame 15/75/135/195/255) dan `out/lab-reel/sheet-cuts.jpg` (59/60/119/120/239/240/299) — hard cut dan caption pop bersih, tidak ada sisa frame sebelumnya.
+  - **Foto full 1080x1920:** `npx remotion render src/index.ts LabReel out/lab-reel/full --frames=20,80,140,200,260 --image-format=jpeg` → **36,7 dtk**, 5 JPEG master `element-020/080/140/200/260.jpeg` (66–94 KB); sudah dicek 1080x1920 dan dilihat langsung.
+- **Temuan:** FOV horizontal portrait sempit (L-105); benchmark ekspor (L-106); pola multi-shot hemat (L-107). `THREE.Clock` warning tidak mengganggu output.
+- **Keputusan:** `LabReel` disimpan sebagai komposisi lab siap pakai (bukan episode produksi); `nightStreet` dinyatakan siap dipakai; ekspor berikutnya ide `--scale=0.75` vs `0.5` untuk draft dan render final 1080x1920 LabReel bila diperlukan.
+- **Output docs/dataset:** `docs/09-lab-aset-visual.md` (status nightStreet + bagian 7 LabReel & ekspor), pelajaran L-105..L-107 (total 107), playbook bagian 10 & 21, checklist 4f, README sesi 10, AGENTS, `skills/animasi-3d-shorts/SKILL.md`. Validasi `npm run validate:dataset` & `npm run typecheck` lolos.
+
 ## Ide eksperimen berikutnya (belum dicoba)
 
 - Wide shot group di 9:16 dengan komposisi bertingkat (2 baris/depth) agar karakter lebih besar daripada berjajar horizontal.

@@ -134,6 +134,8 @@ Catatan: `out/cek-*.jpg` dengan pola frame gagal; lihat L-004. Hindari `--scale=
 | `ShortScene` | `src/scenes/ShortScene.tsx` | sesuai `EP01` (300f) | Episode voxel/office + caption + audio opsional |
 | `OfficeDemo` | `src/scenes/OfficeDemoScene.tsx` | 600f (20 dtk) | Demo kantor 5 shot zoom, tanpa caption/audio |
 | `Headshot` | `src/scenes/HeadshotScene.tsx` | 1 frame dipakai | QA wajah netral 1080x1080 frontal per karakter (`--props='{"characterId":"char1"}'`) |
+| `EnvLab` / `PropLab` / `PoseLab` | `src/scenes/ExperimentLabScene.tsx` | still | Uji environment (`cozyRoom\|nightStreet\|cafe`), props (`small\|furniture`), pose baru via `--props` JSON |
+| `LabReel` | `src/scenes/LabReelScene.tsx` | 300f (10 dtk) | Mini-reel 5 shot x 60f (cozyRoom/cafe/studioButton/nightStreet/studioDesk) + caption; data-driven, rig dimuat sekali |
 
 ## 11. Headshot QA wajah netral
 ```bash
@@ -203,7 +205,7 @@ Kamera: `[0,1.63,2.5]`, lookAt `[0,1.64,0]`, fov 24, background `#E8EDF3`, pose 
 - **Aturan pose:** terapkan `applyHeroPose`/`applyFaceExpression` sinkron saat render (bukan `useEffect`) agar still headless tidak menangkap pose netral. Lengan kanan (-X): z positif = tangan ke dalam (wajah), z negatif = keluar; menunjuk lurus kamera = foreshortening, pakai diagonal atau kamera 3/4.
 - **Environment:** `createCozyRoomEnvironment`, `createNightStreetEnvironment`, `createCafeEnvironment` di `src/assets/environments/extra.ts`. Malam butuh ambient ≥0.8 + directional dingin + fill pointLight depan (`#C7D2FE` 18); lampu/prop tinggi jangan di garis kamera-subjek; bohlam/neon/layar pakai MeshBasic.
 - **Props:** `src/assets/props/extraProps.ts` — redButton, pizzaBox, phone, wallClock, floorLamp, neonSign, cardboardBox, coffeeMachine, bed, sofa; origin alas y=0 (jam/neon origin tengah), disposeGroup.
-- **Status:** cafe & cozyRoom siap dipakai; nightStreet perlu reposisi neon kanan/skyline; aset belum dipakai di episode produksi. Existing `ShortScene` & `OfficeDemo` tidak terpengaruh.
+- **Status:** cafe, cozyRoom, dan nightStreet siap dipakai (nightStreet diperbaiki di sesi 10, L-105: tanpa dinding belakang, skyline z=-5.8, neon masuk frame); aset dipakai di `LabReel` (lab, bukan episode produksi). Existing `ShortScene` & `OfficeDemo` tidak terpengaruh.
 
 ## 20. Skill, memori agen & prinsip adaptasi (L-097 s/d L-104, `docs/10-skill-review.md`)
 - **Peta skill:** `.agents/skills` berisi 15 gaya animasi lokal (referensi arah/storyboard saja; pipeline-nya HyperFrames/GSAP/Playwright — jangan jalankan `build.py`/`install.sh`), 14 skill resmi Remotion v4.0.551, 6 skill Three.js r188, `ffmpeg`, `video-design`, dan skill memori proyek `animasi-3d-shorts`. Semua di `.agents/` bersifat lokal/gitignored; sumber yang di-track: `skills/animasi-3d-shorts/SKILL.md` + `skills-lock.json`.
@@ -215,3 +217,23 @@ Kamera: `[0,1.63,2.5]`, lookAt `[0,1.64,0]`, fov 24, background `#E8EDF3`, pose 
 - **Struktur explainer (stick-figure/zach-d-films):** ~2,5 kata/detik (70–90 kata/30 dtk; 110–120 kata untuk 38–40 dtk); hook aksi frame 1 → keyakinan umum → "But" twist → contoh → satu shot mekanisme (paling lama) → payoff; shot 2–4 dtk; render tiap shot fungsi murni waktu.
 - **Hak cipta:** nama gaya (Anthropic/Vox/PS2/Sims/Roblox/Kurzgesagt/Minecraft/dll) hanya referensi look; jangan salin karakter/logo/tekstur/footage/musik. Tetap pakai skin orisinal + `world.ts` prosedural + props sendiri.
 - **Backlog ide (belum dibuat):** locked-horizon match cut (anthropic), paper-collage explainer (vox), build-by-block (minecraft), cutaway room + HUD (sims), exploded view (breakdown), route map (map-route), one-number graph (graph), HUD game/pose kit (ps2/roblox), script explainer. Catat di `experiments.md` saat mulai dikerjakan.
+
+## 21. Ekspor foto & video hemat (L-105 s/d L-107, `LabReel`)
+- **Urutan ekspor wajib:** multi-frame still `--scale=0.5` untuk cek komposisi → keyframe full 1080x1920 (master foto) → draft video `--scale=0.5 --crf=28` → verifikasi `ffprobe` + contact sheet ffmpeg → final 1080x1920 bila diminta. Jangan langsung video penuh; jangan pakai `--scale=0.667`.
+- **Perintah LabReel:**
+```bash
+# Cek 5 keyframe (output: out/lab-reel/full/element-020.jpeg ... indeks nol)
+npx remotion render src/index.ts LabReel out/lab-reel/full --frames=20,80,140,200,260 --image-format=jpeg
+# Draft 540x960
+npx remotion render src/index.ts LabReel out/lab-reel-draft.mp4 --scale=0.5 --crf=28
+# Final 1080x1920
+npx remotion render src/index.ts LabReel out/lab-reel-final.mp4
+```
+- **Benchmark laptop ini (sesi 10):** 5 keyframe full 300f LabReel = **36,7 dtk**; video draft 300f (5 shot 3D, 4 rig dimuat sekali) = **3m17s**, 540x960, H.264 yuv420p, 30fps, 300f, 10,0 dtk, ~362 KB; still EnvLab tunggal ~28 dtk.
+- **Verifikasi video:** `ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate,nb_frames,pix_fmt -of default=nw=1 out/lab-reel-draft.mp4`. Cek frame batas cut (`59/60`, `119/120`, dst) — `out/lab-reel/sheet-cuts.jpg`.
+- **Contact sheet ffmpeg:**
+```bash
+ffmpeg -v error -y -i out/lab-reel-draft.mp4 -vf "select='eq(n,15)+eq(n,75)+eq(n,135)+eq(n,195)+eq(n,255)',scale=324:-1,tile=5x1" -frames:v 1 out/lab-reel/sheet-draft.jpg
+```
+- **Pola scene multi-shot (L-107):** muat semua rig unik sekali (`useReelRigs`, delayRender/continueRender/cancelRender + dispose), `getActiveReelShot(frame)` tentukan `localFrame`, pose/face sinkron saat render, world per shot di-dispose saat ganti/unmount; caption global `Captions` placement bottom. Hard cut antar shot 60f bersih.
+- **Catatan:** warning `THREE.Clock deprecated` dari internal R3F/three bukan masalah; file `out/` & `.agents/` gitignored.

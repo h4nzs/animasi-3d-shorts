@@ -38,8 +38,9 @@ Untuk hak cipta/monetisasi: `docs/04-visual-hak-cipta-monetisasi.md`.
 - `src/episodes/demoOffice.ts` + `src/scenes/OfficeDemoScene.tsx` — demo kantor final 600f (5 shot × 120f): wide → zoom Rian → hard cut + slow push Kenz/Kairo/Kasya → pullback wide. Kamera final di playbook.
 - `src/scenes/ShortScene.tsx` — renderer utama voxel/office + caption + audio.
 - `src/scenes/ExperimentLabScene.tsx` + komposisi `EnvLab`, `PropLab`, `PoseLab` di `src/Root.tsx` — uji aset lewat `--props` JSON tanpa menyentuh OfficeDemo.
+- `src/scenes/LabReelScene.tsx` + komposisi `LabReel` (300f = 5 shot × 60f, caption bottom) — mini-reel lab data-driven: cozyRoom → cafe → studioButton → nightStreet → studioDesk; rig dimuat sekali, pose/face sinkron per localFrame, world di-dispose per shot. Contekan ekspor foto/video (docs/09 bagian 7, playbook 21).
 - `src/assets/hero.ts` — rig Minecraft ber-sendi + union `HeroPose` (`idle`, `walk`, `type`, `sit`, `sitLean`, `wave`, `shy`, `startled`, `slump`, `facepalm`, `think`, `point`, `cheer`, `panic`).
-- `src/assets/environments/office.ts` (existing) & `extra.ts` (`cozyRoom`, `nightStreet`, `cafe`; nightStreet masih perlu reposisi neon/skyline).
+- `src/assets/environments/office.ts` (existing) & `extra.ts` (`cozyRoom`, `nightStreet`, `cafe`; ketiganya siap dipakai — nightStreet sudah diperbaiki: skyline z=-5.8, neon masuk frame, refleksi tipis).
 - `src/assets/props/officeProps.ts` (desk, chair, laptop, mug) & `extraProps.ts` (10 props baru; origin alas y=0, jam/neon origin tengah).
 - `src/assets/characters.ts` — char1 Kenz (merah maroon, classic), char2 Kasya, char3 Kairo, char4 Rian; `FaceConfig` di `expressions.ts`.
 - `src/components/Captions.tsx` — zona aman: left 72, right 150, bottom 360, top 250.
@@ -59,6 +60,11 @@ npx remotion still src/index.ts PoseLab out/lab/pose-slump.jpeg --frame=18 --sca
 
 # Multi-frame checkpoint (direktori TANPA ekstensi)
 npx remotion render src/index.ts OfficeDemo out/cek-demo --frames=5,100,220,340,460,595 --image-format=jpeg --scale=0.5
+
+# LabReel: 5 keyframe full 1080x1920 (~37 dtk) -> out/lab-reel/full/element-020.jpeg dst
+npx remotion render src/index.ts LabReel out/lab-reel/full --frames=20,80,140,200,260 --image-format=jpeg
+# LabReel draft 540x960 (~3m17s, ~362 KB, 300f)
+npx remotion render src/index.ts LabReel out/lab-reel-draft.mp4 --scale=0.5 --crf=28
 
 # Draft 540x960; JANGAN pakai --scale=0.667
 npx remotion render src/index.ts OfficeDemo out/draft.mp4 --scale=0.5 --crf=28

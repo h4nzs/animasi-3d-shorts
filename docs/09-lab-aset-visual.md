@@ -10,6 +10,12 @@ Hasil gambar ada di `out/lab/` (gitignored):
 - `sheet-pose.jpg` — slump, facepalm, think, point, cheer, panic
 - `existing-shortscene.jpeg` — cek `ShortScene` frame 30 (voxel + caption)
 
+Hasil ekspor mini-reel `LabReel` (sesi 10, lihat bagian 7):
+- `out/lab-reel-draft.mp4` — video draft 540x960, 300f, 10 dtk, H.264 yuv420p
+- `out/lab-reel/sheet-draft.jpg` — 5 keyframe draft; `out/lab-reel/sheet-cuts.jpg` — cek hard cut & caption
+- `out/lab-reel/full/element-020.jpeg`, `-080`, `-140`, `-200`, `-260` — master JPEG 1080x1920 per shot
+- `out/lab/sheet-env.jpg` — sudah diperbarui dengan nightStreet baru
+
 ---
 
 ## 1. Environment Baru (`src/assets/environments/extra.ts`)
@@ -17,7 +23,7 @@ Hasil gambar ada di `out/lab/` (gitignored):
 | Fungsi | Tema | Isi utama | Status visual |
 | --- | --- | --- | --- |
 | `createCozyRoomEnvironment()` | Kamar tidur hangat | Lantai kayu, dinding krem, jendela malam + bulan, tempat tidur, sofa ungu kecil, lampu lantai pink, meja samping + kotak piza, jam dinding, poster, string light 8 bohlam | Baik; lampu sudah digeser ke kanan (`x = 1.05, z = 0.55`) agar tidak menutupi karakter |
-| `createNightStreetEnvironment()` | Gang kota malam | Aspal gelap, dinding kiri-kanan, neon hijau/kuning & pink/cyan, lampu jalan + kerucut cahaya, genangan air transparan, kardus, kotak piza | Cukup; karakter terbaca setelah ambient 0.8 + fill light depan. Neon kanan di luar frame & skyline tertutup dinding belakang — perbaiki bila dipakai final |
+| `createNightStreetEnvironment()` | Gang kota malam | Aspal gelap, **dua dinding samping saja (tanpa dinding belakang)**, skyline di z=-5.8 dengan jendela menyala deterministik, neon lime/kuning (kiri) & pink/cyan (kanan) menghadap kamera di z=-4.35, lampu jalan + kerucut cahaya, genangan + 3 refleksi neon tipis, kardus, kotak piza | **Siap dipakai (sesi 10, L-105):** kedua neon di dalam frame, skyline & jendela terbaca, karakter jelas dengan ambient 0.85 + fill dingin |
 | `createCafeEnvironment()` | Kafe hangat | Counter kayu + mesin kopi + 3 cangkir, rak 2 tingkat berisi toples & bungkus kopi, papan menu kapur, 3 lampu gantung, meja bundar + 2 stool, tanaman pot, karpet merah | Baik; kedalaman & detail paling kaya |
 
 Tips lighting dari eksperimen:
@@ -102,7 +108,7 @@ Waktu: ~27–38 detik per still di laptop ini (tiap CLI bundle ulang). Batch 10 
 
 - `ShortScene` frame 30 (`existing-shortscene.jpeg`): dunia voxel + Kasya close-up + caption kuning "JANGAN PENCET ITU!" tetap normal; penambahan pose baru tidak mengubah cabang pose lama.
 - `OfficeDemo`: 11 still checkpoint di `out/camtest/` (sebelumnya) tetap valid; pose `sitLean/shy/startled/type` tidak diubah.
-- Batasan yang diketahui: `EnvWorld` di lab memakai `char2` untuk showcase environment; `nightStreet` masih perlu perbaikan framing neon/skyline untuk produksi.
+- Batasan yang diketahui: `EnvWorld` di lab memakai `char2` untuk showcase environment. `nightStreet` sudah siap dipakai sejak sesi 10 (neon & skyline diperbaiki).
 
 ---
 
@@ -113,3 +119,44 @@ Waktu: ~27–38 detik per still di laptop ini (tiap CLI bundle ulang). Batch 10 
 - **Gang malam (nightStreet):** reveal sesuatu di luar kantor; pakai `startled`/`panic`.
 - **Kafe (cafe):** friend banter / awkward date; Kasya malu, Kenz deadpan.
 - **Props:** `redButton` + `pizzaBox` untuk premis tombol merah; `phone` untuk notifikasi/twist chat; `wallClock` untuk deadline; `sleep/slump` + `bed` untuk lelucon tidur kantor.
+
+---
+
+## 7. Mini-reel `LabReel` & ekspor foto/video (sesi 10, L-105 s/d L-107)
+
+`src/scenes/LabReelScene.tsx` (komposisi `LabReel`, 300f = 10 dtk, 1080x1920) adalah
+mini-reel 5 shot x 60f yang memakai aset lab tanpa menyentuh `EP01`/`OfficeDemo`:
+
+| # | Shot | Environment | Karakter & pose | Caption | Warna aksen |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `cozy` | cozyRoom | Kasya (`shy`/`blush`) | JAM 2 PAGI. | `#FDE68A` |
+| 2 | `cafe` | cafe | Kenz (`think`/`neutral`) | IDE BELUM SELESAI. | `#FBBF24` |
+| 3 | `button` | studioButton (tombol merah) | Kairo (`point`/`shock`) | JANGAN PENCET ITU! | `#FCA5A5` |
+| 4 | `street` | nightStreet (baru) | Kairo (`panic`/`shock`) | KENAPA DIPENCET?! | `#A3E635` |
+| 5 | `desk` | studioDesk (meja, mug ungu, kursi) | Rian (`slump`/`sad`) | KANTOR NUNGGU. | `#93C5FD` |
+
+Pola teknis (L-107): `LAB_REEL_SHOTS` berisi data tiap shot; `useReelRigs` memuat semua
+skin unik sekali dengan `delayRender`/`continueRender`/`cancelRender` + dispose;
+`getActiveReelShot(frame)` memberi `localFrame`; pose/face diterapkan sinkron saat render;
+world per shot dibuat lewat `createReelWorld` dan di-dispose saat berganti/unmount;
+kamera push-in pelan `Easing.out(Easing.cubic)`; `Captions` placement bottom.
+
+Perintah ekspor & hasil (laptop ini):
+
+```sh
+# 1) Cek 5 keyframe full 1080x1920 -> ~36,7 dtk, 66-94 KB per JPEG
+npx remotion render src/index.ts LabReel out/lab-reel/full --frames=20,80,140,200,260 --image-format=jpeg
+# 2) Draft video 540x960 -> ~3m17s, 300f, H.264 yuv420p, ~362 KB
+npx remotion render src/index.ts LabReel out/lab-reel-draft.mp4 --scale=0.5 --crf=28
+# 3) Verifikasi
+ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate,nb_frames,pix_fmt -of default=nw=1 out/lab-reel-draft.mp4
+# 4) Contact sheet keyframe
+ffmpeg -v error -y -i out/lab-reel-draft.mp4 -vf "select='eq(n,15)+eq(n,75)+eq(n,135)+eq(n,195)+eq(n,255)',scale=324:-1,tile=5x1" -frames:v 1 out/lab-reel/sheet-draft.jpg
+# 5) Contact sheet cek hard cut (frame 59/60, 119/120, 239/240, 299)
+ffmpeg -v error -y -i out/lab-reel-draft.mp4 -vf "select='eq(n,59)+eq(n,60)+eq(n,119)+eq(n,120)+eq(n,239)+eq(n,240)+eq(n,299)',scale=270:-1,tile=4x2" -frames:v 1 out/lab-reel/sheet-cuts.jpg
+```
+
+Catatan: output `--frames=` diberi indeks nol (`element-020.jpeg`), direktori tanpa ekstensi.
+Warning `THREE.Clock deprecated` saat render berasal dari internal R3F/three dan tidak
+mengganggu hasil. `--frames` dipilih 20/80/140/200/260 (tengah shot + 20f) agar caption
+sudah muncul dan pose terbaca.
