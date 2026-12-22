@@ -24,7 +24,8 @@
 - **Monetisasi Hari ke-1 (Margin Tertinggi):** Gunakan video pendek sebagai corong ke produk digital (template/prompt/skill animasi via Lynk.id, Mayar, Biver, atau Gumroad), affiliate, dan jasa animasi komersial.
 
 ## Sistem Ekspresi Wajah (`src/assets/expressions.ts`)
-- Semua skin memakai versi **wajah kosong tanpa mata bawaan**; mata, pupil, alis, mulut, blush, dan keringat ditempel ke `rig.head` via `createFaceRig(cfg.face)`.
+- Modul `src/assets/expressions.ts` menyediakan rig wajah (mata, pupil, alis, mulut, blush, keringat) untuk skin **wajah kosong tanpa mata bawaan**.
+- **Status integrasi:** `createSkinRig()` di `hero.ts` belum otomatis memanggil `createFaceRig()`, dan `CHARACTERS` di `characters.ts` belum mendefinisikan `face`. Untuk mengaktifkan, panggil `createFaceRig(cfg.face)` saat membuat rig lalu tempel `faceRig.root` ke `rig.head` dan perbarui ekspresi lewat `applyFaceExpression()`.
 - Seluruh ukuran & posisi memakai grid wajah **8x8 px** (dagu `y = 0`, puncak `y = 8`), termasuk untuk skin **128x128** (tidak perlu dikali 2).
 - **Layering Z wajib:** mata/alis/mulut di belakang `headHat` (`4.03–4.10 * PX`) agar poni/kacamata tetap di depan; efek `blush` & `sweat` di depan `headHat` (`4.50 * PX`).
 - **Preset tersedia:** `'neutral' | 'happy' | 'talk' | 'shock' | 'angry' | 'sad' | 'smug' | 'blush'`.
@@ -46,7 +47,7 @@
 - **Prinsip visual:** Karakter tetap bergaya blocky/Minecraft (`hero.ts`), sedangkan latar & barang kecil memakai gaya **stylized low-poly** matte (`MeshLambertMaterial`/`MeshToonMaterial`) agar lebih ekspresif, terbaca jelas di layar HP, dan bebas hak cipta.
 - **Folder modular:**
   - `src/assets/world.ts` tetap disimpan utuh untuk set outdoor voxel.
-  - `src/assets/environments/` untuk latar per lokasi (`office.ts`, `cozyRoom.ts`, `cityStreet.ts`, `forestLowPoly.ts`).
+  - `src/assets/environments/` untuk latar per lokasi. Saat ini tersedia `office.ts`; lokasi lain (`cozyRoom`, `cityStreet`, `forestLowPoly`) masih rencana pengembangan.
   - `src/assets/props/` untuk barang reusable (`officeProps.ts`: meja, kursi, laptop, cangkir).
 - **Skala proporsi wajib (karakter tinggi `2.0` unit, lantai `y = 0`):**
   - Kursi duduk: `~0.55-0.6` unit

@@ -36,25 +36,20 @@ Setiap kali membuat atau menyempurnakan naskah episode, agent **wajib** memberik
 ```text
 Char 2: Eh eh eh! <gasp> Jangan pencet tombol merah itu! <short pause> Serius, jangan!
 Char 1: <chuckle> Emang kenapa sih? |wait| Aman kali, paling cuma bunyi doang.
+```
 
-Job 2 — Speaker Setup (1-2 Pembicara):
+**Job 2 — Speaker Setup (1-2 Pembicara):**
+- `Char 4` (Voice: `Fenrir` | Style: `Shocked, loud comedic disbelief`)
+- `Char 3` (Voice: `Aoede` | Style: `Amused, smug, playful laugh`)
 
-    Char 4 (Voice: Fenrir | Style: Shocked, loud comedic disbelief)
-
-    Char 3 (Voice: Aoede | Style: Amused, smug, playful laugh)
-
-Transcript (salin persis ke kotak Text):
-Plaintext
-
+**Transcript (salin persis ke kotak Text):**
+```text
 Char 4: <gasp> LOH! <shout> KOK MELEDAK?!
 Char 3: <laugh> <short pause> Udah dibilangin juga!
+```
 
-Tips Praktis
-
-    Letakkan tag <...> di antara kalimat atau tepat sebelum kata penekanan agar jarang terbaca sebagai kata.
-
-    Tulis ejaan nama unik sesuai cara membacanya (phonetic spelling).
-
-    Seluruh output Gemini TTS otomatis membawa watermark audio SynthID.
-
-    Setelah audio diunduh, taruh di public/voiceover.mp3 (atau per file), ukur durasinya, lalu perbarui durationInFrames di src/episodes/epXX.ts.
+## Tips Praktis
+- Letakkan tag `<...>` di antara kalimat atau tepat sebelum kata penekanan agar jarang terbaca sebagai kata.
+- Tulis ejaan nama unik sesuai cara membacanya (phonetic spelling).
+- Seluruh output Gemini TTS otomatis membawa watermark audio SynthID.
+- Setelah audio diunduh, taruh di `public/voiceover.mp3` (atau per file), lalu isi `audioFile` di `src/episodes/epXX.ts`. Sesuaikan durasi tiap shot agar totalnya cocok dengan durasi audio (durasi komposisi dihitung otomatis oleh `Root.tsx` lewat `getEpisodeDuration`).

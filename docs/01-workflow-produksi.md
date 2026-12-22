@@ -12,7 +12,7 @@ Alur 6 tahap bergaya studio mini: **kunci keputusan di hulu** (ide, audio, story
    - **Avoid:** Tanpa salam pembuka, tanpa logo intro, tanpa kamera statis >3-5s, tanpa blur/shadow map berat.
 2. **VO Terpisah (Audio-First):** Generate audio di Google AI Studio Speech Playground -> simpan ke `public/voiceover.mp3` (atau per karakter `public/vo-ep01-a.mp3`). Ukur durasi audio asli untuk mengunci `durationInFrames = Math.ceil(detik * 30)`.
 3. **Storyboard Data-Driven:** Salin `src/episodes/ep01.ts` menjadi `epXX.ts`. Definisikan semua shot, pose, fokus kamera, dan caption di sana (bukan di-hardcode di JSX).
-4. **Build / Update Kode:** Hubungkan `epXX.ts` ke `ShortScene.tsx` dan `Root.tsx`.
+4. **Build / Update Kode:** Daftarkan `epXX.ts` di `Root.tsx` (`defaultProps` + `calculateMetadata`); `ShortScene.tsx` otomatis membaca shot, aktor, caption, kamera, `environment`, dan `audioFile` dari episode.
 5. **Visual QA (Wajib Sebelum Render Penuh):**
    - 1 frame cepat: `npx remotion still src/index.ts ShortScene out/cek.png --frame=15`
    - Multi-frame checkpoint: `npx remotion render src/index.ts ShortScene out/cek-[frame].jpg --frames=0,45,120,210`
