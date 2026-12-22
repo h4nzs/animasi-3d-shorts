@@ -22,6 +22,15 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     skinUrl: staticFile('skins/char1.png'),
     armStyle: 'classic', // ubah ke 'slim' jika skin memakai lengan 3px (Alex)
     pupilColor: '#800000', // merah maroon
+    skinColor: '#EFE3EE',
+    face: {
+      pupilColor: '#800000',
+      skinColor: '#EFE3EE',
+      eyeWidth: 2,
+      eyeHeight: 1,
+      eyeY: 3.55,
+      showShine: false,
+    },
   },
   char2: {
     id: 'char2',
@@ -29,6 +38,15 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     skinUrl: staticFile('skins/char2.png'),
     armStyle: 'classic',
     pupilColor: '#D8A0D8', // magenta pudar
+    skinColor: '#F5C6AE',
+    face: {
+      pupilColor: '#D8A0D8',
+      skinColor: '#F5C6AE',
+      eyeWidth: 3.2,
+      eyeHeight: 3.2,
+      eyeY: 3.1,
+      showShine: true,
+    },
   },
   char3: {
     id: 'char3',
@@ -36,6 +54,15 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     skinUrl: staticFile('skins/char3.png'),
     armStyle: 'slim',
     pupilColor: '#2B1D14', // cokelat default
+    skinColor: '#DAA691',
+    face: {
+      pupilColor: '#2B1D14',
+      skinColor: '#DAA691',
+      eyeWidth: 3.2,
+      eyeHeight: 3.2,
+      eyeY: 3.1,
+      showShine: true,
+    },
   },
   char4: {
     id: 'char4',
@@ -43,5 +70,14 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     skinUrl: staticFile('skins/char4.png'),
     armStyle: 'classic',
     pupilColor: '#1E3A8A', // biru tua
+    skinColor: '#EBAE80',
+    face: {
+      pupilColor: '#1E3A8A',
+      skinColor: '#EBAE80',
+      eyeWidth: 2.6,
+      eyeHeight: 2.6,
+      eyeY: 3.4,
+      showShine: true,
+    },
   },
 };

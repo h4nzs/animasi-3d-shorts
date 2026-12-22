@@ -32,14 +32,14 @@ Referensi baku untuk 4 karakter orisinal proyek. Data ini menjadi acuan saat men
 - **Ciri pembeda:** ekspresi tenang, sulit ditebak, motivasi selalu menguntungkan diri sendiri.
 
 ## Pemetaan ke Konfigurasi Wajah (`src/assets/expressions.ts`)
-> Catatan: rig wajah belum terpasang otomatis di `createSkinRig()` (lihat `docs/04-visual-hak-cipta-monetisasi.md`). Saat mengaktifkan, gunakan nilai berikut:
+> Catatan: rig wajah kini otomatis terpasang lewat `createSkinRig(tex, armStyle, cfg.face)` (lihat `docs/04-visual-hak-cipta-monetisasi.md`). Nilai `face` di bawah sudah diterapkan di `characters.ts`:
 
-| ID | `pupilColor` | `face` (saran `FaceConfig`) |
+| ID | `pupilColor` | `face` (`FaceConfig`) |
 | --- | --- | --- |
-| `char1` (Kenz) | `#800000` (merah maroon) | `eyeWidth: 2, eyeHeight: 1, showShine: false` |
-| `char2` (Kasya) | `#D8A0D8` (magenta pudar) | `eyeWidth: 3.2, eyeHeight: 3.2, showShine: true` |
-| `char3` (Kairo) | `#2B1D14` (default) | `eyeWidth: 3.2, eyeHeight: 3.2, showShine: true` |
-| `char4` (Rian) | `#1E3A8A` (biru tua) | Ukuran besar/menengah (antara mata besar dan `3.2` penuh) |
+| `char1` (Kenz) | `#800000` (merah maroon) | `eyeWidth: 2, eyeHeight: 1, eyeY: 3.55, showShine: false` |
+| `char2` (Kasya) | `#D8A0D8` (magenta pudar) | `eyeWidth: 3.2, eyeHeight: 3.2, eyeY: 3.1, showShine: true` |
+| `char3` (Kairo) | `#2B1D14` (default) | `eyeWidth: 3.2, eyeHeight: 3.2, eyeY: 3.1, showShine: true` |
+| `char4` (Rian) | `#1E3A8A` (biru tua) | `eyeWidth: 2.6, eyeHeight: 2.6, eyeY: 3.4, showShine: true` |
 
-- Nama karakter dan `pupilColor` sudah diterapkan di `src/assets/characters.ts`; label pembicara caption di `src/episodes/ep01.ts` memakai nama karakter (Kasya, Kenz, Rian).
-- `FaceConfig` (tipe mata) masih berupa saran dan belum diisi di `characters.ts`.
+- Nama karakter, `pupilColor`, `skinColor`, dan `face` sudah diterapkan di `src/assets/characters.ts`; label pembicara caption di `src/episodes/ep01.ts` memakai nama karakter (Kasya, Kenz, Rian).
+- Demo kantor (`OfficeDemo` di `src/scenes/OfficeDemoScene.tsx`, data di `src/episodes/demoOffice.ts`) memakai rig wajah lengkap: Rian `'sad'` (kelelahan), Kenz `'neutral'` (datar cool), Kairo `'shock'` (kaget), Kasya `'blush'` (malu, mata melirik bergiliran).

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { ArmStyle } from './characters';
+import { createFaceRig, type FaceConfig, type FaceRig } from './expressions';
 
 const PX = 1 / 16; // 16px = 1 blok
 const TEX = 64;
@@ -106,6 +107,7 @@ export type HeroRig = {
   rightLeg: THREE.Group;
   leftKnee: THREE.Group;
   rightKnee: THREE.Group;
+  face?: FaceRig;
   dispose: () => void;
 };
 
@@ -116,6 +118,7 @@ export type HeroRig = {
 export function createSkinRig(
   texture: THREE.Texture,
   armStyle: ArmStyle = 'classic',
+  faceConfig?: FaceConfig,
 ): HeroRig {
   const tex = prepareSkinTexture(texture);
   const baseMat = new THREE.MeshLambertMaterial({ map: tex });
@@ -291,6 +294,11 @@ export function createSkinRig(
   headHat.position.y = 4 * PX;
   head.add(headBase, headHat);
 
+  const face = faceConfig ? createFaceRig(faceConfig) : undefined;
+  if (face) {
+    head.add(face.root);
+  }
+
   waist.add(torsoBase, torsoLayer, rArm.outer, lArm.outer, head);
   body.add(rLeg.outer, lLeg.outer, waist);
 
@@ -302,6 +310,7 @@ export function createSkinRig(
     });
     baseMat.dispose();
     layerMat.dispose();
+    face?.dispose();
   };
 
   return {
@@ -317,11 +326,23 @@ export function createSkinRig(
     rightLeg: rLeg.outer,
     leftKnee: lLeg.joint,
     rightKnee: rLeg.joint,
+    face,
     dispose,
   };
 }
 
-export type HeroPose = 'idle' | 'walk' | 'run' | 'talk' | 'shock' | 'wave' | 'sit';
+export type HeroPose =
+  | 'idle'
+  | 'walk'
+  | 'run'
+  | 'talk'
+  | 'shock'
+  | 'wave'
+  | 'sit'
+  | 'type'
+  | 'sitLean'
+  | 'shy'
+  | 'startled';
 
 /**
  * Pose hidup dengan tekukan siku, lutut, dan pinggang.
@@ -421,5 +442,65 @@ export function applyHeroPose(
     rig.rightKnee.rotation.x = 1.45;
     rig.leftElbow.rotation.x = -0.55;
     rig.rightElbow.rotation.x = -0.55;
+  } else if (pose === 'type') {
+    // Duduk membungkuk lelah: tangan kanan mengetik, tangan kiri menopang dagu
+    const tap = Math.sin(t * 12.0);
+    const breath = Math.sin(t * 1.6);
+    rig.body.position.y = -0.36;
+    rig.waist.rotation.x = 0.28 + breath * 0.025;
+    rig.waist.rotation.z = -0.04;
+    rig.head.rotation.x = 0.2 + Math.sin(t * 1.6 + 0.5) * 0.035;
+    rig.head.rotation.z = -0.1;
+    rig.leftLeg.rotation.x = -1.45;
+    rig.rightLeg.rotation.x = -1.45;
+    rig.leftKnee.rotation.x = 1.45;
+    rig.rightKnee.rotation.x = 1.45;
+    // Tangan kiri (sisi +X) menopang pipi
+    rig.leftArm.rotation.set(-1.0, 0, 0.06);
+    rig.leftElbow.rotation.x = -1.95 + Math.sin(t * 1.3) * 0.04;
+    // Tangan kanan (sisi -X) mengetik di laptop
+    rig.rightArm.rotation.set(-1.05, 0, 0.16);
+    rig.rightElbow.rotation.x = -0.75 + tap * 0.16;
+  } else if (pose === 'sitLean') {
+    // Duduk menyender santai ke kursi
+    rig.body.position.y = -0.36;
+    rig.waist.rotation.x = -0.34;
+    rig.head.rotation.x = 0.12 + Math.sin(t * 1.4) * 0.03;
+    rig.head.rotation.y = Math.sin(t * 0.6) * 0.06;
+    rig.leftLeg.rotation.x = -1.45;
+    rig.rightLeg.rotation.x = -1.52;
+    rig.leftKnee.rotation.x = 1.25;
+    rig.rightKnee.rotation.x = 1.32;
+    rig.leftArm.rotation.set(-0.25, 0, 0.1);
+    rig.rightArm.rotation.set(-0.25, 0, -0.1);
+    rig.leftElbow.rotation.x = -0.75;
+    rig.rightElbow.rotation.x = -0.75;
+  } else if (pose === 'shy') {
+    // Berdiri malu-malu: goyang halus, tangan dikatupkan di depan
+    const sway = Math.sin(t * 2.2);
+    rig.body.position.y = Math.sin(t * 3.0) * 0.012;
+    rig.waist.rotation.x = 0.06;
+    rig.waist.rotation.z = sway * 0.035;
+    rig.head.rotation.x = 0.1;
+    rig.head.rotation.z = -sway * 0.05;
+    rig.leftArm.rotation.set(-0.3, 0, -0.24);
+    rig.rightArm.rotation.set(-0.3, 0, 0.24);
+    rig.leftElbow.rotation.x = -1.15;
+    rig.rightElbow.rotation.x = -1.15;
+  } else if (pose === 'startled') {
+    // Berdiri kaget: badan sedikit mundur, kedua tangan terangkat dekat pipi
+    const jitter = Math.sin(t * 9.0) * 0.012;
+    rig.body.position.y = Math.abs(Math.sin(t * 5.0)) * 0.02;
+    rig.waist.rotation.x = -0.14;
+    rig.waist.rotation.z = jitter;
+    rig.head.rotation.x = -0.1;
+    rig.leftArm.rotation.set(-0.55, 0, 0.5 + jitter);
+    rig.rightArm.rotation.set(-0.55, 0, -0.5 - jitter);
+    rig.leftElbow.rotation.x = -2.05;
+    rig.rightElbow.rotation.x = -2.05;
+    rig.leftLeg.rotation.x = -0.12;
+    rig.rightLeg.rotation.x = 0.08;
+    rig.leftKnee.rotation.x = 0.2;
+    rig.rightKnee.rotation.x = 0.2;
   }
 }

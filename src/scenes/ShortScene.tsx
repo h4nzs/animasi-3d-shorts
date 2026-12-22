@@ -12,6 +12,7 @@ import { ThreeCanvas } from '@remotion/three';
 import * as THREE from 'three';
 import { CameraRig } from '../assets/camera';
 import { CHARACTERS, type CharacterId } from '../assets/characters';
+import { applyFaceExpression } from '../assets/expressions';
 import { createOfficeEnvironment } from '../assets/environments/office';
 import { applyHeroPose, createSkinRig, type HeroRig } from '../assets/hero';
 import { animateClouds, createVoxelWorld } from '../assets/world';
@@ -62,6 +63,9 @@ const Cast: React.FC<{ shot: ShotSpec; rigs: LoadedRigs }> = ({ shot, rigs }) =>
         const rig = rigs[actor.id];
         if (!rig) return null;
         applyHeroPose(rig, frame, fps, actor.pose, idx * 0.7);
+        if (rig.face) {
+          applyFaceExpression(rig.face, frame, fps, actor.face ?? 'neutral', actor.faceOverrides ?? {});
+        }
         return (
           <primitive
             key={actor.id}
@@ -98,7 +102,7 @@ const useSkinRigs = (ids: CharacterId[]): LoadedRigs | null => {
               cfg.skinUrl,
               (tex) => {
                 loadedTextures.push(tex);
-                createdRigs[id] = createSkinRig(tex, cfg.armStyle);
+                createdRigs[id] = createSkinRig(tex, cfg.armStyle, cfg.face);
                 resolve();
               },
               undefined,

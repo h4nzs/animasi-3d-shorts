@@ -1,5 +1,6 @@
 import type { CameraPreset } from '../assets/camera';
 import type { CharacterId } from '../assets/characters';
+import type { FaceOverrides, FacePreset } from '../assets/expressions';
 import type { HeroPose } from '../assets/hero';
 import type { CaptionItem } from '../components/Captions';
 
@@ -9,6 +10,8 @@ export type ActorState = {
   z: number;
   rotY: number;
   pose: HeroPose;
+  face?: FacePreset;
+  faceOverrides?: FaceOverrides;
 };
 
 export type ShotSpec = {

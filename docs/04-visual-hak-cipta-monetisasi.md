@@ -25,7 +25,7 @@
 
 ## Sistem Ekspresi Wajah (`src/assets/expressions.ts`)
 - Modul `src/assets/expressions.ts` menyediakan rig wajah (mata, pupil, alis, mulut, blush, keringat) untuk skin **wajah kosong tanpa mata bawaan**.
-- **Status integrasi:** `createSkinRig()` di `hero.ts` belum otomatis memanggil `createFaceRig()`, dan `CHARACTERS` di `characters.ts` belum mendefinisikan `face`. Untuk mengaktifkan, panggil `createFaceRig(cfg.face)` saat membuat rig lalu tempel `faceRig.root` ke `rig.head` dan perbarui ekspresi lewat `applyFaceExpression()`.
+- **Status integrasi:** `createSkinRig(texture, armStyle, faceConfig?)` di `hero.ts` otomatis memanggil `createFaceRig()` bila `faceConfig` diberikan, menempelkan `face.root` ke `rig.head`, dan menyimpannya di `rig.face`. `CHARACTERS` di `characters.ts` sudah mendefinisikan `face` untuk keempat karakter; panggil `applyFaceExpression(rig.face, frame, fps, preset, overrides)` tiap frame (contoh di `ShortScene.tsx` dan `OfficeDemoScene.tsx`).
 - Seluruh ukuran & posisi memakai grid wajah **8x8 px** (dagu `y = 0`, puncak `y = 8`), termasuk untuk skin **128x128** (tidak perlu dikali 2).
 - **Layering Z wajib:** mata/alis/mulut di belakang `headHat` (`4.03–4.10 * PX`) agar poni/kacamata tetap di depan; efek `blush` & `sweat` di depan `headHat` (`4.50 * PX`).
 - **Preset tersedia:** `'neutral' | 'happy' | 'talk' | 'shock' | 'angry' | 'sad' | 'smug' | 'blush'`.
@@ -41,7 +41,11 @@
   - Siku menekuk ke depan: `elbow.rotation.x <= 0`.
   - Lutut menekuk ke belakang: `knee.rotation.x >= 0`.
   - Pinggang membungkuk ke depan: `waist.rotation.x > 0` (condong ke belakang/kaget: `< 0`).
-- **Preset pose tersedia:** `'idle' | 'walk' | 'run' | 'talk' | 'shock' | 'wave' | 'sit'`.
+- **Preset pose tersedia:** `'idle' | 'walk' | 'run' | 'talk' | 'shock' | 'wave' | 'sit' | 'type' | 'sitLean' | 'shy' | 'startled'`.
+  - `'type'`: duduk membungkuk mengetik, tangan kiri menopang pipi (kelelahan).
+  - `'sitLean'`: duduk menyender santai ke kursi.
+  - `'shy'`: berdiri malu-malu, tangan dikatupkan di depan, goyang halus.
+  - `'startled'`: berdiri kaget dengan kedua tangan terangkat dekat pipi (versi lebih ekspresif dari `'shock'`).
 
 ## Gaya Visual Hybrid: Dunia & Properti Low-Poly (`src/assets/environments/` & `src/assets/props/`)
 - **Prinsip visual:** Karakter tetap bergaya blocky/Minecraft (`hero.ts`), sedangkan latar & barang kecil memakai gaya **stylized low-poly** matte (`MeshLambertMaterial`/`MeshToonMaterial`) agar lebih ekspresif, terbaca jelas di layar HP, dan bebas hak cipta.
@@ -50,7 +54,7 @@
   - `src/assets/environments/` untuk latar per lokasi. Saat ini tersedia `office.ts`; lokasi lain (`cozyRoom`, `cityStreet`, `forestLowPoly`) masih rencana pengembangan.
   - `src/assets/props/` untuk barang reusable (`officeProps.ts`: meja, kursi, laptop, cangkir).
 - **Skala proporsi wajib (karakter tinggi `2.0` unit, lantai `y = 0`):**
-  - Kursi duduk: `~0.55-0.6` unit
+  - Kursi duduk: tinggi dudukan `~0.40` unit (cocok dengan pose duduk: pinggul di `y ≈ 0.39`)
   - Meja kerja: `~0.95-1.0` unit
   - Pintu ruangan: `~2.4-2.6` unit
   - Barang kecil (laptop, cangkir, HP): `~0.25-0.6` unit

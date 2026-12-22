@@ -52,7 +52,7 @@ export function createDesk(): THREE.Group {
   return g;
 }
 
-/** Kursi kerja low-poly (tinggi dudukan di y = 0.56). */
+/** Kursi kerja low-poly (tinggi dudukan di y = 0.40, cocok dengan pose duduk). */
 export function createChair(color = '#2563EB'): THREE.Group {
   const g = new THREE.Group();
 
@@ -60,13 +60,13 @@ export function createChair(color = '#2563EB'): THREE.Group {
   const frameMat = new THREE.MeshLambertMaterial({ color: '#1E293B' });
 
   const seat = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.1, 0.64), fabricMat);
-  seat.position.set(0, 0.51, 0);
+  seat.position.set(0, 0.35, 0);
 
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.74, 0.09), fabricMat);
-  back.position.set(0, 0.93, -0.28);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.64, 0.09), fabricMat);
+  back.position.set(0, 0.72, -0.28);
 
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.44, 8), frameMat);
-  pole.position.set(0, 0.24, 0);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 8), frameMat);
+  pole.position.set(0, 0.2, 0);
 
   // Palang kaki silang sederhana
   const base1 = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.06, 0.08), frameMat);

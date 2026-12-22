@@ -12,8 +12,9 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - `src/assets/camera.ts` — `<CameraRig />` dengan preset: `'wide-lineup' | 'hook-push-in' | 'two-shot' | 'closeup' | 'punch-in' | 'reveal-pullback'`.
 - `src/components/Captions.tsx` — overlay caption zona aman Reels/TikTok/Shorts (`left: 72`, `right: 150`, `bottom: 360` / `top: 250`).
 - `src/episodes/ep01.ts` — data storyboard episode (satu-satunya file yang diedit untuk revisi dialog, timing, pose, atau kamera).
+- `src/episodes/demoOffice.ts` — data demo kantor 20 detik (posisi aktor, shot zoom per karakter, kamera wide/zoom), dirender lewat komposisi `OfficeDemo` di `src/scenes/OfficeDemoScene.tsx`.
 - `src/scenes/ShortScene.tsx` — renderer utama `<ThreeCanvas>` + `<CameraRig />` + `<Captions />` + `<Audio>` (opsional) yang membaca data episode (`EP01`), termasuk pilihan latar `environment: 'voxel' | 'office'`.
-- `src/assets/expressions.ts` — modul rig ekspresi wajah (`createFaceRig`, `applyFaceExpression`) untuk skin berwajah kosong; **belum otomatis terpasang** di `createSkinRig()` — tempel manual `faceRig.root` ke `rig.head` bila dipakai.
+- `src/assets/expressions.ts` — modul rig ekspresi wajah (`createFaceRig`, `applyFaceExpression`) untuk skin berwajah kosong; otomatis terpasang lewat `createSkinRig(tex, armStyle, cfg.face)` dan memakai `rig.face`.
 - `src/assets/environments/` — latar tempat stylized low-poly (contoh: `office.ts`); biarkan `world.ts` utuh untuk set voxel outdoor.
 - `src/assets/props/` — furnitur & item low-poly reusable (contoh: `officeProps.ts`: meja, kursi, laptop, cangkir) proporsional ke tinggi karakter `2.0` unit.
 
