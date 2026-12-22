@@ -25,6 +25,8 @@ Alur 6 tahap bergaya studio mini: **kunci keputusan di hulu** (ide, audio, story
 
 ## Tools & Skill Pendamping
 - **Agen Coding:** DeepSeek V4.1 (mampu code + vision untuk mengecek `out/cek.png`) atau Claude/OpenCode.
-- **Skill:** `blocky-3d-shorts-creator` (teknis, optimasi, monetisasi) dan `video-director-workflow` (ide, dialog, kamera, revisi).
+- **Skill proyek:** `skills/animasi-3d-shorts/SKILL.md` (memori agen: aturan kritis, peta file, perintah render; symlink ke `.agents/skills/animasi-3d-shorts`).
+- **Skill teknis terpasang:** 14 skill resmi Remotion (`remotion-best-practices` + referensi bersarang), 6 skill Three.js r188, `ffmpeg`, `video-design`; detail & override proyek di `docs/10-skill-review.md`.
+- **Skill gaya animasi lokal (referensi saja):** `.agents/skills` — anthropic, vox, low-poly, ps2, sims, roblox, minecraft, stick-figure, zach-d-films, kurzgesagt, map-route, breakdown, graph, dan-koe, minimalistic-graphics. Pipeline-nya HyperFrames/GSAP/Playwright, bukan Remotion; jangan jalankan `build.py`/`install.sh`, ambil prinsip storyboard/taste-nya saja.
 - **Audio Gratis:** Google AI Studio Speech Playground (`aistudio.google.com/learn/text-to-speech`).
 - **SFX & Post-Edit:** Efek suara bebas royalti (`whoosh`, `pop`, `vine boom`) di `public/sfx/`, atau finishing manual di CapCut gratis (1080p tanpa aset Pro; pakai `.srt` di web bila butuh auto-caption).

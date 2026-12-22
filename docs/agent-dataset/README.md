@@ -15,6 +15,8 @@ kesalahan yang sama, dan langsung menghasilkan video yang lebih bagus.
 | `../../docs/07-riset-konten-hooks-genz.md` | Laporan riset konten: hook, humor Gen Z, pacing, caption, voice, audio, loop, format, platform + bank premis. | Baca saat merancang skit/caption/narasi baru. |
 | `../../docs/08-riset-konten-english-global.md` | Laporan riset konten bahasa Inggris/global: strategi bilingual, hook Inggris, humor AS/UK, slang Inggris, caption, TTS Inggris, POV/skit, rilis global. | Baca saat membuat/melokalisasi video untuk audiens Inggris/global. |
 | `../../docs/09-lab-aset-visual.md` | Katalog lab aset: 3 environment baru, 10 props baru, 6 pose baru + perintah render & hasil still. | Baca saat memilih environment/props/pose untuk episode baru. |
+| `../../docs/10-skill-review.md` | Review 15 skill gaya lokal + 22 skill terpasang (Remotion resmi, Three.js, ffmpeg, video-design), aturan proyek yang mengalahkan skill, backlog teknik, memori agen. | Baca saat memakai/menambah skill atau mengambil ide format visual. |
+| `../../skills/animasi-3d-shorts/SKILL.md` | Skill memori proyek (ringkas): urutan baca, aturan sering dilanggar, peta file, perintah render, skill terpasang. | Dibaca pertama kali oleh agen baru; di-track git, di-symlink ke `.agents/skills/`. |
 
 ## Cara agen memakai dataset ini
 
@@ -66,4 +68,5 @@ kesalahan yang sama, dan langsung menghasilkan video yang lebih bagus.
 | `05-camera` | 2026-12-23 | Riset framing 9:16, transisi hard cut + slow push, pullback akhir, video demo 810x1440 | lihat `git log` |
 | `06-content-research` | 2026-12-23 | Riset konten Gen Z: hook, humor/absurd, spontanitas, pacing, narasi non-baku, caption, audio/SFX, loop, seri, algoritma; L-043..L-070 | `git log` |
 | `07-english-global` | 2026-12-23 | Riset konten bahasa Inggris & audiens global: strategi bilingual, hook Inggris, humor AS/UK, slang Inggris, caption, TTS Inggris, POV/skit, rilis global; L-071..L-088 | `git log` |
-| `08-lab-assets` | 2026-12-23 | Lab aset visual: 3 environment (cozyRoom, nightStreet, cafe), 10 props, 6 pose (slump/facepalm/think/point/cheer/panic), EnvLab/PropLab/PoseLab; L-089..L-096 | `git log` |
+| `08-lab-assets` | 2026-12-23 | Lab aset visual: 3 environment (cozyRoom, nightStreet, cafe), 10 props, 6 pose (slump/facepalm/think/point/cheer/panic), EnvLab/PropLab/PoseLab; L-089..L-096 | `f65536d` |
+| `09-skill-review` | 2026-12-23 | Review 15 skill gaya lokal; install 14 skill Remotion resmi + 6 Three.js r188 + ffmpeg + video-design; skill memori proyek `skills/animasi-3d-shorts`; docs/10; L-097..L-104 | belum di-commit |

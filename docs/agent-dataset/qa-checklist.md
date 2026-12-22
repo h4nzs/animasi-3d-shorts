@@ -78,6 +78,15 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Catat temuan + iterasi (gagal → perbaikan → hasil akhir) di `experiments.md`, tambah pelajaran di `lessons.jsonl`, perbarui `docs/09-lab-aset-visual.md` dan playbook; `npm run validate:dataset` + `npm run typecheck` lolos.
 - [ ] Batasan/known issue dicatat (mis. nightStreet neon di luar frame, skyline tertutup).
 
+## 4e. QA skill & memori agen (sebelum sesi / setelah instal skill)
+- [ ] Baca `skills/animasi-3d-shorts/SKILL.md` (ringkasan aturan, peta file, perintah) + `docs/10-skill-review.md` bila memakai skill/teknik baru.
+- [ ] Jika memakai skill Remotion resmi: buka router `.agents/skills/remotion-best-practices/SKILL.md` lalu referensi bersarang (`remotion-markup/3d.md`, `remotion-render/REFERENCE.md`, dll). Jangan jalankan Studio lama-lama; jangan tambah paket tanpa izin.
+- [ ] Skill gaya lokal (anthropic/vox/minecraft/ps2/sims/roblox/low-poly/dll) hanya referensi; jangan jalankan `build.py`/`install.sh`. Nama gaya bukan izin menyalin karakter/logo/aset.
+- [ ] Jika mengubah scene/primitive: pastikan dispose manual (`<primitive>` tidak auto-dispose; `material.dispose()` tidak membuang texture; `Object3D.dispose()` tidak traverse).
+- [ ] Jika mengikuti prinsip `video-design`: 2–4 act hard cut, satu aksen data, tanpa gradient/glow dekoratif, skala tipe 1080p; caption tetap ikut `Captions.tsx` + docs/07/08; jangan panggil tool yang tidak terpasang.
+- [ ] Setelah menambah/mengupdate skill: cek `skills-lock.json`, daftar di docs/10, jangan pasang skill YAML rusak/bentrok nama; catat pelajaran bila non-trivial.
+- [ ] Jika symlink memori hilang: `ln -sfn ../../skills/animasi-3d-shorts .agents/skills/animasi-3d-shorts`; `.agents/` memang gitignored, skill sumber ada di `skills/`.
+
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
 - [ ] Temuan baru ditambahkan ke `docs/agent-dataset/lessons.jsonl` + `experiments.md` bila perlu.

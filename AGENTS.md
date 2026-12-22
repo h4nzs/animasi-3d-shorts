@@ -45,10 +45,11 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 ## Database Pengalaman Agen (WAJIB saat mulai sesi)
 Sebelum mengubah scene/kamera/pose/prop, baca:
 - `docs/agent-dataset/README.md` — cara pakai & skema dataset.
-- `docs/agent-dataset/lessons.jsonl` — 36+ pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/lessons.jsonl` — 104 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
 - `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
 - `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
 - `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.
+- `skills/animasi-3d-shorts/SKILL.md` — **skill memori proyek** (ringkasan urutan baca, aturan kritis, peta file, perintah hemat waktu). Di-symlink ke `.agents/skills/animasi-3d-shorts`; baca ini dulu sebelum file panjang.
 Setelah menemukan hal non-trivial baru (gejala -> sebab -> solusi), **tambahkan entri** ke `lessons.jsonl` (ID berikutnya) dan `experiments.md`, lalu perbarui playbook/checklist bila perlu. Jangan hapus pelajaran lama; tandai `superseded` bila tidak berlaku.
 
 ## Referensi Detail (`docs/`)
@@ -62,4 +63,5 @@ Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
 - `docs/07-riset-konten-hooks-genz.md` — riset konten Gen Z: hook, humor/absurd, spontanitas, pacing, narasi non-baku, caption, audio/SFX, loop, seri, algoritma, bank premis + sumber.
 - `docs/08-riset-konten-english-global.md` — riset konten bahasa Inggris/audiens global: strategi bilingual, hook Inggris, humor AS/UK, slang Inggris, caption, TTS Inggris, POV/skit, rilis global + sumber.
 - `docs/09-lab-aset-visual.md` — katalog lab aset: 3 environment baru, 10 props baru, 6 pose baru + perintah render & hasil eksperimen.
+- `docs/10-skill-review.md` — review semua skill di `.agents/skills` (15 gaya lokal) + 22 skill terpasang (Remotion resmi, Three.js r188, ffmpeg, video-design), override aturan proyek, backlog ide, cara update/menambah skill.
 - `docs/agent-dataset/README.md` — dataset pengalaman agen (lessons.jsonl, experiments, playbook, qa-checklist).
