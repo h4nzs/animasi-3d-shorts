@@ -95,6 +95,50 @@ Pelajarannya yang sudah matang diringkas ke `lessons.jsonl` dengan ID terkait.
 - **Bukti:** 4 headshot dirender ulang ke `out/headshots/`.
 - **Keputusan:** Nilai final eyeY: Kenz 2.0, Kasya 1.9, Kairo 3.1, Rian 2.6 (L-040).
 
+### Eksperimen 5.1 — Riset & redesain transisi kamera OfficeDemo (9:16)
+- **Hipotesis:** Mengganti pola "reset ke wide lalu zoom-in" di setiap perpindahan karakter dengan hard cut + slow push akan menghilangkan rasa repetitif dan terasa lebih seperti sinematik vertikal.
+- **Riset:** tvly search (websearch 402) tentang framing vertikal 9:16, camera angles, continuity editing. Temuan: subjek 60-75% frame, mata sepertiga atas, bottom 20-25% untuk UI, satu subjek per shot, eye-level untuk dialog, low-angle untuk kaget, hard cut/shot-reverse-shot, hindari wide jauh statis.
+- **Perubahan:** `demoOffice.ts` memakai `DemoShot { cameraFrom, cameraTo, moveStart, moveEnd, easing }` + helper `pushIn`; shot 1 (Rian) WIDE->zoom inOutCubic [12,80]; shot 2-4 (Kenz, Kairo, Kasya) hard cut ke framing baru + pushIn linear 4-4.5%; shot 5 pullback KASYA_END->WIDE inOutCubic [0,100]. Framing baru: Rian medium dekat meja, Kenz medium OTS, Kairo full body low-angle, Kasya medium lutut ke atas.
+- **Bukti:** typecheck lolos; still `out/camtest/` frame 5/100/130/200/250/340/380/460/500/540/590: awal wide semua karakter, zoom Rian menampilkan wajah lelah + laptop, cut Kenz 2 mata merah + OTS, Kairo kaget full body, Kasya blush/lirikan jelas, akhir pullback ke wide semua karakter.
+- **Keputusan:** Dipakai; aturan ditulis di `docs/02-storytelling-hooks-pacing.md` & playbook; pelajaran L-041, L-042. Render video final draft 0.75 ke `out/demo-office.mp4`.
+
+## Sesi 06 — Riset konten Gen Z, hooks, humor & format (2026-12-23)
+
+- **Tujuan:** memperbanyak data konten (bukan hanya teknis) agar video tidak sekadar benar secara render, tetapi juga lucu, spontan, tak terduga, dan cocok untuk audiens Gen Z di Reels/TikTok/Shorts.
+- **Metode:** `websearch` gagal HTTP 402 → pakai `tvly search --depth advanced --max-results 5-6 --json -o /tmp/opencode/genz-research/<nama>.json` untuk 19 query (hook/retensi, humor Gen Z, absurd/brainrot, pacing, caption/overlay, slang Indonesia 2026, komedi/timing, SFX, loop, POV/skit, series/cliffhanger, autentik Gen Z, algoritma 2026, Minecraft animation shorts). Digest diambil via Python (title/url/content), angka blog ditandai sebagai estimasi.
+- **Temuan kunci:** hook mulai <0,5 dtk, inti <3 dtk (hook boleh 3–5 dtk); humor Gen Z absurd/deadpan/relatable/meta; perubahan visual 1,5–2 dtk tapi payoff hold 3–4 dtk; timing jeda 0,3–0,8 dtk setelah punchline + SFX 0,2–0,5 dtk setelah beat; 62–85% ditonton tanpa suara → caption adalah konten utama; lowercase + 2–5 kata; narasi non-baku dengan filler & tag TTS; loop/seri/cliffhanger; sinyal algoritma 2026 watch time + completion + share/save.
+- **Output:** laporan `docs/07-riset-konten-hooks-genz.md` (13 bagian, 15 aturan ringkas, 7 formula hook, tabel mekanika komedi, template 20 dtk, tabel slang, tabel gag kit, 12 bank premis, daftar 25+ sumber); 28 pelajaran baru L-043..L-070 (total 70); playbook bagian 12–17; checklist QA konten; kategori validator baru; tautan di AGENTS.md & docs/02.
+- **Keputusan:** dataset konten siap dipakai sebagai acuan sebelum menulis skit/caption/narasi. Validasi: `Dataset valid: 70 pelajaran`.
+- **Eksperimen berikutnya yang diusulkan (belum dirender):** (1) A/B 3 varian hook 2 dtk untuk premis sama; (2) helper `src/assets/gags.ts` deterministik (snap zoom/freeze/squash/caption pop/shake) diuji di OfficeDemo; (3) bandingkan shot dengan vs tanpa hold 0,5–0,8 dtk setelah punchline; (4) uji caption lowercase 2–5 kata vs kalimat panjang; (5) sambungkan akhir EP01 ke frame 0 untuk loop; (6) naskah 20 dtk format friend banter + tag TTS ekspresif.
+
+## Sesi 07 — Riset konten bahasa Inggris & audiens global (2026-12-23)
+
+- **Tujuan:** memperluas dataset konten agar proyek tidak terbatas audiens Indonesia; siap membuat varian berbahasa Inggris yang mudah dipahami audiens global.
+- **Metode:** `tvly search --depth advanced --max-results 5 --json -o /tmp/opencode/genz-en/<nama>.json`: 8 query berhasil (slang_en, hooks_en, caption_en, humor_en, pov_en, meme_en, global, tts_en); 4 query susulan (bilingual, culture, trend_en, safety_en) gagal karena `hourly_cap_reached` (kuota keyless Tvly) — dicatat sebagai keterbatasan.
+- **Temuan kunci:** visual/absurd humor lintas bahasa; 65% watch time YouTube dari luar AS; translation != localization; hook Inggris 2 detik pertama paling menentukan (63% CTR tertinggi hook <3 dtk), formula contrarian & result-first; komedi AS direct vs UK dry/ironis, "unc humour" 2026; slang Inggris (no cap, delulu, aura, rizz, sus, NPC, cooked, W/L, crash out, not me, it's giving, ate, slay, deadass; brainrot "6-7"/skibidi) berasal dari AAVE/ballroom/fandom/gaming dan cepat berubah; caption 1–2 baris <40 karakter, karaoke word-level, baris frame 0 = ucapan; TTS Gemini 3.1 Flash/Studio: 2.000+ voice, multi-speaker, 130 bahasa, Style field vs inline tags, teks verbatim; Virlo: 25,1% dari 2.101 skit mengalahkan performa akun ≥2x, median 62.300 views.
+- **Output:** laporan `docs/08-riset-konten-english-global.md` (11 bagian, tabel keputusan bahasa, 8 formula hook Inggris, tabel slang, tabel perbedaan humor AS/UK, tabel style TTS per karakter, bank premis Inggris); 18 pelajaran baru L-071..L-088 (total 88); kategori validator baru `localization`; playbook bagian 18; checklist QA lokalisasi; README/AGENTS/docs/02/docs/07 diperbarui.
+- **Keputusan:** jadikan visual+timing bahasa-agnostik; simpan teks/VO per locale; Inggris global sederhana sebagai kandidat utama, varian Indonesia untuk ide terbukti; jangan commit/push kecuali diminta. Validasi: `Dataset valid: 88 pelajaran`, `npm run typecheck` lolos.
+- **Eksperimen berikutnya yang diusulkan (belum dirender):** (1) varian Inggris dari skit OfficeDemo yang sama (scene/timing identik, VO+caption Inggris); (2) casting 4 voice Inggris (General American vs British); (3) A/B hook contrarian vs POV vs forbidden untuk premis tombol merah; (4) uji caption Inggris 2–5 kata vs kalimat penuh di layar HP; (5) adaptasi 3 premis lokal ke konteks global; (6) prototipe `textByLocale` di `demoOffice.ts` untuk bilingual.
+
+## Sesi 08 — Lab aset: 3 environment, 10 props, 6 pose baru (2026-12-23)
+
+- **Tujuan:** memperbanyak & mengeksplorasi aset visual (environment baru, props baru, pose/animasi baru) serta mengecek aset existing, dengan hasil export gambar yang bisa diperiksa.
+- **Yang dibuat:** `src/assets/environments/extra.ts` (cozyRoom, nightStreet, cafe); `src/assets/props/extraProps.ts` (redButton, pizzaBox, phone, wallClock, floorLamp, neonSign, cardboardBox, coffeeMachine, bed, sofa); 6 pose baru di `src/assets/hero.ts` (slump, facepalm, think, point, cheer, panic); `src/scenes/ExperimentLabScene.tsx` + komposisi `EnvLab`, `PropLab`, `PoseLab` di `src/Root.tsx`. Katalog lengkap: `docs/09-lab-aset-visual.md`.
+- **Metode:** render 12 still awal (`--scale=0.5`, background batch ~6 menit) → periksa contact sheet ffmpeg (`sheet-env.jpg`, `sheet-prop.jpg`, `sheet-pose.jpg`) dan `existing-shortscene.jpeg`.
+- **Temuan iterasi 1 (gagal/terbatas):**
+  1. Semua pose baru tampak netral karena pose diterapkan di `useEffect` dan still headless menangkap sebelum effect jalan → pindahkan `applyHeroPose`/`applyFaceExpression` ke body komponen (sinkron) seperti `DemoCast`; berhasil (L-089).
+  2. nightStreet terlalu gelap (ambient 0.4, hanya rim neon) → ambient 0.8 + directional `#BFDBFE` 0.9 + fill pointLight depan `#C7D2FE` 18; karakter terbaca.
+  3. cozyRoom: lampu lantai di depan subjek menutupi wajah → geser ke (1.05, 0, 0.55), karakter ke (-0.35, 0, 0.2); ambient 0.75.
+  4. Prop small saling menutupi (tombol/piza di belakang kardus) → susun 2 baris (belakang: phone, cardboard, coffee machine; depan: redButton, pizza), kamera [0,1.55,5.8] fov 44; semua 5 terbaca.
+  5. Pose point lurus kamera tidak terbaca (foreshortening), facepalm/think tangan melayang → point diagonal `(-1.1,0,-0.8)` + `head.y=-0.25`; facepalm `(-2.0,0,0.6)` elbow -1.5; think `(-0.95,0,0.7)` elbow -1.75, left arm `z=-0.32`. Render ulang 3 pose → terbaca.
+- **Hasil akhir (dinilai dari gambar):**
+  - Environment: **cafe** paling kaya & rapi; **cozyRoom** hangat dan jelas setelah lampu digeser (tempat tidur, jendela malam, jam, poster, string light, meja+piza); **nightStreet** cukup moody tetapi neon kanan di luar frame & skyline tertutup dinding belakang (perlu perbaikan bila dipakai final).
+  - Props: `small` (tombol merah, piza, ponsel, kardus, mesin kopi) dan `furniture` (tempat tidur, sofa ungu, lampu lantai, jam, neon) semua terbaca, skala konsisten.
+  - Pose: `slump` (Rian ambruk di meja, terbaca jelas dari kamera 3/4), `facepalm` (Kenz menutup dahi), `think` (Kasya tangan ke dagu), `point` (Kairo diagonal), `cheer` (kedua tangan V), `panic` (tangan mengibas + kaki jalan) semuanya terbaca.
+  - Existing: `ShortScene` frame 30 tetap normal (voxel, Kasya blush, caption "JANGAN PENCET ITU!"); 11 still OfficeDemo lama di `out/camtest/` tetap valid.
+- **Output docs/dataset:** `docs/09-lab-aset-visual.md` (katalog + perintah render + contact sheet); 8 pelajaran baru L-089..L-096 (total 96); playbook bagian 19; checklist QA lab; README sesi 08; AGENTS tautan docs/09.
+- **Keputusan:** aset disimpan sebagai library siap pakai (belum dipakai di episode produksi); perbaikan berikutnya untuk nightStreet (reposisi neon & skyline) dan mengganti `sheet` statis menjadi uji animasi/video pendek bila diperlukan. Validasi: `npm run validate:dataset` & `npm run typecheck` lolos.
+
 ## Ide eksperimen berikutnya (belum dicoba)
 
 - Wide shot group di 9:16 dengan komposisi bertingkat (2 baris/depth) agar karakter lebih besar daripada berjajar horizontal.

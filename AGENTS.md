@@ -59,4 +59,7 @@ Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
 - `docs/04-visual-hak-cipta-monetisasi.md` — aturan skin/voxel, hak cipta, label AI, & strategi monetisasi Indonesia.
 - `docs/05-referensi-riset.md` — tautan sumber resmi (buka hanya jika perlu verifikasi update API, hak cipta, atau kebijakan monetisasi).
 - `docs/06-karakter.md` — karakteristik baku 4 karakter (nama, sifat, tipe mata, warna pupil).
+- `docs/07-riset-konten-hooks-genz.md` — riset konten Gen Z: hook, humor/absurd, spontanitas, pacing, narasi non-baku, caption, audio/SFX, loop, seri, algoritma, bank premis + sumber.
+- `docs/08-riset-konten-english-global.md` — riset konten bahasa Inggris/audiens global: strategi bilingual, hook Inggris, humor AS/UK, slang Inggris, caption, TTS Inggris, POV/skit, rilis global + sumber.
+- `docs/09-lab-aset-visual.md` — katalog lab aset: 3 environment baru, 10 props baru, 6 pose baru + perintah render & hasil eksperimen.
 - `docs/agent-dataset/README.md` — dataset pengalaman agen (lessons.jsonl, experiments, playbook, qa-checklist).

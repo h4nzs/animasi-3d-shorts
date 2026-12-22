@@ -17,14 +17,13 @@ import { applyFaceExpression } from '../assets/expressions';
 import { applyHeroPose, createSkinRig, type HeroPose, type HeroRig } from '../assets/hero';
 import { createChair } from '../assets/props/officeProps';
 import {
-  DEMO_FINAL_START_CAMERA,
   DEMO_OFFICE_ACTORS,
   DEMO_OFFICE_SHOTS,
   DEMO_WIDE_CAMERA,
-  DEMO_ZOOM_CAMERAS,
   getActiveDemoShot,
   type DemoActorSpec,
   type DemoCameraKey,
+  type DemoEasing,
 } from '../episodes/demoOffice';
 
 type LoadedRigs = Partial<Record<CharacterId, HeroRig>>;
@@ -41,6 +40,12 @@ const DEMO_ACTOR_IDS_KEY = DEMO_ACTOR_IDS.join(',');
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
+const EASING_FN: Record<DemoEasing, (t: number) => number> = {
+  inOutCubic: Easing.inOut(Easing.cubic),
+  outCubic: Easing.out(Easing.cubic),
+  linear: (t) => t,
+};
+
 const CameraMove: React.FC = () => {
   const frame = useCurrentFrame();
   const { camera } = useThree();
@@ -48,27 +53,13 @@ const CameraMove: React.FC = () => {
   const { shot, startFrame } = getActiveDemoShot(DEMO_OFFICE_SHOTS, frame);
   const local = frame - startFrame;
 
-  let from: DemoCameraKey;
-  let to: DemoCameraKey;
-  let progress: number;
-
-  if (shot.zoomTarget) {
-    from = DEMO_WIDE_CAMERA;
-    to = DEMO_ZOOM_CAMERAS[shot.zoomTarget];
-    progress = interpolate(local, [8, 88], [0, 1], {
-      extrapolateLeft: 'clamp',
-      extrapolateRight: 'clamp',
-      easing: Easing.inOut(Easing.cubic),
-    });
-  } else {
-    from = DEMO_FINAL_START_CAMERA;
-    to = DEMO_WIDE_CAMERA;
-    progress = interpolate(local, [0, shot.durationInFrames - 8], [0, 1], {
-      extrapolateLeft: 'clamp',
-      extrapolateRight: 'clamp',
-      easing: Easing.out(Easing.cubic),
-    });
-  }
+  const from: DemoCameraKey = shot.cameraFrom;
+  const to: DemoCameraKey = shot.cameraTo;
+  const progress = interpolate(local, [shot.moveStart, shot.moveEnd], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: EASING_FN[shot.easing],
+  });
 
   const px = lerp(from.position[0], to.position[0], progress);
   const py = lerp(from.position[1], to.position[1], progress);

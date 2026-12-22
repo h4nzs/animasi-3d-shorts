@@ -342,7 +342,13 @@ export type HeroPose =
   | 'type'
   | 'sitLean'
   | 'shy'
-  | 'startled';
+  | 'startled'
+  | 'slump'
+  | 'facepalm'
+  | 'think'
+  | 'point'
+  | 'cheer'
+  | 'panic';
 
 /**
  * Pose hidup dengan tekukan siku, lutut, dan pinggang.
@@ -502,5 +508,94 @@ export function applyHeroPose(
     rig.rightLeg.rotation.x = 0.08;
     rig.leftKnee.rotation.x = 0.2;
     rig.rightKnee.rotation.x = 0.2;
+  } else if (pose === 'slump') {
+    // Duduk ambruk: dahi/kepala terkulai ke meja, napas pelan
+    const breath = Math.sin(t * 1.2);
+    rig.body.position.y = -0.36;
+    rig.waist.rotation.x = 0.95 + breath * 0.02;
+    rig.waist.rotation.z = -0.05;
+    rig.head.rotation.x = 0.25;
+    rig.head.rotation.z = -0.08;
+    rig.leftLeg.rotation.x = -1.45;
+    rig.rightLeg.rotation.x = -1.45;
+    rig.leftKnee.rotation.x = 1.45;
+    rig.rightKnee.rotation.x = 1.45;
+    rig.leftArm.rotation.set(-1.05, 0, 0.12);
+    rig.rightArm.rotation.set(-1.05, 0, -0.12);
+    rig.leftElbow.rotation.x = -0.25;
+    rig.rightElbow.rotation.x = -0.25;
+  } else if (pose === 'facepalm') {
+    // Duduk menutup dahi dengan tangan kanan, kepala menunduk pelan
+    const sigh = Math.sin(t * 1.5);
+    rig.body.position.y = -0.36;
+    rig.waist.rotation.x = 0.22;
+    rig.waist.rotation.z = 0.03;
+    rig.head.rotation.x = 0.26 + sigh * 0.02;
+    rig.head.rotation.z = -0.08;
+    rig.leftLeg.rotation.x = -1.45;
+    rig.rightLeg.rotation.x = -1.45;
+    rig.leftKnee.rotation.x = 1.45;
+    rig.rightKnee.rotation.x = 1.45;
+    rig.leftArm.rotation.set(-0.35, 0, 0.1);
+    rig.leftElbow.rotation.x = -0.9;
+    rig.rightArm.rotation.set(-2.0, 0, 0.6);
+    rig.rightElbow.rotation.x = -1.5;
+  } else if (pose === 'think') {
+    // Berdiri berpikir: tangan kanan ke dagu, tangan kiri melipat di depan
+    const sway = Math.sin(t * 1.4);
+    rig.body.position.y = Math.sin(t * 2.4) * 0.012;
+    rig.waist.rotation.x = 0.05;
+    rig.waist.rotation.z = sway * 0.025;
+    rig.head.rotation.x = 0.08;
+    rig.head.rotation.z = sway * 0.05;
+    rig.rightArm.rotation.set(-0.95, 0, 0.7);
+    rig.rightElbow.rotation.x = -1.75;
+    rig.leftArm.rotation.set(-0.35, 0, -0.32);
+    rig.leftElbow.rotation.x = -1.35;
+  } else if (pose === 'point') {
+    // Berdiri menunjuk ke depan dengan tangan kanan
+    const jab = Math.sin(t * 5.0) * 0.04;
+    rig.body.position.y = Math.abs(Math.sin(t * 2.5)) * 0.012;
+    rig.waist.rotation.x = 0.08;
+    rig.head.rotation.x = 0.05;
+    rig.head.rotation.y = -0.25;
+    rig.rightArm.rotation.set(-1.1 - jab, 0, -0.8);
+    rig.rightElbow.rotation.x = -0.1;
+    rig.leftArm.rotation.set(-0.15, 0, 0.16);
+    rig.leftElbow.rotation.x = -0.55;
+    rig.leftLeg.rotation.x = -0.08;
+    rig.rightLeg.rotation.x = 0.08;
+  } else if (pose === 'cheer') {
+    // Berdiri merayakan: kedua tangan ke atas sambil memantul
+    const bounce = Math.abs(Math.sin(t * 6.0));
+    rig.body.position.y = bounce * 0.085;
+    rig.waist.rotation.x = -0.08;
+    rig.head.rotation.x = -0.12;
+    rig.head.rotation.z = Math.sin(t * 3.0) * 0.06;
+    rig.leftArm.rotation.set(-2.7, 0, 0.25);
+    rig.rightArm.rotation.set(-2.7, 0, -0.25);
+    rig.leftElbow.rotation.x = -0.25;
+    rig.rightElbow.rotation.x = -0.25;
+    rig.leftKnee.rotation.x = 0.28 * bounce;
+    rig.rightKnee.rotation.x = 0.28 * bounce;
+    rig.leftLeg.rotation.x = -0.12 * bounce;
+    rig.rightLeg.rotation.x = -0.12 * bounce;
+  } else if (pose === 'panic') {
+    // Berdiri panik: tangan mengibas cepat, badan bergoyang, kaki jalan di tempat
+    const j = Math.sin(t * 14.0);
+    const step = Math.sin(t * 12.0);
+    rig.body.position.y = Math.abs(Math.sin(t * 12.0)) * 0.04;
+    rig.waist.rotation.x = 0.12;
+    rig.waist.rotation.z = j * 0.06;
+    rig.head.rotation.x = -0.05;
+    rig.head.rotation.y = j * 0.15;
+    rig.leftArm.rotation.set(-0.9, 0, 0.55 + j * 0.2);
+    rig.rightArm.rotation.set(-0.9, 0, -0.55 + j * 0.2);
+    rig.leftElbow.rotation.x = -1.9;
+    rig.rightElbow.rotation.x = -1.9;
+    rig.leftLeg.rotation.x = step * 0.2;
+    rig.rightLeg.rotation.x = -step * 0.2;
+    rig.leftKnee.rotation.x = Math.max(0, Math.cos(t * 12.0)) * 0.35;
+    rig.rightKnee.rotation.x = Math.max(0, -Math.cos(t * 12.0)) * 0.35;
   }
 }

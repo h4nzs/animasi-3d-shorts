@@ -43,6 +43,41 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Ekstrak 2-3 frame dari mp4 (awal, tengah, akhir) dan lihat: sesuai dengan still.
 - [ ] Tidak ada `--scale=0.667`; tidak ada output gambar dengan pola nama berekstensi.
 
+## 4b. QA konten: hook, humor, caption & audio (sebelum render penuh)
+- [ ] Frame 0 langsung aksi/ekspresi ekstrem; tidak ada logo/salam/establishing netral.
+- [ ] Inti premis terbaca <3 detik (teks/visual/VO); kata pertama VO <0,5 dtk.
+- [ ] Ada satu pertanyaan terbuka/open loop atau alasan lanjut; payoff/twist di akhir.
+- [ ] Lelucon punya struktur (rule of three/misdirection/eskalasi/cutaway) dan minimal satu kontras karakter (deadpan vs overreact).
+- [ ] Ada perubahan visual tiap 1,5–2 dtk (5–7 per 10 dtk); tidak ada dead air >0,3 dtk; punchline diberi hold 0,3–0,8 dtk.
+- [ ] Caption/teks: 2–5 kata per overlay, lowercase santai, kontras tinggi, aman dari UI (bottom 420–600px Reels/TikTok, kanan ~150px), tampil min 2 dtk.
+- [ ] Uji mute: matikan suara — apakah cerita & lelucon tetap terbaca dari visual + teks?
+- [ ] Narasi non-baku (bukan bahasa artikel/iklan), pilih satu format (friend banter/inner monologue/narrator sok tahu/POV), slang 1–2 per 10 dtk.
+- [ ] SFX ditempatkan 0,2–0,5 dtk setelah beat, volume di bawah VO, tidak berlebihan.
+- [ ] Akhir mendukung loop/seri ("PART 2?", clue callback) atau minimal memberi payoff yang memuaskan.
+- [ ] (Opsional) 2–3 varian hook direncanakan untuk A/B test; catat di `experiments.md`.
+
+## 4c. QA lokalisasi Inggris/global (jika versi Inggris)
+- [ ] Teks/VO disimpan per locale; scene, pose, kamera, dan frame timing sama dengan versi Indonesia.
+- [ ] Naskah Inggris memakai kalimat pendek low-context; tidak ada pun/idiom lokal sebagai punchline utama.
+- [ ] Hook Inggris memberi satu alasan jelas <3 dtk (contrarian/result-first/forbidden/POV/open loop/mid-action); baris frame 0 = ucapan.
+- [ ] Slang Inggris 1–2 per 10 dtk, makna ditunjukkan lewat aksi/visual; tidak menumpuk brainrot atau istilah kadaluarsa.
+- [ ] Register & aksen konsisten (AS direct atau UK dry); voice casting 4 karakter konsisten; teks TTS verbatim, mood di Style, tag inline di dalam kalimat.
+- [ ] Caption Inggris 2–5 kata, 1–2 baris <40 karakter/baris, lowercase, aman dari UI, terbaca mute & untuk non-native.
+- [ ] Lelucon tetap jalan tanpa suara; konteks/prop universal (office/deadline/coffee/group chat), bukan referensi lokal yang tidak dijelaskan.
+- [ ] Metadata Inggris: caption first line hook, 3–5 hashtag relevan, cover 2–4 kata, pinned comment open loop/Part 2.
+- [ ] Rencana A/B en vs id (opsional) dicatat di `experiments.md`; pedoman komunitas/monetisasi dicek di `docs/04`.
+- [ ] Batasan riset dicatat (slang cepat basi, sumber blog, 4 query Tvly belum terisi) — tidak mengklaim verifikasi yang belum dilakukan.
+
+## 4d. QA lab/aset visual baru (environment, props, pose)
+- [ ] Render still `--scale=0.5` ke `out/lab/` dan periksa lewat contact sheet (bukan hanya percaya typecheck).
+- [ ] Pose diterapkan sinkron saat render (bukan `useEffect`); cek pose menghadap kamera tidak terpotong/terlihat aneh karena foreshortening.
+- [ ] Karakter terlihat jelas di environment gelap: ambient ≥0.75–0.8 + fill/directional depan, bukan hanya rim neon.
+- [ ] Tidak ada prop tinggi di garis kamera–subjek yang menutupi wajah/subjek utama di 9:16.
+- [ ] Prop baru origin di y=0 (atau tengah untuk dinding), material glow MeshBasic, dispose dipanggil.
+- [ ] Cek aset existing (`ShortScene` frame 30 / still OfficeDemo) tidak berubah setelah menambah pose/aset.
+- [ ] Catat temuan + iterasi (gagal → perbaikan → hasil akhir) di `experiments.md`, tambah pelajaran di `lessons.jsonl`, perbarui `docs/09-lab-aset-visual.md` dan playbook; `npm run validate:dataset` + `npm run typecheck` lolos.
+- [ ] Batasan/known issue dicatat (mis. nightStreet neon di luar frame, skyline tertutup).
+
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
 - [ ] Temuan baru ditambahkan ke `docs/agent-dataset/lessons.jsonl` + `experiments.md` bila perlu.

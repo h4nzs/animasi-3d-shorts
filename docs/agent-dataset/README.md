@@ -12,6 +12,9 @@ kesalahan yang sama, dan langsung menghasilkan video yang lebih bagus.
 | `experiments.md` | Logbook naratif per sesi: hipotesis, yang dicoba, hasil, keputusan final. | Baca bagian yang relevan sebelum mengubah kamera/pose/prop. |
 | `playbook.md` | Resep teknis siap pakai: koordinat kamera, pose, ekspresi, staging, rumus FOV. | Contekan saat menulis scene baru. |
 | `qa-checklist.md` | Daftar cek sebelum render penuh dan sebelum commit. | Jalankan setiap selesai perubahan visual. |
+| `../../docs/07-riset-konten-hooks-genz.md` | Laporan riset konten: hook, humor Gen Z, pacing, caption, voice, audio, loop, format, platform + bank premis. | Baca saat merancang skit/caption/narasi baru. |
+| `../../docs/08-riset-konten-english-global.md` | Laporan riset konten bahasa Inggris/global: strategi bilingual, hook Inggris, humor AS/UK, slang Inggris, caption, TTS Inggris, POV/skit, rilis global. | Baca saat membuat/melokalisasi video untuk audiens Inggris/global. |
+| `../../docs/09-lab-aset-visual.md` | Katalog lab aset: 3 environment baru, 10 props baru, 6 pose baru + perintah render & hasil still. | Baca saat memilih environment/props/pose untuk episode baru. |
 
 ## Cara agen memakai dataset ini
 
@@ -48,7 +51,7 @@ kesalahan yang sama, dan langsung menghasilkan video yang lebih bagus.
 }
 ```
 
-- `category`: `workflow | render | camera | rig | face | props | environment | verify | docs | copyright`
+- `category`: `workflow | render | camera | rig | face | props | environment | verify | docs | copyright | hook | humor | pacing | caption | voice | audio | loop | format | platform | localization`
 - `severity`: `critical` (merusak hasil/menghentikan render) | `important` (kualitas turun jelas) | `tip` (optimasi/penyempurna)
 - `status`: `active | superseded`
 
@@ -59,3 +62,8 @@ kesalahan yang sama, dan langsung menghasilkan video yang lebih bagus.
 | `01-setup` | 2026-12-22 | Setup proyek Remotion + R3F, rig voxel, environment kantor, EP01, nama & pupil karakter, docs | `95a0537`, `7e97350`, `aa66127` |
 | `02-demo-office` | 2026-12-22 s/d 23 | Face rig terintegrasi, pose `type`/`sitLean`/`shy`/`startled`, demo kantor 20 detik, kalibrasi kamera 9:16, render draft | `f4db2ae` |
 | `03-dataset` | 2026-12-23 | Pembuatan dataset pengalaman agen ini | lihat `git log` |
+| `04-headshot` | 2026-12-23 | Komposisi `Headshot` QA wajah netral, standar mata 2x2 px, tuning `eyeY`/`mouthY`, preset shock | `0af46f4` |
+| `05-camera` | 2026-12-23 | Riset framing 9:16, transisi hard cut + slow push, pullback akhir, video demo 810x1440 | lihat `git log` |
+| `06-content-research` | 2026-12-23 | Riset konten Gen Z: hook, humor/absurd, spontanitas, pacing, narasi non-baku, caption, audio/SFX, loop, seri, algoritma; L-043..L-070 | `git log` |
+| `07-english-global` | 2026-12-23 | Riset konten bahasa Inggris & audiens global: strategi bilingual, hook Inggris, humor AS/UK, slang Inggris, caption, TTS Inggris, POV/skit, rilis global; L-071..L-088 | `git log` |
+| `08-lab-assets` | 2026-12-23 | Lab aset visual: 3 environment (cozyRoom, nightStreet, cafe), 10 props, 6 pose (slump/facepalm/think/point/cheer/panic), EnvLab/PropLab/PoseLab; L-089..L-096 | `git log` |

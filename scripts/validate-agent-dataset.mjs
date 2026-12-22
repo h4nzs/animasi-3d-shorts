@@ -4,7 +4,7 @@ import { join } from 'node:path';
 const root = process.cwd();
 const dir = join(root, 'docs/agent-dataset');
 const requiredFiles = ['README.md', 'lessons.jsonl', 'experiments.md', 'playbook.md', 'qa-checklist.md'];
-const categories = new Set(['workflow', 'render', 'camera', 'rig', 'face', 'props', 'environment', 'verify', 'docs', 'copyright']);
+const categories = new Set(['workflow', 'render', 'camera', 'rig', 'face', 'props', 'environment', 'verify', 'docs', 'copyright', 'hook', 'humor', 'pacing', 'caption', 'voice', 'audio', 'loop', 'format', 'platform', 'localization']);
 const severities = new Set(['critical', 'important', 'tip']);
 const statuses = new Set(['active', 'superseded']);
 const requiredFields = ['id', 'date', 'session', 'category', 'severity', 'status', 'title', 'context', 'cause', 'solution', 'evidence', 'applies_to', 'tags', 'superseded_by'];

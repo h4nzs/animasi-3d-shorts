@@ -20,9 +20,11 @@ heightVisible = 2 * d * Math.tan((fovY * Math.PI / 180) / 2);
 ```
 - fov 42 → lebar ≈ `0.449 * d`; fov 38 → ≈ `0.386 * d`.
 - Full body berdiri (2.0 unit) di fov 38: butuh `d ≈ 3.2–3.4`; duduk (1.6 unit): `d ≈ 2.5–2.7`.
-- Wide 4 karakter + meja: `z ≈ 9`, fov 42 (karakter ~27% tinggi frame — normal untuk 9:16).
-- Zoom wajah: taruh kamera di depan vektor hadap karakter; hindari garis kamera-target memotong aktor lain (cek still).
-- `lookAt.y≈1.0` untuk framing full body; target kepala berdiri ~1.6–1.7 bila medium close-up.
+- Wide 4 karakter + meja: `z ≈ 9`, fov 42 (karakter ~27–30% tinggi frame; hanya untuk establishing/reveal singkat).
+- **Framing 9:16 (riset, L-041/L-042):** subjek utama mengisi 60–75% tinggi frame; mata di ~sepertiga atas; sisakan bottom 20–25% untuk UI/caption; satu subjek per shot; hindari wide jauh statis.
+- **Medium duduk:** jarak `d ≈ 2.6–2.9`, lookAt dada/wajah ~1.0–1.2. **Medium berdiri (pinggang/lutut ke atas):** `d ≈ 2.9–3.2`, lookAt ~1.3–1.4. **Full body berdiri:** `d ≈ 3.5–3.9`, lookAt ~1.0–1.1; low-angle ringan (kamera y ~0.9–1.0) untuk kaget.
+- Zoom: taruh kamera di depan vektor hadap karakter; hindari garis kamera-target memotong aktor lain (cek still). Aktor lain di tepi sebagai foreground OTS boleh.
+- **Transisi:** jangan zoom-in ulang dari wide setiap ganti karakter. Wide→zoom hanya di shot establishing; pindah karakter = hard cut ke framing target + slow linear push (pushIn 4–5%); shot terakhir pullback mulus dari framing terakhir ke wide.
 
 ## 3. Hero pose (src/assets/hero.ts)
 `HeroPose = 'idle' | 'walk' | 'run' | 'talk' | 'shock' | 'wave' | 'sit' | 'type' | 'sitLean' | 'shy' | 'startled'`
@@ -77,8 +79,8 @@ const frame = useCurrentFrame();
 const { camera } = useThree();
 const { shot, startFrame } = getActiveDemoShot(SHOTS, frame);
 const local = frame - startFrame;
-const p = interpolate(local, [8, 88], [0, 1], {
-  extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic),
+const p = interpolate(local, [shot.moveStart, shot.moveEnd], [0, 1], {
+  extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: EASING_FN[shot.easing],
 });
 camera.position.set(lerp(from.position[0], to.position[0], p), /* y, z */);
 camera.lookAt(lx, ly, lz);
@@ -87,17 +89,17 @@ if (camera instanceof THREE.PerspectiveCamera) {
   camera.updateProjectionMatrix();
 }
 ```
-Jangan pakai `useFrame`; semua dari `useCurrentFrame`.
+`DemoShot` menyimpan `cameraFrom`, `cameraTo`, `moveStart`, `moveEnd`, `easing` (`'inOutCubic' | 'outCubic' | 'linear'`); tiap shot mandiri sehingga hard cut = `cameraFrom` framing target, `cameraTo = pushIn(target, 0.045)`, easing `linear`. Jangan pakai `useFrame`; semua dari `useCurrentFrame`.
 
 ## 8. Kamera siap pakai OfficeDemo (final)
-| Shot | Kamera | lookAt | fov | Catatan |
-| --- | --- | --- | --- | --- |
-| Wide | `[0.1, 1.5, 9.0]` | `[0.1, 1.0, -0.5]` | 42 | 4 karakter + meja |
-| Final start | `[-0.1, 1.5, 6.6]` | `[-0.1, 1.05, -0.5]` | 42 | awal pullback |
-| Rian | `[-0.85, 1.4, 1.6]` | `[-1.2, 1.0, -2.2]` | 38 | duduk + laptop |
-| Kenz | `[3.44, 1.4, 1.25]` | `[0.1, 0.9, -0.55]` | 42 | OTS, lengan Kairo di tepi kanan |
-| Kairo | `[-1.36, 1.45, 1.28]` | `[1.7, 1.1, -0.55]` | 40 | full body kaget |
-| Kasya | `[0.8, 1.5, 4.9]` | `[0.8, 1.05, 0.7]` | 38 | Kenz & Kairo di tepi kiri/kanan |
+| Shot (120f) | Kamera | lookAt | fov | Gerak | Catatan |
+| --- | --- | --- | --- | --- | --- |
+| Wide | `[0.1, 1.5, 9.0]` | `[0.1, 1.0, -0.5]` | 42 | — | 4 karakter + meja |
+| 1. Rian | `[-0.9, 1.29, 0.6]` | `[-1.15, 1.0, -2.15]` | 38 | WIDE → Rian, `[12,80]`, inOutCubic | establishing 0.4 dtk lalu push-in; laptop + wajah lelah |
+| 2. Kenz | `[2.79, 1.42, 0.9]` | `[0.0, 1.0, -0.6]` | 38 | hard cut, pushIn 4.5%, linear `[0,120]` | medium duduk, OTS bahu Kairo di kanan |
+| 3. Kairo | `[-1.47, 0.95, 1.35]` | `[1.7, 1.3, -0.55]` | 38 | hard cut, pushIn 4.5%, linear `[0,120]` | full body low-angle kaget |
+| 4. Kasya | `[0.8, 1.55, 3.6]` | `[0.8, 1.38, 0.7]` | 36 | hard cut, pushIn 4%, linear `[0,120]` | medium lutut ke atas, blush/lirikan jelas |
+| 5. Semua | WIDE | `[0.1, 1.0, -0.5]` | 42 | KASYA_END → WIDE, `[0,100]`, inOutCubic | pullback ~3.3 dtk + hold wide |
 
 Staging aktor: Rian `(-1.05, -2.36, rotY -0.15)`, Kenz `(0.1, -0.55, rotY 1.25)`,
 Kairo `(1.7, -0.55, rotY -1.35)`, Kasya `(0.8, 0.7, rotY -0.08)`.
@@ -141,3 +143,64 @@ npx remotion still src/index.ts Headshot out/headshots/kairo.png --frame=0 --pro
 npx remotion still src/index.ts Headshot out/headshots/rian.png  --frame=0 --props='{"characterId":"char4"}'
 ```
 Kamera: `[0,1.63,2.5]`, lookAt `[0,1.64,0]`, fov 24, background `#E8EDF3`, pose `idle`, ekspresi `neutral` tanpa kedip/lirikan. Garis wajah 8x8 px; jika menyetel posisi fitur, ubah `FaceConfig` (`eyeY`, `eyeSpacing`, `eyeWidth/Height`, `mouthY`, `browY`) di `characters.ts` lalu render ulang headshot.
+
+
+## 12. Hooks & template 20 detik (riset 2026, L-043 s/d L-054)
+- **Hook:** mulai di tengah aksi (frame 0 pose/ekspresi ekstrem), kata pertama VO <0,5 dtk, inti premis <3 dtk; hook total boleh 3–5 dtk. Tanpa logo/salam/establishing netral.
+- **7 formula hook:** larangan ("JANGAN PENCET ITU!"), pertanyaan bodoh, pernyataan absurd, mid-action, POV relatable, setup-subvert ("hal terburuk X... tapi bagaimana kalau Y"), open loop (tampilkan akibat tanpa sebab).
+- **Template 20 dtk (600f):** hook 0–45f; premis 45–150f; eskalasi 150–270f; eskalasi 2 270–390f; twist 390–510f; payoff/tag 510–600f. Tiap beat minimal satu perubahan visual; buang dead air >0,3 dtk; hold payoff 3–4 dtk.
+- **Pacing:** 5–7 perubahan visual per 10 dtk (tiap 1,5–2 dtk: cut, snap zoom, teks, pose, prop swap); pattern interrupt tiap 3–5 dtk (sesuatu yang bikin "wait, what?").
+- **Timing komedi:** setelah punchline tahan 0,3–0,8 dtk (9–24f) sebelum cut; jangan potong ekor kata; SFX 0,2–0,5 dtk setelah beat.
+
+## 13. Humor Gen Z & mekanika lelucon (L-047 s/d L-051, L-069)
+- **Ciri:** absurd/surreal tanpa setup-punchline klasik, deadpan, relatable + exaggeration, self-referential/meta, layered references, "brainrot".
+- **Mekanika:** rule of three (normal → ulang → subversi; jangan 4–5x tanpa payoff), misdirection, eskalasi, callback, cutaway reaction 0,5–1,5 dtk, deadpan framing (sedikit terlalu dekat/off-center), economy (buang yang tak perlu).
+- **Kontras archetype:** Rian lelah/pasrah (straight man), Kenz datar (deadpan king), Kairo overreact (generator chaos), Kasya malu polos. Pasangkan aksi gila dengan reaksi datar.
+- **Absurd:** satu elemen acak konkret + eskalasi, bukan kekacauan total.
+- **Spontan terencana:** bloopers, fourth wall, fake glitch/lag, jeda kikuk, teks lowercase/meta — 1 momen per 10 dtk, tetap 100% deterministik.
+- **Aturan main:** satu gag per 3 dtk, hold reaksi setelah gag, utamakan kejelasan lelucon.
+
+## 14. Narasi non-baku & slang Indonesia (L-058 s/d L-060)
+- **Format:** pilih satu per episode — friend banter (paling cocok 4 karakter), inner monologue, narrator sok tahu dikoreksi ("Katanya aman..."), POV.
+- **Gaya:** kalimat 3–8 kata, filler "eh/kayak/kan/lah/kok/jir" secukupnya, self-interrupt ("Eh... eh tunggu. Jangan."), reaksi berlapis ("Loh? LOH KOK BISA?!").
+- **TTS tag:** `[nada panik tapi lucu]`, `[santai, penasaran]`, `[teriak kaget]`, `<gasp>`, `<laugh>`, `<whisper>`, `|` jeda. Mulai bicara <0,5 dtk. Detail: `docs/03-voiceover-google-tts.md`.
+- **Slang Indonesia 2026 (1–2 per 10 dtk, tunjukkan lewat aksi):** delulu, nonchalant, cegil/cogil, beige flag, ragebait, aura farming, slay, IYKYK, no cap, plenger/josjis/bhap, TBL/IBL/CBL, "orang have/hard". Hindari bahasa formal & slang berlebihan.
+
+## 15. Caption & teks overlay (L-055 s/d L-057)
+- **Font:** TikTok 70–90px; Reels 60–80px; Shorts 60–75px; hook overlay 60–72px, kontras tinggi, frame 0.
+- **Aturan:** 1 overlay = 1 ide (2–5 kata), lowercase santai (kapital hanya untuk teriak), tampil min 2 dtk, safe zone tengah 80%, hindari bottom 420–600px & tepi kanan; word-level 18–28 CPS.
+- **Struktur 3C:** Context+Curiosity → Clarity → Payoff.
+- **Mute-first:** 62–85% ditonton tanpa suara — plot & punchline harus terbaca dari visual + teks; VO/SFX hanya penguat. Uji: matikan suara, apakah lelucon tetap jalan?
+
+## 16. Audio/SFX & gag kit visual (L-051, L-061, L-062, L-069)
+- **SFX:** 1 SFX per beat penting, 0,2–0,5 dtk setelah beat; Vine boom (reveal), record scratch (freeze), pop (teks), gasp/boing (kaget), sad trombone (gagal), awkward silence (jeda kikuk), klik (cut). Duck di bawah VO. Jangan tiap cut.
+- **Musik/audio:** utamakan VO + SFX original/royalty-free; audio trend hanya jika relevan & hak jelas.
+- **Gag kit deterministik (dari `useCurrentFrame`, tanpa useFrame/random):** snap zoom (interpolate posisi/fov `Easing.out(Easing.exp)` 6–10f), freeze+record scratch (bekukan frame 9–15f), squash & stretch (scale 1.15/0.85 → 1, 8–12f), spin/teleport (rotY +2π 10f / lompat posisi saat cut), cutaway reaction 15–30f, prop swap 1f, fake lag 6–10f, caption pop (scale 1.25→1, 5f), color flash (opacity 0.6→0, 4f), slow-mo (frame/3).
+
+## 17. Loop, seri & platform (L-063 s/d L-067)
+- **Loop:** samakan frame akhir–awal (pose/kamera/teks) atau potong di tengah aksi/kalimat; loop 10–15 dtk paling mudah diulang; tanam clue untuk rewatch.
+- **Seri:** payoff dulu, lalu buka pertanyaan baru ("PART 2?"); recurring gag/callback; konsistensi karakter & cover; CTA "Part 2?" di caption/komentar dipin.
+- **Cover/metadata:** frame ekspresi ekstrem/kontras + teks 2–4 kata; deskripsi memancing komentar; 3–5 hashtag; pinned comment open loop.
+- **Algoritma 2026 (estimasi blog):** TikTok watch time + completion ~40–50% bobot, share ~10x like, save ~5x like; Shorts watch time + completion, rewatch 2 dtk terakhir dihitung; durasi 20–35 dtk untuk satu lelucon (Shorts sweet spot 30–45 dtk). Validasi dengan analytics sendiri.
+- **A/B:** 2–3 varian hook beda satu variabel; ukur 3-detik hold, completion, rewatch, share; catat di `experiments.md`.
+- **Bank premis & sumber lengkap:** `docs/07-riset-konten-hooks-genz.md` bagian 11–12.
+
+## 18. Konten bahasa Inggris & audiens global (L-071 s/d L-088, `docs/08`)
+- **Strategi:** visual + timing bahasa-agnostik; teks/VO per locale (`en`/`id`) di data episode, scene/timing sama; render varian terpisah. Inggris global sederhana (kalimat pendek, low-context, tanpa pun/idiom) untuk jangkauan global; siapkan varian Indonesia untuk ide yang terbukti. Translation != localization; 65% watch time YouTube dari luar AS.
+- **Humor lintas bahasa:** situasi universal (kantor, rapat, kopi, deadline, grup chat, tombol terlarang) + ekspresi blocky + kontras archetype. Uji mute: lelucon harus tetap jalan tanpa kata. Hindari wordplay sebagai punchline utama.
+- **Register:** AS = direct, punchline jelas, ekspresif/roast (Kairo, Rian straight-man); UK = dry, ironi, sarkasme, deadpan (Kenz); "unc humour" 2026 = menertawakan kebiasaan bos/orang tua secara ironis. Pilih satu register per episode, konsisten dengan aksen TTS.
+- **Hook Inggris (0–3 dtk):** 2 detik pertama paling berat; 63% CTR tertinggi hook <3 dtk. 8 formula: contrarian (bantah keyakinan umum), result-first (tampilkan akibat dulu), forbidden action, wrong question, POV, setup-subvert, open loop, mid-action/chat. Baris frame 0 = ucapan.
+- **Slang Inggris (1–2 per 10 dtk, tunjukkan lewat aksi):** inti global — no cap, delulu, aura, rizz, sus, NPC, cooked, W/L, crash out, not me, it's giving, ate, slay, deadass. Brainrot ("6-7", "skibidi", "goofy ahh") = easter egg sadar, bukan tumpuan lelucon. Hormati asal AAVE/ballroom; hindari istilah tanggal (cheugy/bussin/finna) dan umpatan berat.
+- **Caption Inggris:** 2–5 kata lowercase, 1–2 baris (<40 karakter/baris), karaoke word-level, frame 0 sama dengan spoken line, safe zone middle-lower, 18–28 CPS; singkatan umum (POV, idk, ngl, fr, rn) maksimal 1–2. Caption = subtitle untuk non-native.
+- **TTS Inggris (Google AI Studio / Gemini 3.1 Flash):** 2.000+ voice, multi-speaker, 130 bahasa. Teks verbatim; mood di Style (`tired, dry, monotone office worker` / `deadpan, flat, unbothered` / `panicked, fast, voice cracking` / `soft, shy, almost whispering`); tag reaksi inline di dalam kalimat bermakna (`<sigh>`, `<gasp>`, `<short pause>`, `<whisper>`). General American netral default, British dry untuk deadpan; konsisten per seri.
+- **Format:** POV/skit terbukti (Virlo: 25,1% dari 2.101 skit ≥2x performa biasa, median 62.300 views): "POV: ..." di frame 0 → situasi relatable → penyimpangan/absurditas → eskalasi → payoff deadpan/twist.
+- **Rilis global:** caption Inggris baris pertama hook, 3–5 hashtag relevan, cover 2–4 kata + ekspresi ekstrem, pin komentar open loop/Part 2. Ukur retensi/completion/share/save per wilayah; jangan berasumsi Inggris otomatis lebih viral — A/B en vs id untuk ide terbaik. Cek pedoman komunitas/monetisasi di `docs/04`.
+- **Data honesty:** daftar slang 2026 berasal dari blog/listicle; verifikasi di feed nyata, catat tanggal/sumber. Riset sesi 07 kena `hourly_cap_reached` setelah 8 query; 4 query susulan belum terisi (dampak: safety/monetization & bilingual specifics belum terverifikasi).
+
+## 19. Lab aset: environment, props & pose baru (L-089 s/d L-096, `docs/09-lab-aset-visual.md`)
+- **Komposisi lab:** `EnvLab` (`kind:'env'`, variant `cozyRoom|nightStreet|cafe`, 1080x1920), `PropLab` (`kind:'prop'`, variant `small|furniture`, 1080x1080), `PoseLab` (`kind:'pose'`, pose bebas, 1080x1920); semua lewat `ExperimentLabScene` + `--props` JSON. Render `--scale=0.5` dulu (~27–38 dtk/still), batch di background, gabung dengan ffmpeg contact sheet.
+- **Pose baru:** `slump` (duduk ambruk ke meja; waist.x 0.95, body.y -0.36, butuh meja z≈0.52, kamera 3/4 [1.5,1.45,4.9]→[0,0.9,0.25]); `facepalm` (rightArm (-2.0,0,0.6), elbow -1.5); `think` (rightArm (-0.95,0,0.7), elbow -1.75; leftArm (-0.35,0,-0.32), elbow -1.35); `point` (rightArm (-1.1,0,-0.8), elbow -0.1, head.y -0.25); `cheer` (arm x -2.7, z ±0.25, bounce); `panic` (arm x -0.9, z ∓0.55+sin(t*14)*0.2, elbow -1.9).
+- **Aturan pose:** terapkan `applyHeroPose`/`applyFaceExpression` sinkron saat render (bukan `useEffect`) agar still headless tidak menangkap pose netral. Lengan kanan (-X): z positif = tangan ke dalam (wajah), z negatif = keluar; menunjuk lurus kamera = foreshortening, pakai diagonal atau kamera 3/4.
+- **Environment:** `createCozyRoomEnvironment`, `createNightStreetEnvironment`, `createCafeEnvironment` di `src/assets/environments/extra.ts`. Malam butuh ambient ≥0.8 + directional dingin + fill pointLight depan (`#C7D2FE` 18); lampu/prop tinggi jangan di garis kamera-subjek; bohlam/neon/layar pakai MeshBasic.
+- **Props:** `src/assets/props/extraProps.ts` — redButton, pizzaBox, phone, wallClock, floorLamp, neonSign, cardboardBox, coffeeMachine, bed, sofa; origin alas y=0 (jam/neon origin tengah), disposeGroup.
+- **Status:** cafe & cozyRoom siap dipakai; nightStreet perlu reposisi neon kanan/skyline; aset belum dipakai di episode produksi. Existing `ShortScene` & `OfficeDemo` tidak terpengaruh.

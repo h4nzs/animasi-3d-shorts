@@ -3,6 +3,7 @@ import { Composition } from 'remotion';
 import type { CharacterId } from './assets/characters';
 import { DEMO_OFFICE_SHOTS, getDemoDuration } from './episodes/demoOffice';
 import { EP01, getEpisodeDuration } from './episodes/ep01';
+import { ExperimentLabScene, type LabProps } from './scenes/ExperimentLabScene';
 import { HeadshotScene, type HeadshotProps } from './scenes/HeadshotScene';
 import { OfficeDemoScene } from './scenes/OfficeDemoScene';
 import { ShortScene } from './scenes/ShortScene';
@@ -27,6 +28,33 @@ export const RemotionRoot: React.FC = () => {
         id="OfficeDemo"
         component={OfficeDemoScene}
         durationInFrames={getDemoDuration(DEMO_OFFICE_SHOTS)}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="EnvLab"
+        component={ExperimentLabScene}
+        defaultProps={{ kind: 'env', variant: 'cozyRoom', characterId: 'char2', pose: 'shy' } satisfies LabProps}
+        durationInFrames={45}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="PropLab"
+        component={ExperimentLabScene}
+        defaultProps={{ kind: 'prop', variant: 'small', characterId: 'char2', pose: 'idle' } satisfies LabProps}
+        durationInFrames={45}
+        fps={30}
+        width={1080}
+        height={1080}
+      />
+      <Composition
+        id="PoseLab"
+        component={ExperimentLabScene}
+        defaultProps={{ kind: 'pose', variant: '', characterId: 'char4', pose: 'slump' } satisfies LabProps}
+        durationInFrames={45}
         fps={30}
         width={1080}
         height={1920}
