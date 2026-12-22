@@ -15,7 +15,7 @@ Alur 6 tahap bergaya studio mini: **kunci keputusan di hulu** (ide, audio, story
 4. **Build / Update Kode:** Daftarkan `epXX.ts` di `Root.tsx` (`defaultProps` + `calculateMetadata`); `ShortScene.tsx` otomatis membaca shot, aktor, caption, kamera, `environment`, dan `audioFile` dari episode.
 5. **Visual QA (Wajib Sebelum Render Penuh):**
    - 1 frame cepat: `npx remotion still src/index.ts ShortScene out/cek.png --frame=15`
-   - Multi-frame checkpoint: `npx remotion render src/index.ts ShortScene out/cek-[frame].jpg --frames=0,45,120,210`
+   - Multi-frame checkpoint (output direktori tanpa ekstensi): `npx remotion render src/index.ts ShortScene out/cek-demo --frames=0,45,120,210 --image-format=jpeg` → `out/cek-demo/element-0.jpeg`, dst. Jangan pakai pola `out/cek-[frame].jpg` (dianggap direktori berekstensi dan gagal).
    - Cek: siluet & kaki menapak `y = 0`, kontras warna, layer kedua skin aktif, caption aman dari UI Reels/TikTok/Shorts.
 6. **Revisi Bedah & Render Final:**
    - **Penting:** Jangan pakai `--scale=0.667` (menghasilkan tinggi desimal yang bikin FFmpeg error). Pakai **`--scale=0.5`** (540x960) atau **`--scale=0.75`** (810x1440).

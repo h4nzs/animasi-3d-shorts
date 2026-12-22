@@ -1,0 +1,61 @@
+# Dataset Pengalaman Agen — animasi-3d-shorts
+
+Kumpulan pengalaman, eksperimen, dan pelajaran dari semua sesi pembuatan proyek ini.
+Tujuannya agar agen berikutnya (model apa pun) bisa **catch-up cepat**, tidak mengulang
+kesalahan yang sama, dan langsung menghasilkan video yang lebih bagus.
+
+## Isi folder
+
+| File | Isi | Cara pakai |
+| --- | --- | --- |
+| `lessons.jsonl` | Database pelajaran terstruktur (1 JSON per baris), sumber utama untuk training/retrieval. | Baca semua saat mulai sesi; filter `category`/`tags` sesuai tugas. |
+| `experiments.md` | Logbook naratif per sesi: hipotesis, yang dicoba, hasil, keputusan final. | Baca bagian yang relevan sebelum mengubah kamera/pose/prop. |
+| `playbook.md` | Resep teknis siap pakai: koordinat kamera, pose, ekspresi, staging, rumus FOV. | Contekan saat menulis scene baru. |
+| `qa-checklist.md` | Daftar cek sebelum render penuh dan sebelum commit. | Jalankan setiap selesai perubahan visual. |
+
+## Cara agen memakai dataset ini
+
+1. **Sebelum mulai:** baca `AGENTS.md`, lalu `docs/agent-dataset/lessons.jsonl`
+   (minimal kolom `title`, `solution`) dan bagian playbook yang sesuai tugas.
+2. **Saat eksperimen:** catat percobaan yang gagal/berhasil di `experiments.md`
+   (format: Hipotesis → Perubahan → Bukti (frame/still) → Keputusan).
+3. **Setelah menemukan hal baru:** tambahkan satu baris JSON ke `lessons.jsonl`
+   dengan ID berikutnya (`L-0xx`), lalu perbarui `playbook.md`/`qa-checklist.md`
+   bila pelajarannya mengubah cara kerja.
+4. **Jangan hapus pelajaran lama.** Jika sudah tidak berlaku, ubah `status`
+   menjadi `superseded` dan sebut penggantinya di `superseded_by`.
+5. **Validasi:** jalankan `npm run validate:dataset` setelah mengedit `lessons.jsonl`
+   (memeriksa JSON valid, field wajib, ID unik, dan enum).
+
+## Skema `lessons.jsonl`
+
+```json
+{
+  "id": "L-001",
+  "date": "2026-12-22",
+  "session": "02-demo-office",
+  "category": "camera",
+  "severity": "critical",
+  "status": "active",
+  "title": "Ringkasan satu kalimat",
+  "context": "Kapan/gejala apa yang terlihat",
+  "cause": "Akar masalah teknis",
+  "solution": "Tindakan konkret yang terbukti bekerja",
+  "evidence": "File / frame / perintah yang membuktikan",
+  "applies_to": ["file atau area"],
+  "tags": ["kata-kunci"],
+  "superseded_by": null
+}
+```
+
+- `category`: `workflow | render | camera | rig | face | props | environment | verify | docs | copyright`
+- `severity`: `critical` (merusak hasil/menghentikan render) | `important` (kualitas turun jelas) | `tip` (optimasi/penyempurna)
+- `status`: `active | superseded`
+
+## Riwayat sesi yang tercakup
+
+| Sesi | Tanggal | Fokus | Commit |
+| --- | --- | --- | --- |
+| `01-setup` | 2026-12-22 | Setup proyek Remotion + R3F, rig voxel, environment kantor, EP01, nama & pupil karakter, docs | `95a0537`, `7e97350`, `aa66127` |
+| `02-demo-office` | 2026-12-22 s/d 23 | Face rig terintegrasi, pose `type`/`sitLean`/`shy`/`startled`, demo kantor 20 detik, kalibrasi kamera 9:16, render draft | `f4db2ae` |
+| `03-dataset` | 2026-12-23 | Pembuatan dataset pengalaman agen ini | lihat `git log` |

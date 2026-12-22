@@ -30,8 +30,9 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - **Audio-first:** Kunci durasi voiceover terlebih dahulu (`durationInFrames = Math.ceil(detik * 30)`).
 - **Wajib cek still frame dulu** sebelum render penuh:
   `npx remotion still src/index.ts ShortScene out/cek.png --frame=30`
-  Atau multi-frame checkpoint:
-  `npx remotion render src/index.ts ShortScene out/cek-[frame].jpg --frames=0,45,120,210`
+  Atau multi-frame checkpoint (output berupa direktori TANPA ekstensi; jangan pakai pola `out/cek-[frame].jpg`):
+  `npx remotion render src/index.ts ShortScene out/cek-demo --frames=0,45,120,210 --image-format=jpeg`
+  (menghasilkan `out/cek-demo/element-0.jpeg`, dst.)
 - **Revisi bedah (hanya rentang frame yang diubah):**
   `npx remotion render src/index.ts ShortScene out/rev.mp4 --frames=90-180 --scale=0.5 --crf=28`
 - **Draft penuh ringan (540x960):**
@@ -41,6 +42,15 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
   `npx remotion render src/index.ts ShortScene out/final.mp4`
 - **Prinsip revisi:** Ubah satu lapis per iterasi (data `ep01.ts` -> kamera/pose -> caption/audio). Jangan ubah adegan yang sudah disetujui tanpa diminta.
 
+## Database Pengalaman Agen (WAJIB saat mulai sesi)
+Sebelum mengubah scene/kamera/pose/prop, baca:
+- `docs/agent-dataset/README.md` — cara pakai & skema dataset.
+- `docs/agent-dataset/lessons.jsonl` — 36+ pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
+- `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
+- `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.
+Setelah menemukan hal non-trivial baru (gejala -> sebab -> solusi), **tambahkan entri** ke `lessons.jsonl` (ID berikutnya) dan `experiments.md`, lalu perbarui playbook/checklist bila perlu. Jangan hapus pelajaran lama; tandai `superseded` bila tidak berlaku.
+
 ## Referensi Detail (`docs/`)
 Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
 - `docs/01-workflow-produksi.md` — alur 6 tahap, flag render aman (`--scale=0.5`/`0.75`), tools.
@@ -49,3 +59,4 @@ Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
 - `docs/04-visual-hak-cipta-monetisasi.md` — aturan skin/voxel, hak cipta, label AI, & strategi monetisasi Indonesia.
 - `docs/05-referensi-riset.md` — tautan sumber resmi (buka hanya jika perlu verifikasi update API, hak cipta, atau kebijakan monetisasi).
 - `docs/06-karakter.md` — karakteristik baku 4 karakter (nama, sifat, tipe mata, warna pupil).
+- `docs/agent-dataset/README.md` — dataset pengalaman agen (lessons.jsonl, experiments, playbook, qa-checklist).

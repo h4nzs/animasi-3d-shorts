@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "validate:dataset": "node scripts/validate-agent-dataset.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
