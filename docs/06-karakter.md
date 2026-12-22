@@ -36,10 +36,11 @@ Referensi baku untuk 4 karakter orisinal proyek. Data ini menjadi acuan saat men
 
 | ID | `pupilColor` | `face` (`FaceConfig`) |
 | --- | --- | --- |
-| `char1` (Kenz) | `#800000` (merah maroon) | `eyeWidth: 2, eyeHeight: 1, eyeY: 3.55, showShine: false` |
-| `char2` (Kasya) | `#D8A0D8` (magenta pudar) | `eyeWidth: 3.2, eyeHeight: 3.2, eyeY: 3.1, showShine: true` |
-| `char3` (Kairo) | `#2B1D14` (default) | `eyeWidth: 3.2, eyeHeight: 3.2, eyeY: 3.1, showShine: true` |
-| `char4` (Rian) | `#1E3A8A` (biru tua) | `eyeWidth: 2.6, eyeHeight: 2.6, eyeY: 3.4, showShine: true` |
+| `char1` (Kenz) | `#800000` (merah maroon) | `eyeWidth: 2, eyeHeight: 1, eyeY: 1.5` (baris pixel kedua dari bawah), `mouthY: 0.8`, `showShine: false` |
+| `char2` (Kasya) | `#D8A0D8` (magenta pudar) | `eyeWidth: 2, eyeHeight: 2, eyeY: 2.9` (sedikit lebih rendah), `mouthY: 0.8`, `showShine: true` |
+| `char3` (Kairo) | `#2B1D14` (default) | `eyeWidth: 2, eyeHeight: 2, eyeY: 3.1`, `mouthY: 0.95` (atas pixel baris pertama dari bawah), `showShine: true` |
+| `char4` (Rian) | `#1E3A8A` (biru tua) | `eyeWidth: 2, eyeHeight: 2, eyeY: 2.6`, `mouthY: 0.95`, `showShine: true` |
 
+- Standar mata dasar mengikuti skin Minecraft 64x64: 2x2 px. Ukuran besar (3x4/4x4) hanya untuk ekspresi `shock`/kaget lewat `eyeScaleX/Y` preset `'shock'` (1.5x1.9 dari basis 2x2).
 - Nama karakter, `pupilColor`, `skinColor`, dan `face` sudah diterapkan di `src/assets/characters.ts`; label pembicara caption di `src/episodes/ep01.ts` memakai nama karakter (Kasya, Kenz, Rian).
 - Demo kantor (`OfficeDemo` di `src/scenes/OfficeDemoScene.tsx`, data di `src/episodes/demoOffice.ts`) memakai rig wajah lengkap: Rian `'sad'` (kelelahan), Kenz `'neutral'` (datar cool), Kairo `'shock'` (kaget), Kasya `'blush'` (malu, mata melirik bergiliran).

@@ -28,7 +28,8 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       skinColor: '#EFE3EE',
       eyeWidth: 2,
       eyeHeight: 1,
-      eyeY: 3.55,
+      eyeY: 2.0, // baris pixel kedua dari bawah, dinaikkan 0.5 px (grid 8x8)
+      mouthY: 0.8,
       showShine: false,
     },
   },
@@ -42,9 +43,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     face: {
       pupilColor: '#D8A0D8',
       skinColor: '#F5C6AE',
-      eyeWidth: 3.2,
-      eyeHeight: 3.2,
-      eyeY: 3.1,
+      eyeWidth: 2,
+      eyeHeight: 2,
+      eyeY: 1.9, // diturunkan 1 px dari 2.9
+      mouthY: 0.8, // sedikit lebih bawah dari Kairo/Rian
       showShine: true,
     },
   },
@@ -58,9 +60,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     face: {
       pupilColor: '#2B1D14',
       skinColor: '#DAA691',
-      eyeWidth: 3.2,
-      eyeHeight: 3.2,
+      eyeWidth: 2,
+      eyeHeight: 2,
       eyeY: 3.1,
+      mouthY: 0.95, // atas pixel baris pertama dari bawah
       showShine: true,
     },
   },
@@ -74,9 +77,10 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     face: {
       pupilColor: '#1E3A8A',
       skinColor: '#EBAE80',
-      eyeWidth: 2.6,
-      eyeHeight: 2.6,
-      eyeY: 3.4,
+      eyeWidth: 2,
+      eyeHeight: 2,
+      eyeY: 2.6, // diturunkan 0.5 px dari 3.1
+      mouthY: 0.95, // sama seperti Kairo
       showShine: true,
     },
   },

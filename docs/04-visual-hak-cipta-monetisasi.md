@@ -32,8 +32,9 @@
 - **Override manual:** `lookX`/`lookY` (-1..1, otomatis ter-clamp ke ukuran mata), `eyeScaleX`/`eyeScaleY`, `pupilScale`, `blink` (0..1), `browTilt`, `browY`, `mouthScaleX`/`mouthScaleY`, `blush` (0..1), `sweat`, `autoBlink`, dan `blinkOffset`.
 - **Default:** `pupilColor` cokelat gelap `#2B1D14` (bisa diubah per karakter di `src/assets/characters.ts`).
 - **Contoh cepat:**
-  - Mata kecil ala Steve (2x1 px): `eyeWidth: 2, eyeHeight: 1, eyeY: 4.1, showShine: false`
-  - Mata besar anime (3-4 px): `eyeWidth: 3.2, eyeHeight: 3.2, eyeY: 3.1, showShine: true`
+  - Mata standar skin 64x64 (2x2 px): `eyeWidth: 2, eyeHeight: 2, showShine: true` — ukuran dasar yang dipakai semua karakter.
+  - Mata sipit (2x1 px): `eyeWidth: 2, eyeHeight: 1, showShine: false`
+  - Mata besar (3x4/4x4 px) **jangan** dijadikan default; pakai preset `'shock'` yang memperbesar mata ~1.5x1.9 dari basis 2x2.
 
 ## Rig Sendi Tubuh (`src/assets/hero.ts`)
 - Setiap karakter memiliki sendi **pinggang (`waist`)**, **siku (`leftElbow`/`rightElbow`)**, dan **lutut (`leftKnee`/`rightKnee`)** — mendukung skin 64x64/128x128 dan seluruh layer kedua.

@@ -47,12 +47,14 @@ Aturan tanda: `elbow.rotation.x <= 0`, `knee.rotation.x >= 0`, `waist.rotation.x
 - `overrides.blink` menggantikan autoBlink → set `autoBlink:false` untuk setengah tertutup.
 - `glance = Math.tanh(Math.sin(t*2.4)*3)` memberi lirikan yang diam sejenak lalu beralih.
 
-| Karakter | eyeWidth×eyeHeight | eyeY | showShine | Pupil | skinColor |
-| --- | --- | --- | --- | --- | --- |
-| Kenz (char1) | 2×1 | 3.55 | false | `#800000` | `#EFE3EE` |
-| Kasya (char2) | 3.2×3.2 | 3.1 | true | `#D8A0D8` | `#F5C6AE` |
-| Kairo (char3) | 3.2×3.2 | 3.1 | true | `#2B1D14` | `#DAA691` |
-| Rian (char4) | 2.6×2.6 | 3.4 | true | `#1E3A8A` | `#EBAE80` |
+| Karakter | eyeWidth×eyeHeight | eyeY | showShine | Pupil | skinColor | mouthY |
+| --- | --- | --- | --- | --- | --- | --- |
+| Kenz (char1) | 2×1 | 2.0 | false | `#800000` | `#EFE3EE` | `mouthY: 0.8` |
+| Kasya (char2) | 2×2 | 1.9 | true | `#D8A0D8` | `#F5C6AE` | `mouthY: 0.8` |
+| Kairo (char3) | 2×2 | 3.1 | true | `#2B1D14` | `#DAA691` | `mouthY: 0.95` |
+| Rian (char4) | 2×2 | 2.6 | true | `#1E3A8A` | `#EBAE80` | `mouthY: 0.95` |
+
+- **Standar ukuran mata:** skin MC 64x64 = mata 2x2 px. Ukuran besar (3x4/4x4) bukan default; preset `'shock'` memperbesar basis 2x2 dengan `eyeScaleX 1.5`, `eyeScaleY 1.9` (~3x3.8 px). Mulut `mouthY 0.95` = tepat di atas pixel baris pertama dari bawah; `0.8` = sedikit lebih bawah.
 
 ## 5. Proporsi prop (karakter 2.0 unit)
 - Kursi: dudukan top `0.40` (cocok pinggul duduk 0.39), sandaran puncak `~1.04`, warna mis. `#2563EB`, `#7C3AED`.

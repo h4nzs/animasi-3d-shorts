@@ -84,6 +84,17 @@ Pelajarannya yang sudah matang diringkas ke `lessons.jsonl` dengan ID terkait.
 - **Observasi baseline:** Kenz hanya 1 mata merah terlihat (sisi lain tertutup poni); Rian mata biru kanan layar besar, mata kiri sebagian tertutup poni; Kairo & Kasya kedua mata tampak dengan poni menutupi bagian atas; semua mulut netral garis tipis; alis kurang/tidak terlihat. Area tuning menunggu arahan pengguna.
 - **Keputusan:** komposisi dipertahankan sebagai alat QA (L-037, L-038).
 
+### Eksperimen 4.1 — Tuning FaceConfig sesuai baris pixel skin 64x64
+- **Masalah:** Mata default 3.2x3.2 (Kasya/Kairo) dan 2.6x2.6 (Rian) dinilai terlalu besar; mata Kenz di eyeY 3.55 terlalu tinggi; bibir netral semua karakter terlalu tinggi.
+- **Perubahan:** Semua mata default jadi 2x2 px (Kenz tetap 2x1) di `characters.ts`: Kenz `eyeY 1.5` (baris pixel ke-2 dari bawah) `mouthY 0.8`; Kasya `eyeY 2.9` `mouthY 0.8`; Kairo & Rian `eyeY 3.1` `mouthY 0.95` (atas pixel baris pertama dari bawah). Preset `'shock'` di `expressions.ts` diperbesar dari 1.24x1.35 ke 1.5x1.9 agar mata kaget ~3x3.8 px.
+- **Bukti:** `npm run typecheck` lolos; 4 headshot dirender ulang ke `out/headshots/`. Hasil: Kenz kedua mata merah (2x1) kini terlihat di baris bawah, alis di atasnya, bibir tepat di atas dagu; Kasya mata 2x2 lebih rendah, mata kanan layar tertutup sebagian poni (desain skin), bibir lebih bawah; Kairo mata 2x2 cokelat + shine, bibir bawah; Rian mata 2x2 biru, mata kiri sebagian tertutup poni, bibir bawah.
+- **Keputusan:** Standar mata dasar 2x2 px; ukuran besar hanya lewat preset shock/override (L-039). L-015 & L-016 ditandai superseded.
+
+### Eksperimen 4.2 — Penyesuaian akhir eyeY
+- **Perubahan:** Kasya `eyeY 2.9 -> 1.9` (turun 1 px), Kenz `1.5 -> 2.0` (naik 0.5 px), Rian `3.1 -> 2.6` (turun 0.5 px); Kairo tetap `3.1`.
+- **Bukti:** 4 headshot dirender ulang ke `out/headshots/`.
+- **Keputusan:** Nilai final eyeY: Kenz 2.0, Kasya 1.9, Kairo 3.1, Rian 2.6 (L-040).
+
 ## Ide eksperimen berikutnya (belum dicoba)
 
 - Wide shot group di 9:16 dengan komposisi bertingkat (2 baris/depth) agar karakter lebih besar daripada berjajar horizontal.

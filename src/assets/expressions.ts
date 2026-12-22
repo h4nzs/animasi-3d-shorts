@@ -41,9 +41,9 @@ export type FaceConfig = {
   eyeY?: number;
   /** Jarak horizontal pusat mata dari garis tengah wajah. Default 1.85 */
   eyeSpacing?: number;
-  /** Lebar satu mata dalam px. Default 1.9 (Steve ~2, anime besar ~3-4) */
+  /** Lebar satu mata dalam px. Default 1.9; standar skin 64x64 = 2x2 (mata besar dibuat lewat preset shock). */
   eyeWidth?: number;
-  /** Tinggi satu mata dalam px. Default 1.85 (Steve ~1, anime besar ~3-4) */
+  /** Tinggi satu mata dalam px. Default 1.85; standar skin 64x64 = 2x2. */
   eyeHeight?: number;
   /** Lebar pupil dalam px (kosongkan untuk otomatis ~55% eyeWidth). */
   pupilWidth?: number;
@@ -316,8 +316,9 @@ export function applyFaceExpression(
     mouthScaleX = 0.8 + flap * 0.3;
     mouthScaleY = 0.35 + flap * 1.15;
   } else if (preset === 'shock') {
-    eyeScaleX = 1.24;
-    eyeScaleY = 1.35;
+    // Mata dasar 2x2 (standar skin 64x64) diperbesar ~1.5x1.9 -> sekitar 3x4 px saat kaget.
+    eyeScaleX = 1.5;
+    eyeScaleY = 1.9;
     pupilScale = 0.45;
     browY = 0.55;
     mouthScaleX = 0.65;
