@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Remotion render output
+out/
+
+# Local agent skills (symlink ke direktori mesin)
+.agents/
+
+# Logs & environment
+*.log
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,425 @@
+import * as THREE from 'three';
+import type { ArmStyle } from './characters';
+
+const PX = 1 / 16; // 16px = 1 blok
+const TEX = 64;
+
+type Rect = [x: number, y: number, w: number, h: number];
+type BoxFaces = {
+  left: Rect;   // +X (kiri karakter)
+  right: Rect;  // -X (kanan karakter)
+  top: Rect;    // +Y
+  bottom: Rect; // -Y
+  front: Rect;  // +Z
+  back: Rect;   // -Z
+};
+
+function applyBoxUV(geo: THREE.BoxGeometry, faces: BoxFaces) {
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  const order: Rect[] = [
+    faces.left,
+    faces.right,
+    faces.top,
+    faces.bottom,
+    faces.front,
+    faces.back,
+  ];
+
+  order.forEach(([x, y, w, h], faceIdx) => {
+    const u0 = x / TEX;
+    const u1 = (x + w) / TEX;
+    const v1 = 1 - y / TEX;
+    const v0 = 1 - (y + h) / TEX;
+    const offset = faceIdx * 4;
+
+    uv.setXY(offset + 0, u0, v1);
+    uv.setXY(offset + 1, u1, v1);
+    uv.setXY(offset + 2, u0, v0);
+    uv.setXY(offset + 3, u1, v0);
+  });
+
+  uv.needsUpdate = true;
+}
+
+function makePart(
+  wPx: number,
+  hPx: number,
+  dPx: number,
+  faces: BoxFaces,
+  material: THREE.Material,
+  inflatePx = 0,
+): THREE.Mesh {
+  const geo = new THREE.BoxGeometry(
+    (wPx + inflatePx * 2) * PX,
+    (hPx + inflatePx * 2) * PX,
+    (dPx + inflatePx * 2) * PX,
+  );
+  applyBoxUV(geo, faces);
+  return new THREE.Mesh(geo, material);
+}
+
+/**
+ * Memecah UV anggota tubuh tinggi 12px menjadi 2 bagian (6px atas + 6px bawah)
+ * dengan penutup sambungan 1px agar tidak bolong saat ditekuk.
+ */
+function splitVerticalFaces(full: BoxFaces): { upper: BoxFaces; lower: BoxFaces } {
+  const upper: BoxFaces = {
+    right: [full.right[0], full.right[1], full.right[2], 6],
+    front: [full.front[0], full.front[1], full.front[2], 6],
+    left: [full.left[0], full.left[1], full.left[2], 6],
+    back: [full.back[0], full.back[1], full.back[2], 6],
+    top: full.top,
+    bottom: [full.front[0], full.front[1] + 5, full.front[2], 1],
+  };
+
+  const lower: BoxFaces = {
+    right: [full.right[0], full.right[1] + 6, full.right[2], 6],
+    front: [full.front[0], full.front[1] + 6, full.front[2], 6],
+    left: [full.left[0], full.left[1] + 6, full.left[2], 6],
+    back: [full.back[0], full.back[1] + 6, full.back[2], 6],
+    top: [full.front[0], full.front[1] + 6, full.front[2], 1],
+    bottom: full.bottom,
+  };
+
+  return { upper, lower };
+}
+
+export function prepareSkinTexture(tex: THREE.Texture): THREE.Texture {
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export type HeroRig = {
+  root: THREE.Group;
+  body: THREE.Group;
+  waist: THREE.Group; // sendi pinggang (torso + tangan + kepala)
+  head: THREE.Group;
+  leftArm: THREE.Group;
+  rightArm: THREE.Group;
+  leftElbow: THREE.Group;
+  rightElbow: THREE.Group;
+  leftLeg: THREE.Group;
+  rightLeg: THREE.Group;
+  leftKnee: THREE.Group;
+  rightKnee: THREE.Group;
+  dispose: () => void;
+};
+
+/**
+ * Membangun rig karakter Minecraft ber-sendi penuh (pinggang, siku, lutut)
+ * beserta seluruh layer kedua skin (64x64 / 128x128).
+ */
+export function createSkinRig(
+  texture: THREE.Texture,
+  armStyle: ArmStyle = 'classic',
+): HeroRig {
+  const tex = prepareSkinTexture(texture);
+  const baseMat = new THREE.MeshLambertMaterial({ map: tex });
+  const layerMat = new THREE.MeshLambertMaterial({
+    map: tex,
+    transparent: true,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+  });
+
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+
+  // Helper membuat kaki/lengan 2-segmen + layer kedua
+  function buildBendingLimb(
+    wPx: number,
+    baseFaces: BoxFaces,
+    layerFaces: BoxFaces,
+    jointOffsetY: number, // jarak pusat segmen atas dari pivot atas (dalam px)
+  ) {
+    const outer = new THREE.Group(); // bahu atau pinggul
+    const joint = new THREE.Group(); // siku atau lutut
+    joint.position.set(0, -6 * PX, 0);
+
+    const baseSplit = splitVerticalFaces(baseFaces);
+    const layerSplit = splitVerticalFaces(layerFaces);
+
+    const upperBase = makePart(wPx, 6, 4, baseSplit.upper, baseMat);
+    const upperLayer = makePart(wPx, 6, 4, layerSplit.upper, layerMat, 0.25);
+    upperBase.position.y = jointOffsetY * PX;
+    upperLayer.position.y = jointOffsetY * PX;
+
+    const lowerBase = makePart(wPx, 6, 4, baseSplit.lower, baseMat);
+    const lowerLayer = makePart(wPx, 6, 4, layerSplit.lower, layerMat, 0.25);
+    lowerBase.position.y = -3 * PX;
+    lowerLayer.position.y = -3 * PX;
+
+    joint.add(lowerBase, lowerLayer);
+    outer.add(upperBase, upperLayer, joint);
+    return { outer, joint };
+  }
+
+  // --- Kaki Kanan (pinggul y = 12px) ---
+  const rLeg = buildBendingLimb(
+    4,
+    {
+      right: [0, 20, 4, 12], front: [4, 20, 4, 12], left: [8, 20, 4, 12], back: [12, 20, 4, 12],
+      top: [4, 16, 4, 4], bottom: [8, 16, 4, 4],
+    },
+    {
+      right: [0, 36, 4, 12], front: [4, 36, 4, 12], left: [8, 36, 4, 12], back: [12, 36, 4, 12],
+      top: [4, 32, 4, 4], bottom: [8, 32, 4, 4],
+    },
+    -3,
+  );
+  rLeg.outer.position.set(-2 * PX, 12 * PX, 0);
+
+  // --- Kaki Kiri (pinggul y = 12px) ---
+  const lLeg = buildBendingLimb(
+    4,
+    {
+      right: [16, 52, 4, 12], front: [20, 52, 4, 12], left: [24, 52, 4, 12], back: [28, 52, 4, 12],
+      top: [20, 48, 4, 4], bottom: [24, 48, 4, 4],
+    },
+    {
+      right: [0, 52, 4, 12], front: [4, 52, 4, 12], left: [8, 52, 4, 12], back: [12, 52, 4, 12],
+      top: [4, 48, 4, 4], bottom: [8, 48, 4, 4],
+    },
+    -3,
+  );
+  lLeg.outer.position.set(2 * PX, 12 * PX, 0);
+
+  // --- Pinggang / Waist (pivot y = 12px) ---
+  const waist = new THREE.Group();
+  waist.position.set(0, 12 * PX, 0);
+
+  // Torso (posisi relatif terhadap pinggang y=12 -> pusat di +6px)
+  const torsoBase = makePart(
+    8, 12, 4,
+    {
+      right: [16, 20, 4, 12], front: [20, 20, 8, 12], left: [28, 20, 4, 12], back: [32, 20, 8, 12],
+      top: [20, 16, 8, 4], bottom: [28, 16, 8, 4],
+    },
+    baseMat,
+  );
+  const torsoLayer = makePart(
+    8, 12, 4,
+    {
+      right: [16, 36, 4, 12], front: [20, 36, 8, 12], left: [28, 36, 4, 12], back: [32, 36, 8, 12],
+      top: [20, 32, 8, 4], bottom: [28, 32, 8, 4],
+    },
+    layerMat,
+    0.25,
+  );
+  torsoBase.position.y = 6 * PX;
+  torsoLayer.position.y = 6 * PX;
+
+  // --- Lengan (relatif terhadap pinggang y=12 -> bahu di y = 11px) ---
+  const armW = armStyle === 'slim' ? 3 : 4;
+  const armPivotX = armStyle === 'slim' ? 5.5 * PX : 6 * PX;
+
+  const rArm = buildBendingLimb(
+    armW,
+    armStyle === 'slim'
+      ? {
+          right: [40, 20, 4, 12], front: [44, 20, 3, 12], left: [47, 20, 4, 12], back: [51, 20, 3, 12],
+          top: [44, 16, 3, 4], bottom: [47, 16, 3, 4],
+        }
+      : {
+          right: [40, 20, 4, 12], front: [44, 20, 4, 12], left: [48, 20, 4, 12], back: [52, 20, 4, 12],
+          top: [44, 16, 4, 4], bottom: [48, 16, 4, 4],
+        },
+    armStyle === 'slim'
+      ? {
+          right: [40, 36, 4, 12], front: [44, 36, 3, 12], left: [47, 36, 4, 12], back: [51, 36, 3, 12],
+          top: [44, 32, 3, 4], bottom: [47, 32, 3, 4],
+        }
+      : {
+          right: [40, 36, 4, 12], front: [44, 36, 4, 12], left: [48, 36, 4, 12], back: [52, 36, 4, 12],
+          top: [44, 32, 4, 4], bottom: [48, 32, 4, 4],
+        },
+    -3,
+  );
+  rArm.outer.position.set(-armPivotX, 11 * PX, 0);
+
+  const lArm = buildBendingLimb(
+    armW,
+    armStyle === 'slim'
+      ? {
+          right: [32, 52, 4, 12], front: [36, 52, 3, 12], left: [39, 52, 4, 12], back: [43, 52, 3, 12],
+          top: [36, 48, 3, 4], bottom: [39, 48, 3, 4],
+        }
+      : {
+          right: [32, 52, 4, 12], front: [36, 52, 4, 12], left: [40, 52, 4, 12], back: [44, 52, 4, 12],
+          top: [36, 48, 4, 4], bottom: [40, 48, 4, 4],
+        },
+    armStyle === 'slim'
+      ? {
+          right: [48, 52, 4, 12], front: [52, 52, 3, 12], left: [55, 52, 4, 12], back: [59, 52, 3, 12],
+          top: [52, 48, 3, 4], bottom: [55, 48, 3, 4],
+        }
+      : {
+          right: [48, 52, 4, 12], front: [52, 52, 4, 12], left: [56, 52, 4, 12], back: [60, 52, 4, 12],
+          top: [52, 48, 4, 4], bottom: [56, 48, 4, 4],
+        },
+    -3,
+  );
+  lArm.outer.position.set(armPivotX, 11 * PX, 0);
+
+  // --- Kepala (relatif terhadap pinggang y=12 -> leher di y = 12px) ---
+  const head = new THREE.Group();
+  head.position.set(0, 12 * PX, 0);
+  const headBase = makePart(
+    8, 8, 8,
+    {
+      right: [0, 8, 8, 8], front: [8, 8, 8, 8], left: [16, 8, 8, 8], back: [24, 8, 8, 8],
+      top: [8, 0, 8, 8], bottom: [16, 0, 8, 8],
+    },
+    baseMat,
+  );
+  headBase.position.y = 4 * PX;
+
+  const headHat = makePart(
+    8, 8, 8,
+    {
+      right: [32, 8, 8, 8], front: [40, 8, 8, 8], left: [48, 8, 8, 8], back: [56, 8, 8, 8],
+      top: [40, 0, 8, 8], bottom: [48, 0, 8, 8],
+    },
+    layerMat,
+    0.45,
+  );
+  headHat.position.y = 4 * PX;
+  head.add(headBase, headHat);
+
+  waist.add(torsoBase, torsoLayer, rArm.outer, lArm.outer, head);
+  body.add(rLeg.outer, lLeg.outer, waist);
+
+  const dispose = () => {
+    root.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        obj.geometry.dispose();
+      }
+    });
+    baseMat.dispose();
+    layerMat.dispose();
+  };
+
+  return {
+    root,
+    body,
+    waist,
+    head,
+    leftArm: lArm.outer,
+    rightArm: rArm.outer,
+    leftElbow: lArm.joint,
+    rightElbow: rArm.joint,
+    leftLeg: lLeg.outer,
+    rightLeg: rLeg.outer,
+    leftKnee: lLeg.joint,
+    rightKnee: rLeg.joint,
+    dispose,
+  };
+}
+
+export type HeroPose = 'idle' | 'walk' | 'run' | 'talk' | 'shock' | 'wave' | 'sit';
+
+/**
+ * Pose hidup dengan tekukan siku, lutut, dan pinggang.
+ * Aturan arah tekuk: siku <= 0 (ke depan), lutut >= 0 (ke belakang).
+ */
+export function applyHeroPose(
+  rig: HeroRig,
+  frame: number,
+  fps: number,
+  pose: HeroPose = 'idle',
+  phaseOffset = 0,
+) {
+  const t = frame / fps + phaseOffset;
+
+  // Reset seluruh sendi ke netral
+  rig.body.position.y = 0;
+  rig.waist.rotation.set(0, 0, 0);
+  rig.head.rotation.set(0, 0, 0);
+  rig.leftArm.rotation.set(0, 0, 0.06);
+  rig.rightArm.rotation.set(0, 0, -0.06);
+  rig.leftElbow.rotation.set(-0.1, 0, 0);
+  rig.rightElbow.rotation.set(-0.1, 0, 0);
+  rig.leftLeg.rotation.set(0, 0, 0);
+  rig.rightLeg.rotation.set(0, 0, 0);
+  rig.leftKnee.rotation.set(0.03, 0, 0);
+  rig.rightKnee.rotation.set(0.03, 0, 0);
+
+  if (pose === 'idle') {
+    const breath = Math.sin(t * 2.5);
+    rig.body.position.y = breath * 0.025;
+    rig.waist.rotation.x = 0.03 + breath * 0.02;
+    rig.head.rotation.y = Math.sin(t * 1.2) * 0.08;
+    rig.leftElbow.rotation.x = -0.18 - breath * 0.04;
+    rig.rightElbow.rotation.x = -0.18 - breath * 0.04;
+  } else if (pose === 'walk') {
+    const s = Math.sin(t * 8.0);
+    const c = Math.cos(t * 8.0);
+    rig.body.position.y = Math.abs(s) * 0.055;
+    rig.waist.rotation.x = 0.08;
+    rig.waist.rotation.y = s * 0.1;
+    // Kaki + tekukan lutut otomatis saat kaki diangkat
+    rig.leftLeg.rotation.x = s * 0.55;
+    rig.rightLeg.rotation.x = -s * 0.55;
+    rig.leftKnee.rotation.x = Math.max(0, c) * 0.65;
+    rig.rightKnee.rotation.x = Math.max(0, -c) * 0.65;
+    // Lengan + tekukan siku
+    rig.leftArm.rotation.x = -s * 0.45;
+    rig.rightArm.rotation.x = s * 0.45;
+    rig.leftElbow.rotation.x = -0.25 - Math.max(0, -s) * 0.4;
+    rig.rightElbow.rotation.x = -0.25 - Math.max(0, s) * 0.4;
+  } else if (pose === 'run') {
+    const s = Math.sin(t * 13.0);
+    const c = Math.cos(t * 13.0);
+    rig.body.position.y = Math.abs(s) * 0.1;
+    rig.waist.rotation.x = 0.28; // condong ke depan saat lari
+    rig.waist.rotation.y = s * 0.16;
+    rig.head.rotation.x = -0.2;
+    rig.leftLeg.rotation.x = s * 0.85;
+    rig.rightLeg.rotation.x = -s * 0.85;
+    rig.leftKnee.rotation.x = 0.2 + Math.max(0, c) * 1.1;
+    rig.rightKnee.rotation.x = 0.2 + Math.max(0, -c) * 1.1;
+    rig.leftArm.rotation.x = -s * 0.85;
+    rig.rightArm.rotation.x = s * 0.85;
+    rig.leftElbow.rotation.x = -1.15;
+    rig.rightElbow.rotation.x = -1.15;
+  } else if (pose === 'talk') {
+    const g = Math.sin(t * 6.5);
+    rig.waist.rotation.x = 0.05 + Math.abs(g) * 0.04;
+    rig.waist.rotation.y = Math.sin(t * 3.2) * 0.08;
+    rig.head.rotation.z = Math.sin(t * 4.5) * 0.06;
+    rig.rightArm.rotation.x = -0.65 + g * 0.22;
+    rig.rightElbow.rotation.x = -0.85 - Math.abs(g) * 0.35;
+    rig.leftArm.rotation.x = -0.2;
+    rig.leftElbow.rotation.x = -0.45;
+  } else if (pose === 'shock') {
+    rig.body.position.y = Math.abs(Math.sin(t * 11.0)) * 0.06;
+    rig.waist.rotation.x = -0.18; // condong ke belakang kaget
+    rig.head.rotation.x = -0.12;
+    rig.leftArm.rotation.set(-2.0, 0, 0.35);
+    rig.rightArm.rotation.set(-2.0, 0, -0.35);
+    rig.leftElbow.rotation.x = -0.65;
+    rig.rightElbow.rotation.x = -0.65;
+    rig.leftKnee.rotation.x = 0.25;
+    rig.rightKnee.rotation.x = 0.25;
+  } else if (pose === 'wave') {
+    rig.waist.rotation.z = -0.06;
+    rig.head.rotation.z = 0.08;
+    rig.rightArm.rotation.set(-0.2, 0, -2.25);
+    rig.rightElbow.rotation.set(-0.35, 0, Math.sin(t * 11.0) * 0.35);
+    rig.leftElbow.rotation.x = -0.2;
+  } else if (pose === 'sit') {
+    rig.body.position.y = -0.36;
+    rig.waist.rotation.x = 0.08;
+    rig.leftLeg.rotation.x = -1.45;
+    rig.rightLeg.rotation.x = -1.45;
+    rig.leftKnee.rotation.x = 1.45;
+    rig.rightKnee.rotation.x = 1.45;
+    rig.leftElbow.rotation.x = -0.55;
+    rig.rightElbow.rotation.x = -0.55;
+  }
+}

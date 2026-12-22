@@ -1,0 +1,49 @@
+# AGENTS.md — animasi-3d-shorts
+
+Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion + Three.js** untuk laptop Arch Linux berspesifikasi rendah.
+
+## Struktur Proyek
+- `remotion.config.ts` — dikunci ke `concurrency: 2`, `jpeg` (q80), `h264`, `yuv420p`, `crf: 23`, dan `swangle`.
+- `public/skins/` — 4 skin karakter orisinal (`char1.png`..`char4.png`), rasio 1:1 (mendukung 64x64 hingga 128x128/256x256, seluruh layer kedua aktif).
+- `public/voiceover.mp3` — audio utama dari Google AI Studio Speech Playground (opsional per episode).
+- `src/assets/characters.ts` — registry 4 karakter (`CharacterId`: `'char1' | 'char2' | 'char3' | 'char4'`, `armStyle`: `'classic' | 'slim'`).
+- `src/assets/hero.ts` — rig Minecraft ber-sendi penuh (`waist`, `leftElbow`/`rightElbow <= 0`, `leftKnee`/`rightKnee >= 0`), skala 16px = 1.0 unit (tinggi 2.0, kaki di `y = 0`), `NearestFilter`, layer kedua penuh.
+- `src/assets/world.ts` — dunia voxel prosedural 16x16 bebas hak cipta (`InstancedMesh`, PRNG deterministik, permukaan rumput di `y = 0`).
+- `src/assets/camera.ts` — `<CameraRig />` dengan preset: `'wide-lineup' | 'hook-push-in' | 'two-shot' | 'closeup' | 'punch-in' | 'reveal-pullback'`.
+- `src/components/Captions.tsx` — overlay caption zona aman Reels/TikTok/Shorts (`left: 72`, `right: 150`, `bottom: 360` / `top: 250`).
+- `src/episodes/ep01.ts` — data storyboard episode (satu-satunya file yang diedit untuk revisi dialog, timing, pose, atau kamera).
+- `src/scenes/ShortScene.tsx` — renderer utama `<ThreeCanvas>` + `<CameraRig />` + `<Captions />`.
+- `src/assets/expressions.ts` — rig ekspresi wajah (`createFaceRig`, `applyFaceExpression`) yang ditempel ke `rig.head` untuk skin berwajah kosong.
+- `src/assets/environments/` — latar tempat stylized low-poly (contoh: `office.ts`); biarkan `world.ts` utuh untuk set voxel outdoor.
+- `src/assets/props/` — furnitur & item low-poly reusable (contoh: `officeProps.ts`: meja, kursi, laptop, cangkir) proporsional ke tinggi karakter `2.0` unit.
+
+## Aturan Wajib Kode
+1. **Deterministik 100%:** Semua animasi, pose, awan, dan kamera wajib dihitung dari `useCurrentFrame()` (dan PRNG ber-seed atau `random()` Remotion). **Dilarang** memakai R3F `useFrame()`, `Math.random()`, `Date.now()`, atau CSS keyframes.
+2. **Audio & Texture Loading:** Selalu bungkus pemuatan `THREE.TextureLoader` dengan `delayRender()` / `continueRender()` / `cancelRender()` agar frame headless tidak kosong.
+3. **Hemat Memori & CPU:** Jangan tambahkan shadow map resolusi tinggi, `filter: blur()`, `box-shadow` besar, atau post-processing berat. Pertahankan `gl={{ antialias: false, powerPreference: 'low-power' }}`. Selalu panggil `.dispose()` saat unmount.
+4. **React Hooks:** Letakkan semua `useMemo` / `useEffect` / `useState` di top-level komponen (jangan di dalam callback atau kondisi).
+5. **Skala & Koordinat:** `1 blok = 1.0 unit`, lantai rumput `y = 0`. Karakter berdiri di `y = 0`.
+6. **Hak Cipta & Kebijakan AI:** Karakter harus tetap memakai skin orisinal di `public/skins/`. Dunia tetap memakai tekstur prosedural orisinal di `world.ts` (jangan commit tekstur default Minecraft ke repo publik).
+
+## Alur Kerja & Perintah Hemat Waktu
+- **Audio-first:** Kunci durasi voiceover terlebih dahulu (`durationInFrames = Math.ceil(detik * 30)`).
+- **Wajib cek still frame dulu** sebelum render penuh:
+  `npx remotion still src/index.ts ShortScene out/cek.png --frame=30`
+  Atau multi-frame checkpoint:
+  `npx remotion render src/index.ts ShortScene out/cek-[frame].jpg --frames=0,45,120,210`
+- **Revisi bedah (hanya rentang frame yang diubah):**
+  `npx remotion render src/index.ts ShortScene out/rev.mp4 --frames=90-180 --scale=0.5 --crf=28`
+- **Draft penuh ringan (540x960):**
+  `npx remotion render src/index.ts ShortScene out/draft.mp4 --scale=0.5 --crf=28`
+  (Hindari `--scale=0.667`: tinggi desimal bisa memicu error FFmpeg; pakai `0.5` atau `0.75`.)
+- **Final (1080x1920):**
+  `npx remotion render src/index.ts ShortScene out/final.mp4`
+- **Prinsip revisi:** Ubah satu lapis per iterasi (data `ep01.ts` -> kamera/pose -> caption/audio). Jangan ubah adegan yang sudah disetujui tanpa diminta.
+
+## Referensi Detail (`docs/`)
+Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
+- `docs/01-workflow-produksi.md` — alur 6 tahap, flag render aman (`--scale=0.5`/`0.75`), tools.
+- `docs/02-storytelling-hooks-pacing.md` — struktur edukasi/meme, seamless loop, kamera & zona aman caption.
+- `docs/03-voiceover-google-tts.md` — panduan lengkap tag `<...>`, `|...|`, style, & format output VO siap salin ke Google AI Studio Speech Playground.
+- `docs/04-visual-hak-cipta-monetisasi.md` — aturan skin/voxel, hak cipta, label AI, & strategi monetisasi Indonesia.
+- `docs/05-referensi-riset.md` — tautan sumber resmi (buka hanya jika perlu verifikasi update API, hak cipta, atau kebijakan monetisasi).
