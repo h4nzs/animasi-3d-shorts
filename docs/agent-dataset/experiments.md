@@ -76,6 +76,14 @@ Pelajarannya yang sudah matang diringkas ke `lessons.jsonl` dengan ID terkait.
 - **Catatan:** `npx remotion render ... out/cek-[frame].jpg` gagal (dianggap direktori berekstensi); pakai direktori output `/out/cek-demo` atau `remotion still` per frame (L-004).
 - **Keputusan:** Draft diterima user; commit `f4db2ae` di-push ke `origin main`.
 
+## Sesi 04 — Headshot netral 4 karakter (2026-12-23)
+
+- **Tujuan:** menyediakan 4 gambar headshot netral (1080x1080) sebagai acuan tuning rig wajah, karena pengguna menilai rig wajah di demo belum pas.
+- **Perubahan:** komposisi `Headshot` (`src/scenes/HeadshotScene.tsx`, didaftarkan di Root): kamera frontal `[0,1.63,2.5]` lookAt `[0,1.64,0]` fov 24, pose `idle`, ekspresi `neutral` + override `{autoBlink:false, blink:0, lookX:0, lookY:0}`, latar `#E8EDF3`; `--props='{"characterId":"charN"}'` memilih karakter.
+- **Output:** `out/headshots/kenz.png` (char1), `kasya.png` (char2), `kairo.png` (char3), `rian.png` (char4); 1080x1080 PNG, diabaikan git.
+- **Observasi baseline:** Kenz hanya 1 mata merah terlihat (sisi lain tertutup poni); Rian mata biru kanan layar besar, mata kiri sebagian tertutup poni; Kairo & Kasya kedua mata tampak dengan poni menutupi bagian atas; semua mulut netral garis tipis; alis kurang/tidak terlihat. Area tuning menunggu arahan pengguna.
+- **Keputusan:** komposisi dipertahankan sebagai alat QA (L-037, L-038).
+
 ## Ide eksperimen berikutnya (belum dicoba)
 
 - Wide shot group di 9:16 dengan komposisi bertingkat (2 baris/depth) agar karakter lebih besar daripada berjajar horizontal.

@@ -129,3 +129,13 @@ Catatan: `out/cek-*.jpg` dengan pola frame gagal; lihat L-004. Hindari `--scale=
 | --- | --- | --- | --- |
 | `ShortScene` | `src/scenes/ShortScene.tsx` | sesuai `EP01` (300f) | Episode voxel/office + caption + audio opsional |
 | `OfficeDemo` | `src/scenes/OfficeDemoScene.tsx` | 600f (20 dtk) | Demo kantor 5 shot zoom, tanpa caption/audio |
+| `Headshot` | `src/scenes/HeadshotScene.tsx` | 1 frame dipakai | QA wajah netral 1080x1080 frontal per karakter (`--props='{"characterId":"char1"}'`) |
+
+## 11. Headshot QA wajah netral
+```bash
+npx remotion still src/index.ts Headshot out/headshots/kenz.png  --frame=0 --props='{"characterId":"char1"}'
+npx remotion still src/index.ts Headshot out/headshots/kasya.png --frame=0 --props='{"characterId":"char2"}'
+npx remotion still src/index.ts Headshot out/headshots/kairo.png --frame=0 --props='{"characterId":"char3"}'
+npx remotion still src/index.ts Headshot out/headshots/rian.png  --frame=0 --props='{"characterId":"char4"}'
+```
+Kamera: `[0,1.63,2.5]`, lookAt `[0,1.64,0]`, fov 24, background `#E8EDF3`, pose `idle`, ekspresi `neutral` tanpa kedip/lirikan. Garis wajah 8x8 px; jika menyetel posisi fitur, ubah `FaceConfig` (`eyeY`, `eyeSpacing`, `eyeWidth/Height`, `mouthY`, `browY`) di `characters.ts` lalu render ulang headshot.
