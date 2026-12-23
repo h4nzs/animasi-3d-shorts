@@ -222,6 +222,15 @@ Pelajarannya yang sudah matang diringkas ke `lessons.jsonl` dengan ID terkait.
 - **Keputusan:** `LabAct` kini punya VO lengkap (visual + audio). Belum ada SFX/musik latar; kandidat berikut: tambah SFX ringan, coba `--scale=0.75` untuk draft, atau render final 1080x1920.
 - **Output docs/dataset:** `docs/09-lab-aset-visual.md` bagian 8, pelajaran L-112..L-114 (total 114), playbook bagian 23, checklist 4h, README sesi 12, AGENTS, `skills/animasi-3d-shorts/SKILL.md`. Validasi `npm run validate:dataset` & `npm run typecheck` lolos.
 
+## Sesi 13 — Setup STT lokal whisper.cpp (id + en) untuk sinkronisasi VO (2026-12-23)
+
+- **Latar:** setelah `LabAct` + VO disetujui user, user menanyakan soal STT lokal dan mengizinkan setup agar mendukung Bahasa Indonesia dan Inggris.
+- **Setup:** build `whisper.cpp` dari source ke `~/.local/share/whisper.cpp/src` (cmake Release, target `whisper-cli`), symlink ke `~/.local/bin/whisper-cli`. Model multilingual di `~/.local/share/whisper.cpp/models/`: `ggml-small-q5_1.bin` (181 MB, default) dan `ggml-base-q5_1.bin` (57 MB, cepat).
+- **Wrapper repo:** `scripts/vo-stt.sh` (ffmpeg → 16kHz mono → whisper-cli `-ml 1 -oj` → `scripts/format-vo-stt.mjs`) menghasilkan `out/vo-stt/<nama>.txt`, `.words.json` (word + `startFrame`/`endFrame` 30fps), dan `.log`; opsi `--lang auto|id|en`, `--model small|base`, `--out-dir`.
+- **Uji LabAct:** `small` memetakan kalimat inti dengan benar (kalimat "Kasya, aku mau ngomong", "Aku suka sama kamu", "Aku juga suka sama kamu", "Serius? Aku senang banget", "Tapi bill-nya kamu yang bayar", "Kok aku?") dalam **3m05s** untuk audio 23,15 dtk; `base` hanya **51s** tetapi salah dengar parah ("Kakaknya, aku mau mau mau", "Kau aku?") sehingga hanya untuk cek kasar.
+- **Uji bahasa Inggris:** wrapper `scripts/vo-stt.sh /tmp/opencode/test-en.wav --lang auto --model base` pada klip espeak-ng "Wait, you're telling me I have to pay the bill? No way!" → bahasa terdeteksi `en`, 12 kata bertimestamp tepat (`Wait,` 0,00–0,41 dtk … `way!` 3,24–3,72 dtk), `startFrame`/`endFrame` 30fps benar. Model `small` juga diuji: `-l auto` mendeteksi `en` (p=0,97) dan transkrip 12 kata benar (`Wait,` 0,00–0,63 dtk … `way!` 3,22–3,72 dtk), waktu ~5 mnt untuk klip pendek (encode 30 dtk penuh).
+- **Keputusan:** gunakan `scripts/vo-stt.sh` (default small, auto) sebagai langkah pertama sinkronisasi VO baru; pendekatan `silencedetect` + RMS tetap dipakai untuk memverifikasi jeda/tag ekspresi yang tidak tertangkap STT. Dokumentasi di `docs/03-voiceover-google-tts.md`, `AGENTS.md`, `skills/animasi-3d-shorts/SKILL.md`; pelajaran L-115.
+
 ## Ide eksperimen berikutnya (belum dicoba)
 
 - Wide shot group di 9:16 dengan komposisi bertingkat (2 baris/depth) agar karakter lebih besar daripada berjajar horizontal.

@@ -19,6 +19,7 @@ kesalahan yang sama, dan langsung menghasilkan video yang lebih bagus.
 | `../../src/scenes/LabActScene.tsx` | Skit interaksi 2 karakter di cafe + VO (`LabAct`, 720f/24 dtk, 6 shot, `ActorBeat[]` per segmen ucapan, `voiceover-labact.wav`). | Contekan akting, dialog, staging 2 karakter, dan sinkronisasi VO; lihat docs/09 bagian 8. |
 | `../../docs/10-skill-review.md` | Review 15 skill gaya lokal + 22 skill terpasang (Remotion resmi, Three.js, ffmpeg, video-design), aturan proyek yang mengalahkan skill, backlog teknik, memori agen. | Baca saat memakai/menambah skill atau mengambil ide format visual. |
 | `../../skills/animasi-3d-shorts/SKILL.md` | Skill memori proyek (ringkas): urutan baca, aturan sering dilanggar, peta file, perintah render, skill terpasang. | Dibaca pertama kali oleh agen baru; di-track git, di-symlink ke `.agents/skills/`. |
+| `../../scripts/vo-stt.sh` + `../../scripts/format-vo-stt.mjs` | Wrapper STT lokal whisper.cpp: audio → 16kHz mono → timestamp kata → `out/vo-stt/<nama>.txt` + `.words.json` (30fps). | Jalankan saat ada VO baru untuk memetakan kalimat ke frame; lihat docs/03. |
 
 ## Cara agen memakai dataset ini
 
@@ -75,3 +76,4 @@ kesalahan yang sama, dan langsung menghasilkan video yang lebih bagus.
 | `10-export-lab-reel` | 2026-12-23 | Perbaikan nightStreet; `LabReel` 5 shot x 60f; ekspor 5 keyframe 1080x1920, draft video 540x960, contact sheet; benchmark; L-105..L-107 | `0d43205` |
 | `11-lab-act` | 2026-12-23 | `LabAct` skit 2 karakter di cafe 6 shot x 75f (450f, 15 dtk): ActorBeat reaksi/gaze/talk, camera MCU, caption KENZ/KASYA; ekspor 9 keyframe + draft 540x960; L-108..L-111 | `f65a61b` |
 | `12-lab-act-vo` | 2026-12-23 | `LabAct` + VO Gemini TTS `voiceover-labact.wav` (23,15 dtk): 720f/24 dtk, 6 shot 90/150/102/123/180/75f, beat talk per segmen + caption offset, `<Audio>` staticFile; 10 keyframe full + draft 540x960 + audio; L-112..L-114 | lihat `git log` |
+| `13-stt-vo` | 2026-12-23 | Setup STT lokal whisper.cpp (id/en/auto) + wrapper `scripts/vo-stt.sh` & `format-vo-stt.mjs`; model small-q5_1 (akurat, 3m05s) & base-q5_1 (cepat, 51s); panduan docs/03; L-115 | lihat `git log` |

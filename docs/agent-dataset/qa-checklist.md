@@ -112,6 +112,12 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] `ffprobe` draft menunjukkan video h264 540x960 yuv420p 30fps 720f 24,0 dtk + stream audio (aac/pcm); ukur durasi & ukuran untuk benchmark.
 - [ ] Contact sheet draft + cek cut di 89/90, 239/240, 341/342, 464/465, 644/645; tidak mengubah EP01/OfficeDemo/ShortScene.
 
+## 4i. QA sinkronisasi VO dengan STT lokal (L-115)
+- [ ] Jalankan `scripts/vo-stt.sh public/voiceover-xxx.wav --lang auto` (default model small) → cek `out/vo-stt/xxx.txt` dan `.words.json`.
+- [ ] Cocokkan batas kalimat STT dengan `silencedetect`/RMS dan naskah asli (waspadai kata pendek atau tag `<gasp>`/`<chuckle>` yang tidak tertangkap).
+- [ ] Set `SHOT_STARTS`/`captionStart`/`captionEnd` & beat `talk` dari `startFrame`/`endFrame`; pastikan semua frame dalam durasi total komposisi dan <Audio> mulai frame 0.
+- [ ] Jangan pakai model `base` untuk final timing bila hasil teksnya salah dengar; `base` hanya untuk cek bahasa/garis besar.
+
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
 - [ ] Temuan baru ditambahkan ke `docs/agent-dataset/lessons.jsonl` + `experiments.md` bila perlu.

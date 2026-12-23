@@ -30,6 +30,7 @@ Untuk hak cipta/monetisasi: `docs/04-visual-hak-cipta-monetisasi.md`.
 - **Skala:** 1 blok = 1.0 unit, karakter tinggi 2.0, kaki di `y = 0`; duduk `body.position.y = -0.36`; meja existing top `y = 0.95`; kursi dudukan `y = 0.35`.
 - **Sendi:** siku `rotation.x <= 0` (ke depan), lutut `rotation.x >= 0` (ke belakang). Lengan kanan (-X): `z` positif membawa tangan ke dalam (wajah), `z` negatif ke luar; menunjuk lurus kamera = foreshortening, pakai diagonal/kamera 3/4 (L-091).
 - **Hooks** hanya di top-level; jangan ubah `EP01`/`OfficeDemo` yang sudah disetujui tanpa diminta.
+- **STT VO lokal:** `whisper-cli` + model multilingual di `~/.local/share/whisper.cpp/models/` (small-q5_1 default, base-q5_1 cepat tapi kurang akurat); wrapper `scripts/vo-stt.sh` (dukung `--lang auto|id|en`). Timestamp whisper perkiraan ±0,1–0,3 dtk; cocokkan dengan naskah & silencedetect.
 - **Hak cipta:** hanya 4 skin orisinal `public/skins/char1..4.png` dan tekstur voxel prosedural `world.ts`; jangan salin aset/logo/karakter game atau studio. Nama gaya (PS2/Sims/Roblox/Minecraft/Kurzgesagt/Anthropic/Vox) hanya referensi look (L-102).
 - **Jangan commit/push/install paket/ubah sistem** tanpa izin eksplisit. Jangan print secrets. Jangan sentuh perubahan user lain.
 
@@ -74,6 +75,10 @@ npx remotion render src/index.ts LabAct out/lab-act-vo/full --frames=40,118,190,
 npx remotion render src/index.ts LabAct out/lab-act-vo-draft.mp4 --scale=0.5 --crf=28
 # Analisis timing wav tanpa STT
 ffmpeg -i public/voiceover-labact.wav -af silencedetect=noise=-35dB:d=0.12 -f null -
+# STT lokal whisper.cpp (id/en/auto) -> out/vo-stt/<nama>.txt + .words.json
+scripts/vo-stt.sh public/voiceover-labact.wav
+# Cek kasar cepat (model base) atau paksa bahasa
+scripts/vo-stt.sh public/voiceover-labact.wav --model base --lang id
 
 # Draft 540x960; JANGAN pakai --scale=0.667
 npx remotion render src/index.ts OfficeDemo out/draft.mp4 --scale=0.5 --crf=28

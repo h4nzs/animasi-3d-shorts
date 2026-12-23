@@ -7,6 +7,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - `public/skins/` — 4 skin karakter orisinal (`char1.png`..`char4.png`), rasio 1:1 (mendukung 64x64 hingga 128x128/256x256, seluruh layer kedua aktif).
 - `public/voiceover.mp3` — audio utama dari Google AI Studio Speech Playground (opsional per episode).
 - `public/voiceover-labact.wav` — VO Gemini TTS untuk `LabAct` (23,15 dtk, PCM 24kHz mono); dipetakan ke 720f/24 dtk.
+- `scripts/vo-stt.sh` + `scripts/format-vo-stt.mjs` — STT lokal whisper.cpp (offline, `id`/`en`/auto) untuk timestamp kata VO; output `out/vo-stt/<nama>.txt` + `.words.json` (sudah dalam frame 30fps). Panduan: `docs/03-voiceover-google-tts.md`.
 - `src/assets/characters.ts` — registry 4 karakter (`CharacterId`: `'char1' | 'char2' | 'char3' | 'char4'`, `armStyle`: `'classic' | 'slim'`).
 - `src/assets/hero.ts` — rig Minecraft ber-sendi penuh (`waist`, `leftElbow`/`rightElbow <= 0`, `leftKnee`/`rightKnee >= 0`), skala 16px = 1.0 unit (tinggi 2.0, kaki di `y = 0`), `NearestFilter`, layer kedua penuh.
 - `src/assets/world.ts` — dunia voxel prosedural 16x16 bebas hak cipta (`InstancedMesh`, PRNG deterministik, permukaan rumput di `y = 0`).
@@ -48,7 +49,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 ## Database Pengalaman Agen (WAJIB saat mulai sesi)
 Sebelum mengubah scene/kamera/pose/prop, baca:
 - `docs/agent-dataset/README.md` — cara pakai & skema dataset.
-- `docs/agent-dataset/lessons.jsonl` — 114 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/lessons.jsonl` — 115 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
 - `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
 - `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
 - `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.

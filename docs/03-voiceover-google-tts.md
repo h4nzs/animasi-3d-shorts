@@ -53,3 +53,35 @@ Kairo: <laugh> <short pause> Udah dibilangin juga!
 - Tulis ejaan nama unik sesuai cara membacanya (phonetic spelling).
 - Seluruh output Gemini TTS otomatis membawa watermark audio SynthID.
 - Setelah audio diunduh, taruh di `public/voiceover.mp3` (atau per file), lalu isi `audioFile` di `src/episodes/epXX.ts`. Sesuaikan durasi tiap shot agar totalnya cocok dengan durasi audio (durasi komposisi dihitung otomatis oleh `Root.tsx` lewat `getEpisodeDuration`).
+
+## STT Lokal untuk Sinkronisasi VO (whisper.cpp, Indonesia + Inggris)
+
+Laptop ini terpasang **whisper.cpp** offline (model multilingual, mendukung `id` dan `en`, deteksi bahasa otomatis dengan `-l auto`):
+
+- Binary: `~/.local/bin/whisper-cli` → `~/.local/share/whisper.cpp/src/build/bin/whisper-cli`
+- Model:
+  - `ggml-small-q5_1.bin` (181 MB) — **default, akurat** untuk VO Indonesia/Inggris. Benchmark 4 core: VO `LabAct` 23,15 dtk = **~3 mnt 5 dtk**.
+  - `ggml-base-q5_1.bin` (57 MB) — cepat (~51 dtk untuk VO yang sama) tapi akurasi Indonesia turun jelas (salah dengar kata, mis. "Kau aku?"); hanya untuk cek kasar/language detection.
+- Model disimpan di luar repo: `~/.local/share/whisper.cpp/models/`.
+- Uji Inggris (`-l auto`): klip sintetis espeak-ng *"Wait, you're telling me I have to pay the bill? No way!"* terdeteksi `en` dan transkrip kata-per-kata tepat pada model `base` (51 dtk) maupun `small` (5 mnt untuk klip pendek; deklarasi bahasa `en` p=0,97).
+
+### Cara pakai (disarankan)
+```sh
+# Default: bahasa otomatis (id/en), model small, output di out/vo-stt/
+scripts/vo-stt.sh public/voiceover-labact.wav
+
+# Paksa bahasa & pilih model cepat
+scripts/vo-stt.sh public/voiceover-labact.wav --lang id --model small
+scripts/vo-stt.sh public/voiceover-labact.wav --lang en --model base
+```
+Output:
+- `out/vo-stt/<nama>.txt` — daftar kata + `start - end` (detik).
+- `out/vo-stt/<nama>.words.json` — `{ language, words: [{ word, startFrame, endFrame, startMs, endMs }] }`; `startFrame`/`endFrame` sudah dikonversi ke 30fps siap dipakai di data shot/caption.
+- `out/vo-stt/<nama>.log` — log whisper.
+
+`scripts/vo-stt.sh` mengonversi audio apa pun (wav/mp3) ke 16kHz mono dulu via ffmpeg, menjalankan `whisper-cli -ml 1 -oj`, lalu `scripts/format-vo-stt.mjs` menggabungkan token menjadi kata bertimestamp. `out/` gitignored.
+
+### Catatan akurasi
+- Timestamp whisper bersifat perkiraan (~0,1–0,3 dtk); untuk VO dengan jeda dramatis/tag `<gasp>`/`<chuckle>`, cek ulang batas kalimat dengan `ffmpeg silencedetect` dan/atau dengarkan draft.
+- Kata yang sangat pendek/tertutup tag ekspresi bisa terlewat (contoh: kata "Aku" pendek di awal kalimat Kasya tidak tertangkap model small); selalu cocokkan dengan naskah asli.
+- Jika perlu setup ulang: clone `https://github.com/ggml-org/whisper.cpp` ke `~/.local/share/whisper.cpp/src`, `cmake -B build -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_TESTS=OFF`, `cmake --build build -j 4 --target whisper-cli`, lalu unduh `ggml-small-q5_1.bin` dari `https://huggingface.co/ggerganov/whisper.cpp/resolve/main/`.
