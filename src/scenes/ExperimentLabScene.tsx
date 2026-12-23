@@ -15,6 +15,8 @@ import {
   createNeonSign,
   createPhone,
   createPizzaBox,
+  createCar,
+  createMotorcycle,
   createRedButton,
   createSofa,
   createWallClock,
@@ -23,6 +25,7 @@ import {
   createCafeEnvironment,
   createCozyRoomEnvironment,
   createNightStreetEnvironment,
+  createSidewalkEnvironment,
 } from '../assets/environments/extra';
 
 export type LabProps = {
@@ -135,6 +138,20 @@ const ENV_PRESETS: Record<
     lookAt: [0.05, 1.1, -1.7],
     fov: 46,
   },
+  sidewalk: {
+    bg: '#9CC9E8',
+    ambient: 0.82,
+    dir: 1.1,
+    dirColor: '#FFF4D6',
+    rim: { color: '#FFE8C2', pos: [0.5, 2.4, 3.2], intensity: 9 },
+    charPos: [-0.45, 0, 0.55],
+    charRotY: 0.25,
+    pose: 'walk',
+    camFrom: [0.1, 1.62, 6.5],
+    camTo: [0.1, 1.52, 6.2],
+    lookAt: [0, 1.15, -1.5],
+    fov: 44,
+  },
   cafe: {
     bg: '#2B1B12',
     ambient: 0.75,
@@ -160,6 +177,7 @@ const EnvWorld: React.FC<{ variant: string; characterId: CharacterId; frame: num
   const rig = useLabRig(characterId);
   const env = useMemo(() => {
     if (variant === 'nightStreet') return createNightStreetEnvironment();
+    if (variant === 'sidewalk') return createSidewalkEnvironment();
     if (variant === 'cafe') return createCafeEnvironment();
     return createCozyRoomEnvironment();
   }, [variant]);
@@ -206,7 +224,19 @@ const PropWorld: React.FC<{ variant: string }> = ({ variant }) => {
     floor.position.set(0, -0.05, 1.0);
     g.add(wall, floor);
 
-    if (variant === 'furniture') {
+    if (variant === 'vehicle') {
+      const car = createCar('#EF4444');
+      car.position.set(-0.95, 0, -0.85);
+      car.rotation.y = 0.5;
+      const taxi = createCar('#FACC15', { taxi: true });
+      taxi.position.set(0.92, 0, -1.25);
+      taxi.rotation.y = 2.55;
+      const moto = createMotorcycle('#22C55E', { deliveryBox: true });
+      moto.position.set(0.25, 0, 0.85);
+      moto.rotation.y = 0.55;
+      g.add(car, taxi, moto);
+      g.userData.cam = { pos: [0, 2.0, 7.0], look: [0, 0.55, -0.35], fov: 42 };
+    } else if (variant === 'furniture') {
       const bed = createBed();
       bed.position.set(-0.75, 0, -0.9);
       bed.rotation.y = 0.35;

@@ -217,3 +217,187 @@ Output: `out/lab-act-vo-draft.mp4` (540x960 H.264 yuv420p 30fps 720f 24,0 dtk + 
 `out/lab-act-vo/sheet-full.jpg`, `out/lab-act-vo/sheet-draft.jpg`, `out/lab-act-vo/sheet-cuts.jpg`,
 `out/lab-act-vo/render.log`, `out/act-vo-check/` (checkpoint iterasi). Versi tanpa VO sebelumnya
 (450f, sesi 11) sudah digantikan; riwayatnya ada di commit `f65a61b`.
+
+## 9. `LabPS2` — gaya PS2 soft low-res + HUD game (sesi 14, L-116 s/d L-118)
+
+Komposisi lab baru `LabPS2` (`src/scenes/LabPS2Scene.tsx`, 330f = 11 dtk, 3 shot hard cut)
+yang mengadaptasi *look* skill `.agents/skills/ps2` ke Remotion + Three.js tanpa pipeline
+GSAP/Playwright. Cerita orisinal: Kenz mengambil pizza di gang malam (`nightStreet`), wanted
+stars menyala, ia lari, lalu judul emas **"MISI BERES"** ("Pizza dapat. Harga belum dibayar.").
+Tidak ada merek/logo/judul game asli.
+
+Shot & parameter utama:
+- **S1 stealth 0–110:** kamera `[0.35,2.35,4.15]→[0.55,2.0,3.35]` lookAt `[0.45,1.05,-1.6]` fov 54;
+  Kenz `walk` `[0.05,0,0]→[0.78,0,-1.02]` (0–72, rotY 2.65) lalu `idle`; pizza crate `[1.55,0.5,-1.9]`
+  rotY .4 terbang melengkung ke tangan 86–106. `createNightStreetEnvironment({includePizza:false})`
+  + pizza terpisah agar posisi bisa dianimasikan.
+- **S2 MCU wanted 110–210:** kamera `[-0.05,1.62,2.85]→[0.25,1.55,2.42]` lookAt `[0.55,1.18,-0.8]` fov 43;
+  beat lokal idle→cheer→idle→startled+shock→panic+shock; star 1–3 di frame global 150/160/172; prompt KABUR mulai 166.
+- **S3 chase/payoff 210–330:** kamera `[-0.5,1.45,5.0]→[0.18,1.15,4.55]` lookAt `[0.06,1.2,-0.4]` fov 52;
+  Kenz `run` `[-0.15,0,-1.45]→[0.1,0,1.05]` (210–294) lalu `panic` + head sway; star 4–5 di 232/252; TitleCard slam mulai 246.
+- **Render low-res:** `<ThreeCanvas width={360} height={640} dpr={1} gl={{antialias:false,powerPreference:'low-power'}}>`
+  di dalam div `scale(3)` `transform-origin: top left` → upscale bilinear lembut; HUD & overlay HTML di 1080x1920.
+- **Atmosfer:** `<color>` `#0B0820` + fog `#130E2C` (3.2–15); ambient .82 `#A9B8FF`, directional .68
+  `#B9A7FF`, point fill/sodium/neon pink/neon cyan + pointLight sirene (strength 148–154 naik, 298–312 turun, warna
+  `sin(frame*0.55)`); overlay siren flash, pita scan bergerak, scanline+vignette CSS tanpa blur.
+- **HUD SVG/HTML deterministik:** RadarHud (sweep `frame*6.5`, blip target/polisi, player), WantedStars
+  (`STAR_FRAMES=[150,160,172,232,252]`, pop 1.7→1 + flicker), ObjectiveHud, prompt pill di bottom 380,
+  TitleCard band top 880 (spring damping 11 stiffness 280 mass .7, shake 12f).
+
+Render & ekspor:
+
+```sh
+# Checkpoint iterasi: beberapa frame scale .5 -> contact sheet
+npx remotion render src/index.ts LabPS2 out/lab-ps2-cek --frames=20,75,120,150,185,230,260,300 --image-format=jpeg --scale=0.5
+# Master prototipe: 10 keyframe full 1080x1920
+npx remotion render src/index.ts LabPS2 out/lab-ps2/full --frames=20,75,106,120,150,185,230,260,300,329 --image-format=jpeg
+# Draft video 540x960 (belum dijalankan pada sesi prototipe)
+npx remotion render src/index.ts LabPS2 out/lab-ps2-draft.mp4 --scale=0.5 --crf=28
+```
+
+Output prototipe: `out/lab-ps2/full/element-020/075/106/120/150/185/230/260/300/329.jpeg` (1080x1920),
+`out/lab-ps2/sheet.jpg` (contact sheet 5x2), folder iterasi `out/lab-ps2-cek*`. `out/` gitignored.
+
+Pelajaran visual:
+- **Low-res upscale (L-116):** render 3D di 360x640 + scale CSS 3x memberi look lembut khas PS2 dan lebih hemat GPU;
+  biarkan HUD di HTML 1080x1920 agar teks tajam; hindari blur/DOF/bloom.
+- **Cahaya & framing (L-117):** hoodie hitam butuh ambient .82 + fill point; MCU fov 43 jangan lebih dekat dari
+  z ~2,42 (cheer terpotong); chase z 5.0→4.55; TitleCard top 880 agar wajah tidak tertutup.
+- **Adaptasi skill & hak cipta (L-118):** ambil rumus visual skill (fog, vertex/low-res, HUD, judul slam),
+  tulis ulang deterministik dari `useCurrentFrame()`; judul/HUD/cerita orisinal.
+
+## 10. `LabUrban` — trotoar kota, kendaraan roda 2/4 & animasi jalan/lari (sesi 15, L-119 s/d L-122)
+
+Lab data collection kota siang/sore: environment `sidewalk` (trotoar + jalan 2 arah + 6 toko),
+3 prop kendaraan (mobil/taksi, motor, roadster) dan 3 pose baru (`walkPhone`, `ride`, `drive`), dirangkai di
+komposisi `LabUrban` (`src/scenes/LabUrbanScene.tsx`, 360f = 12 dtk, 4 shot x 90f hard cut).
+
+**Aset baru:**
+- `createSidewalkEnvironment()` + `SIDEWALK_ROAD_Y = -0.13` di `src/assets/environments/extra.ts`:
+  trotoar dekat (z center 1.05, top y=0), jalan (z center -1.725, permukaan y=-0.13), trotoar jauh
+  (z center -3.55), kanstin, marka putus kuning, zebra cross x 2.0–4.5, 6 toko berawning di fasad
+  z=-4.4, pohon low-poly, lampu jalan, halte, bangku, tempat sampah, lampu lalu lintas, hidran
+  (x=-3.25, z=0.28), planter, awan.
+- `createCar(color, {taxi, openTop})` & `createMotorcycle(color, {deliveryBox})` di `src/assets/props/extraProps.ts`:
+  menghadap +X, roda menyentuh ground (origin y=0), `g.userData.wheels`; mobil panjang ~3.0/lebar 1.3,
+  motor roda radius .27, jok y .81, stang y 1.1, kotak delivery oranye opsional. Opsi `openTop` membuat kabin
+  terbuka sederhana (windshield transparan `#7DD3FC` opacity .42, dasbor, jok, setir abu) untuk mobil biasa.
+- `createRoadster(color)` di `src/assets/props/extraProps.ts` (baru, L-123): roadster open-top rendah gaya
+  Miata/RX7 orisinal — body wedge `ExtrudeGeometry` (beltline ~.80), kabin terbuka tanpa atap dengan interior
+  terlihat: lantai gelap, terowongan tengah + shifter + rem tangan, 2 jok bucket kulit tan `#B98B5E` + insert
+  `#E7D3A8`, kartu pintu tan, dasbor + binnacle gauge bundar + layar `#38BDF8`, kolom + setir torus miring,
+  roll bar metal, windshield kaca `#7DD3FC` opacity .28 berbingkai A-pillar/header, spion, strip putih twin di
+  kap/dek, pop-up headlight, lampu belakang, knalpot; roda radius .3 di (±1,.3,±.67), `userData.wheels`.
+- `HeroPose` baru di `src/assets/hero.ts`: `walkPhone` (jalan santai menatap ponsel), `ride`
+  (duduk motor, badan condong, tangan ke stang) dan `drive` (duduk menyetir mobil, badan condong, lengan
+  inward z ±.32 ke setir).
+
+**Shot `LabUrban` (90f/shot):**
+- **S1 WALK PHONE (0–90):** Kenz `walkPhone` x -1.55→0.15, z 0.62, rotY 1.32, face neutral `lookY -.35`;
+  kamera follow `[hx*.45-0.1,1.58,6.9]→[hx*.45+0.1,1.52,6.7]`, lookAt `[hx+0.32,1.02,-1.4]`, fov 44.
+- **S2 MOTOR (90–180):** Kenz `ride` + motor hijau delivery `x -2.45→2.35`, z -1.15, y `SIDEWALK_ROAD_Y`;
+  rider offset `x-0.26`, `y=SIDEWALK_ROAD_Y+0.23`, rotY π/2; kamera `[mx*.5,1.5,6.3]`, lookAt `[mx,1.0,-1.15]`, fov 46.
+- **S3 NYETIR (180–270):** Kenz `drive` menyetir roadster merah (`createRoadster('#EF4444')`) lane z -1.15
+  `x -5.4→5.0` rotY 0 dan taksi kuning lane z -2.25 `x 5.4→-5.0` rotY π; driver pos
+  `[cx-0.42, SIDEWALK_ROAD_Y-0.03, -1.15+0.33]` rotY π/2 → pinggul ~.60 di bawah beltline .80, duduk di jok
+  (top .555), kaki terlipat di dalam kabin, hanya perut atas ke atas yang terlihat. Kamera 3/4 depan-samping
+  follow `[cx+2.55,1.88,6.8]`, lookAt `[cx,0.82,-1.15]`, fov 44 agar interior/jok tan/setir/windshield terbaca.
+  Pohon trotoar dekat + lampu dekat (group `foregroundTrees`) disembunyikan saat shot ini; hidran pindah ke
+  trotoar jauh `(-2.6,0,-3.95)`.
+- **S4 LARI (270–360):** Kenz `run` x -1.75→0.55, z 0.5, rotY 1.36, face shock override (eyeScale 1.28x1.4,
+  pupil .62, browY .42, browTilt .1, sweat, autoBlink false); kamera follow `[hx*.45±.1,1.48→1.42,6.85→6.65]`,
+  lookAt `[hx+0.32,1.06,-1.2]`, fov 46.
+
+**Cahaya & overlay:** background `#9CC9E8`, fog `#BFE3F2` 12–32, ambient 1.05 `#E8F1FF`,
+directional 1.3 `#FFF4D6` `[3.5,7,5]`, point `[0.2,2.0,3.7]` 22 `#FFF0D2` distance 10; vignette
+`inset boxShadow 140px` (zIndex 9) + badge “LAB URBAN · S{n} label · nn/90” kiri atas (top 72, left 72, zIndex 10).
+Tanpa Captions; teks HUD orisinal.
+
+Render & ekspor:
+
+```sh
+# Uji aset via EnvLab / PropLab (scale .5)
+npx remotion still src/index.ts EnvLab out/lab-urban/env-sidewalk.jpeg --frame=24 --scale=0.5 --image-format=jpeg \
+  --props='{"kind":"env","variant":"sidewalk","characterId":"char1","pose":"walkPhone"}'
+npx remotion still src/index.ts PropLab out/lab-urban/prop-vehicle.jpeg --frame=20 --scale=0.5 --image-format=jpeg \
+  --props='{"kind":"prop","variant":"vehicle","characterId":"char2","pose":"idle"}'
+# Checkpoint LabUrban 8 frame (scale .5) -> out/lab-urban/full/element-*.jpeg
+npx remotion render src/index.ts LabUrban out/lab-urban/full --frames=20,60,110,150,200,240,290,330 --image-format=jpeg
+# Draft 540x960 (360f = 12 dtk; ~8m19s, ~856 KB)
+npx remotion render src/index.ts LabUrban out/lab-urban/draft.mp4 --scale=0.5 --crf=28
+```
+
+Output: `out/lab-urban/env-sidewalk.jpeg`, `out/lab-urban/prop-vehicle.jpeg`, folder iterasi
+`out/lab-urban/cek1`, `cek2`, `cek-cut`, master `out/lab-urban/full/element-020/060/110/150/200/240/290/330.jpeg`,
+contact sheet `sheet1.jpg`, `sheet2.jpg`, `sheet-cut.jpg`, `sheet-roadster3.jpg`, `sheet-full.jpg`; draft `out/lab-urban/draft.mp4`
+(540x960 H.264 yuv420p 30fps 360f 12,0 dtk, 856 KB). Cek cut 89/90, 179/180, 269/270 bersih.
+
+Pelajaran visual:
+- **Environment kota (L-119):** pisahkan trotoar/jalan dengan konstan `SIDEWALK_ROAD_Y=-0.13`; fasad toko di
+  z=-5.3 dan kamera z ~6.3–6.9 memberi latar kota penuh tanpa memotong aktor; letakkan kendaraan di y `SIDEWALK_ROAD_Y`.
+- **Rider motor (L-120):** pose `ride` + offset root (-0.26, `SIDEWALK_ROAD_Y+0.23`, 0) agar pinggul pas di jok;
+  travel ke +X memakai rotY π/2.
+- **Kamera & cahaya (L-121):** kamera follow sumbu x (`lookAt heroX+0.32`, z 6.65–6.9) mencegah aktor terpotong;
+  ambient 1.05 + dir 1.3 + point 22 membuat hoodie hitam terbaca; hidran dipindah dari lintasan motor.
+- **Mobil dikendarai (L-122, superseded L-123):** `openTop` + pose `drive` + group `foregroundTrees` disembunyikan
+  pada S3 tetap dipakai sebagai konsep; posisi driver lama `[cx-0.28, ROAD_Y+0.41, lane+0.30]` terlalu tinggi.
+- **Roadster + pengemudi rendah (L-123):** `createRoadster` menurunkan beltline (~.80) dan mengisi kabin dengan
+  interior tan + setir + roll bar + windshield berbingkai; driver root y=`SIDEWALK_ROAD_Y-0.03` (pinggul ~.60),
+  lengan `drive` inward z ±.32; kamera 3/4 depan `[cx+2.55,1.88,6.8]` lookAt `[cx,.82,-1.15]`.
+  Output tambahan: `out/lab-urban/sheet-roadster3.jpg`, `out/lab-urban/drive-clip.mp4` (540x960, 90f/3 dtk, 355,7 KB).
+
+
+## 11. `LabAction` — aksi tinju, pukulan, tendangan, KO (sesi 16, L-124 s/d L-127)
+
+**Aset baru:**
+- `src/assets/hero.ts`: pose fight `guard`, `jab`, `cross`, `hook`, `kick`, `block`, `hit`, `ko`.
+  Pose pukulan one-shot memakai `p = sin(min(1, t/durasi) * π)` (durasi .34–.46 dtk); puncak ~5–7 frame.
+  `hook`: `waist.y = -.55 + 1.05p`, lengan kanan horizontal ke samping `(-.25, 0, -1.38-.12p)`, elbow `-1.35+1.2p`.
+  `kick`: `rightLeg.x = .18 - 1.95p`, `rightKnee = .36-.3p`, lengan kiri ke belakang `(0.45,0,-.25)` elbow -.5, lengan
+  kanan guard dagu `(-.75,0,.45)` elbow -1.8.
+- `src/assets/environments/extra.ts`: `BOXING_GYM_FLOOR_Y = 0.35` + `createBoxingGymEnvironment()` — gym tinju malam
+  orisinal: kanvas ring 6.4x5.6 (top y .35), cincin logo biru/merah, 4 tiang sudut + bantalan warna, tali 3 baris,
+  panel dinding, neon cyan/pink, 3 loker, heavy bag gantung, bangku + ember, 3 lampu gantung, 7 siluet penonton.
+
+**Komposisi `LabAction` (`src/scenes/LabActionScene.tsx`, 360f = 12 dtk, 4 shot x 90f):**
+- **S1 SPARRING (0–90):** Kenz `guard` x -.82 → `jab` x -.66 (24) → guard → `cross` (56) → guard; Kairo guard x .68,
+  `block` (27, 59). Kamera `[0.1,1.95,8.4]→[0.3,1.85,7.7]`, look `[0,1.5,0]→[0,1.48,0]`, fov 42.
+- **S2 COMBO (90–180):** Kenz `jab` (8), `cross` (20), `hook` (54); Kairo `block` 10/22, `hit` 25 & 59. Impact
+  labuh 115 BAM!, 150 POW! (cross 20, hook 54). Kamera `[0.15,1.75,5.95]→[0.35,1.65,5.25]`, fov 44.
+- **S3 TENDANGAN (180–270):** Kenz `kick` (12, x -.18) → guard → `hook` (52); Kairo `hit` (18, x .86) → guard →
+  `hit` (57, x .96). Impact 199 BAM!, 238 WHAM!. Kamera `[0.05,1.5,6.75]→[0.4,1.58,6.0]`, fov 45.
+- **S4 KO (270–360):** Kenz `cross` (10, impact 285 DUAR!) → guard → `cheer` (46); Kairo `hit` (15) → `ko` (24,
+  fall 14f, face `KO_FACE`) → telentang. Judul **"K.O.!"** + subtitle "Kenz menang tipis. Harga diri Kairo kalah telak."
+  mulai frame 302 (band top 1110 height 420, slam spring) + 3 bintang kuning mengorbit pusat `[1.95,.98,.05]` sejak frame 300.
+  Kamera `[0.3,1.8,9.2]→[0.6,1.6,8.5]`, look `[0.35,1.4,0]→[0.95,1.08,0]`, fov 46.
+
+**Koreografi data-driven:** `FightBeat {from, pose, face, fx?, x, z?, move?, fall?, fallFrames?}`; `resolveActor` memilih
+beat aktif, interpolasi x/z `Easing.out(cubic)` selama `move`, fall `Easing.in(quad)` selama `fallFrames`;
+`applyFighter` memanggil `applyHeroPose(..., 0)` (WAJIB phaseOffset 0 untuk pose one-shot), set
+`root.rotation.order='YXZ'`, `root.position.y = FLOOR + fall*.14`, `root.rotation.x = -π/2*fall`.
+Hadap: Kenz `π/2-.16` (+X), Kairo `-π/2+.16` (-X).
+
+**Overlay:** flash putih, burst radial + teks komik 148px per impact, combo `×N` kanan atas, badge
+"LAB ACTION · S{n} · nn/90", vignette; semua deterministik dari frame.
+
+Render & ekspor:
+
+```sh
+# Checkpoint scale .5 -> out/lab-action/cekN/element-*.jpeg
+npx remotion render src/index.ts LabAction out/lab-action/cek3 --frames=29,61,113,150,199,238,285,310,340 --scale=0.5 --image-format=jpeg
+# Master 11 keyframe full 1080x1920 -> out/lab-action/full/element-*.jpeg
+npx remotion render src/index.ts LabAction out/lab-action/full --frames=20,29,61,115,150,196,199,238,285,310,340 --image-format=jpeg
+# Draft 540x960 360f = 12 dtk
+npx remotion render src/index.ts LabAction out/lab-action/draft.mp4 --scale=0.5 --crf=27
+```
+
+Output: `out/lab-action/full/element-020/029/061/115/150/196/199/238/285/310/340.jpeg`, contact sheet
+`out/lab-action/sheet-full.jpg`, iterasi `out/lab-action/cek1`–`cek5` + `sheet-cek*.jpg`, draft `out/lab-action/draft.mp4` (540x960, H.264 30fps 360f, 12,0 dtk, 855 KB).
+
+Pelajaran visual:
+- **Phase offset one-shot (L-124):** phaseOffset selain 0 menggeser puncak jab/cross/kick dari frame impact; wajib 0.
+- **Gym & lighting (L-125):** ring putih + latar gelap; ambient .82, directional 1.05, point overhead 24, fill depan 15.
+- **FightBeat + impact/kombo + K.O. (L-126):** data beat per aktor, IMPACTS menggerakkan flash/burst/shake/combo;
+  kamera S4 lookTo x .95 agar Kairo telentang tidak terpotong; judul band top 1110.
+- **Readability (L-127):** lengan kick tidak menutupi kaki; hook memutar pinggang dengan lengan horizontal;
+  label impact digeser ke x 60–65% / y 32–41%.

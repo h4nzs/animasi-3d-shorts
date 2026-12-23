@@ -6,7 +6,10 @@ import { EP01, getEpisodeDuration } from './episodes/ep01';
 import { ExperimentLabScene, type LabProps } from './scenes/ExperimentLabScene';
 import { HeadshotScene, type HeadshotProps } from './scenes/HeadshotScene';
 import { LabActScene, LAB_ACT_DURATION } from './scenes/LabActScene';
+import { LabActionScene, LAB_ACTION_DURATION } from './scenes/LabActionScene';
+import { LabPS2Scene, LAB_PS2_DURATION } from './scenes/LabPS2Scene';
 import { LabReelScene, LAB_REEL_DURATION } from './scenes/LabReelScene';
+import { LabUrbanScene, LAB_URBAN_DURATION } from './scenes/LabUrbanScene';
 import { OfficeDemoScene } from './scenes/OfficeDemoScene';
 import { ShortScene } from './scenes/ShortScene';
 
@@ -73,6 +76,30 @@ export const RemotionRoot: React.FC = () => {
         id="LabAct"
         component={LabActScene}
         durationInFrames={LAB_ACT_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="LabPS2"
+        component={LabPS2Scene}
+        durationInFrames={LAB_PS2_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="LabUrban"
+        component={LabUrbanScene}
+        durationInFrames={LAB_URBAN_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="LabAction"
+        component={LabActionScene}
+        durationInFrames={LAB_ACTION_DURATION}
         fps={30}
         width={1080}
         height={1920}

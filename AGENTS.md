@@ -18,9 +18,12 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - `src/scenes/ShortScene.tsx` — renderer utama `<ThreeCanvas>` + `<CameraRig />` + `<Captions />` + `<Audio>` (opsional) yang membaca data episode (`EP01`), termasuk pilihan latar `environment: 'voxel' | 'office'`.
 - `src/scenes/LabReelScene.tsx` — mini-reel lab 5 shot x 60f (`LabReel`, 300f) + caption: pola multi-shot data-driven, rig dimuat sekali, world di-dispose per shot; dipakai untuk eksperimen ekspor foto/video.
 - `src/scenes/LabActScene.tsx` — skit interaksi 2 karakter di cafe + VO (`LabAct`, 720f = 24 dtk, 6 shot) + caption: pola `ActorBeat[]` per segmen ucapan (reaksi, ekspresi, gaze, head), staging MCU 9:16, `<Audio src={staticFile('voiceover-labact.wav')} />`; lab, bukan episode produksi.
+- `src/scenes/LabPS2Scene.tsx` — lab gaya PS2 (`LabPS2`, 330f = 11 dtk, 3 shot): `ThreeCanvas` 360x640 `dpr=1`/`antialias:false` di-upscale CSS `scale(3)`, fog+neon `nightStreet` (`createNightStreetEnvironment({includePizza:false})` + pizza terbang), HUD SVG/HTML deterministik (radar, wanted stars, prompt, judul emas orisinal "MISI BERES"); eksperimen visual, bukan episode produksi.
 - `src/assets/expressions.ts` — modul rig ekspresi wajah (`createFaceRig`, `applyFaceExpression`) untuk skin berwajah kosong; otomatis terpasang lewat `createSkinRig(tex, armStyle, cfg.face)` dan memakai `rig.face`.
 - `src/assets/environments/` — latar tempat stylized low-poly (contoh: `office.ts`); biarkan `world.ts` utuh untuk set voxel outdoor.
 - `src/assets/props/` — furnitur & item low-poly reusable (contoh: `officeProps.ts`: meja, kursi, laptop, cangkir) proporsional ke tinggi karakter `2.0` unit.
+- `src/scenes/LabUrbanScene.tsx` — lab kota (`LabUrban`, 360f = 12 dtk, 4 shot x 90f): `createSidewalkEnvironment()` + `SIDEWALK_ROAD_Y=-0.13`, `createCar`/`createMotorcycle`/`createRoadster` (`extraProps.ts`), pose `walkPhone`/`ride`/`drive` (`hero.ts`), S1 walkPhone, S2 motor delivery, S3 Kenz `drive` menyetir roadster merah `createRoadster` (interior kulit tan, pengemudi rendah root `ROAD_Y-0.03`) + taksi, S4 lari; kamera follow x & 3/4 depan di S3, `foregroundTrees` disembunyikan di S3, ekspor 8 keyframe full + draft 540x960 + `drive-clip.mp4`; lab, bukan episode produksi.
+- `src/scenes/LabActionScene.tsx` — lab aksi tinju (`LabAction`, 360f = 12 dtk, 4 shot x 90f): `createBoxingGymEnvironment()` + `BOXING_GYM_FLOOR_Y=0.35`, 8 pose fight di `HeroPose` (`guard`/`jab`/`cross`/`hook`/`kick`/`block`/`hit`/`ko`), koreografi `FightBeat[]` + `resolveActor` (Kenz vs Kairo: sparring, combo, tendangan, KO), impact komik + combo + judul emas K.O. + bintang orbit; pose one-shot wajib phaseOffset 0; ekspor 11 keyframe full + draft 540x960; lab, bukan episode produksi.
 
 ## Aturan Wajib Kode
 1. **Deterministik 100%:** Semua animasi, pose, awan, dan kamera wajib dihitung dari `useCurrentFrame()` (dan PRNG ber-seed atau `random()` Remotion). **Dilarang** memakai R3F `useFrame()`, `Math.random()`, `Date.now()`, atau CSS keyframes.
@@ -49,7 +52,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 ## Database Pengalaman Agen (WAJIB saat mulai sesi)
 Sebelum mengubah scene/kamera/pose/prop, baca:
 - `docs/agent-dataset/README.md` — cara pakai & skema dataset.
-- `docs/agent-dataset/lessons.jsonl` — 115 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/lessons.jsonl` — 127 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
 - `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
 - `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
 - `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.
@@ -66,6 +69,6 @@ Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
 - `docs/06-karakter.md` — karakteristik baku 4 karakter (nama, sifat, tipe mata, warna pupil).
 - `docs/07-riset-konten-hooks-genz.md` — riset konten Gen Z: hook, humor/absurd, spontanitas, pacing, narasi non-baku, caption, audio/SFX, loop, seri, algoritma, bank premis + sumber.
 - `docs/08-riset-konten-english-global.md` — riset konten bahasa Inggris/audiens global: strategi bilingual, hook Inggris, humor AS/UK, slang Inggris, caption, TTS Inggris, POV/skit, rilis global + sumber.
-- `docs/09-lab-aset-visual.md` — katalog lab aset: 3 environment baru (nightStreet sudah diperbaiki), 10 props baru, 6 pose baru, `LabReel`, `LabAct` (skit 2 karakter) + perintah render/ekspor foto-video & hasil eksperimen.
+- `docs/09-lab-aset-visual.md` — katalog lab aset: 5 environment (`cozyRoom`, `nightStreet` dengan opsi `includePizza`, `cafe`, `sidewalk`, `boxingGym`), 13 props (termasuk `createCar`/`createMotorcycle`/`createRoadster`), 17 pose (termasuk `walkPhone`/`ride`/`drive` dan 8 pose fight), `LabReel`, `LabAct` (skit 2 karakter), `LabPS2` (gaya PS2 low-res + HUD), `LabUrban` (kota + kendaraan + jalan/lari), `LabAction` (aksi tinju, tendangan, KO) + perintah render/ekspor foto-video & hasil eksperimen.
 - `docs/10-skill-review.md` — review semua skill di `.agents/skills` (15 gaya lokal) + 22 skill terpasang (Remotion resmi, Three.js r188, ffmpeg, video-design), override aturan proyek, backlog ide, cara update/menambah skill.
 - `docs/agent-dataset/README.md` — dataset pengalaman agen (lessons.jsonl, experiments, playbook, qa-checklist).

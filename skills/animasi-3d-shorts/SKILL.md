@@ -41,9 +41,12 @@ Untuk hak cipta/monetisasi: `docs/04-visual-hak-cipta-monetisasi.md`.
 - `src/scenes/ExperimentLabScene.tsx` + komposisi `EnvLab`, `PropLab`, `PoseLab` di `src/Root.tsx` — uji aset lewat `--props` JSON tanpa menyentuh OfficeDemo.
 - `src/scenes/LabReelScene.tsx` + komposisi `LabReel` (300f = 5 shot × 60f, caption bottom) — mini-reel lab data-driven: cozyRoom → cafe → studioButton → nightStreet → studioDesk; rig dimuat sekali, pose/face sinkron per localFrame, world di-dispose per shot. Contekan ekspor foto/video (docs/09 bagian 7, playbook 21).
 - `src/scenes/LabActScene.tsx` + komposisi `LabAct` (720f = 24 dtk, 6 shot 90/150/102/123/180/75f) — skit interaksi Kenz & Kasya di cafe + VO `public/voiceover-labact.wav` (Gemini TTS 23,15 dtk): `<Audio src={staticFile('voiceover-labact.wav')} />`, `SHOT_STARTS[]` kumulatif, `ActShot.frames/captionStart/captionEnd`, `ActorBeat[]` per segmen ucapan (talk hanya saat ada suara; di jeda neutral/blush/happy/smug/shock), face override shock Kasya (eyeScale 1.22x1.18 + head.x -0.04), MCU fov 36 jarak ~2,8–3,0, off-camera actor `idle`, caption KENZ/KASYA. Contekan akting/staging + sinkronisasi VO (docs/09 bagian 8, playbook 22–23).
-- `src/assets/hero.ts` — rig Minecraft ber-sendi + union `HeroPose` (`idle`, `walk`, `type`, `sit`, `sitLean`, `wave`, `shy`, `startled`, `slump`, `facepalm`, `think`, `point`, `cheer`, `panic`).
-- `src/assets/environments/office.ts` (existing) & `extra.ts` (`cozyRoom`, `nightStreet`, `cafe`; ketiganya siap dipakai — nightStreet sudah diperbaiki: skyline z=-5.8, neon masuk frame, refleksi tipis).
-- `src/assets/props/officeProps.ts` (desk, chair, laptop, mug) & `extraProps.ts` (10 props baru; origin alas y=0, jam/neon origin tengah).
+- `src/scenes/LabPS2Scene.tsx` + komposisi `LabPS2` (330f = 11 dtk, 3 shot 0–110/110–210/210–330) — lab gaya PS2: `ThreeCanvas` 360x640 `dpr=1` `antialias:false` di-upscale CSS `scale(3)` (transform-origin top left), fog `#130E2C` + ambient .82 + neon/sodium/sirene pointLight, `nightStreet` `{includePizza:false}` + pizza terbang ke tangan Kenz, HUD SVG/HTML deterministik (radar, 5 wanted stars `STAR_FRAMES=[150,160,172,232,252]`, prompt pill, TitleCard emas orisinal 'MISI BERES' top 880 mulai 246), overlay scanline/vignette tanpa blur. Contekan low-res upscale + HUD + adaptasi skill eksternal tanpa IP game (docs/09 bagian 9, playbook 25).
+- `src/scenes/LabUrbanScene.tsx` + komposisi `LabUrban` (360f = 12 dtk, 4 shot x 90f: `walkPhone` → motor `ride` → mobil/taksi → `run`) — lab kota: `createSidewalkEnvironment()` (6 toko, trotoar/jalan/zebra, lampu, halte, pohon), offset rider `[moto.x-0.26, SIDEWALK_ROAD_Y+0.23, moto.z]` rotY π/2, kamera follow `lookAt heroX+0.32` z 6.65–6.9 fov 44–46, ambient 1.05 + dir 1.3 + point 22, badge overlay kiri atas. S3 Kenz `drive` menyetir roadster merah `createRoadster` (interior kulit tan, jok bucket, setir, dasbor, roll bar, windshield berbingkai; driver pos `[cx-0.42, SIDEWALK_ROAD_Y-0.03, lane+0.33]` rotY π/2, pinggul ~.60 di bawah beltline .80, lengan z ±.32 inward; kamera 3/4 depan `[cx+2.55,1.88,6.8]` lookAt `[cx,.82,-1.15]` fov 44), group `foregroundTrees` (pohon+lampu dekat) disembunyikan saat S3. Contekan environment kota, kendaraan, mobil dikendarai, dan framing jalan/lari (docs/09 bagian 10, playbook 26).
+- `src/scenes/LabActionScene.tsx` + komposisi `LabAction` (360f = 12 dtk, 4 shot x 90f: SPARRING → COMBO → TENDANGAN → KO) — lab aksi tinju: `createBoxingGymEnvironment()` + `BOXING_GYM_FLOOR_Y=0.35` (ring 6.4x5.6, tali, neon, heavy bag, penonton, 3 lampu), 8 pose fight di `HeroPose` (`guard`/`jab`/`cross`/`hook`/`kick`/`block`/`hit`/`ko`), koreografi `FightBeat[]` + `resolveActor` (Kenz char1 vs Kairo char3; `applyHeroPose(..., 0)` WAJIB phaseOffset 0), impact BAM!/POW!/WHAM!/DUAR! + flash + getShake + combo ×N, K.O. slam frame 302 + bintang orbit mulai 300, kamera S4 lookTo x .95; ekspor 11 keyframe full + draft 540x960. Contekan fight/tendangan/KO & readability (docs/09 bagian 11, playbook 27).
+- `src/assets/hero.ts` — rig Minecraft ber-sendi + union `HeroPose` (`idle`, `walk`, `run`, `type`, `sit`, `sitLean`, `wave`, `shy`, `startled`, `slump`, `facepalm`, `think`, `point`, `cheer`, `panic`, `talk`, `shock`, `walkPhone`, `ride`, `drive`).
+- `src/assets/environments/office.ts` (existing) & `extra.ts` (`cozyRoom`, `nightStreet` + opsi `includePizza`, `cafe`, `sidewalk` kota + `SIDEWALK_ROAD_Y=-0.13`; nightStreet sudah diperbaiki: skyline z=-5.8, neon masuk frame, refleksi tipis).
+- `src/assets/props/officeProps.ts` (desk, chair, laptop, mug) & `extraProps.ts` (10 props baru + `createCar(color,{taxi,openTop})` & `createMotorcycle(color,{deliveryBox})` menghadap +X, roda di y=0, `userData.wheels`; `openTop` = kabin convertible dengan windshield transparan/jok/setir; origin alas y=0, jam/neon origin tengah).
 - `src/assets/characters.ts` — char1 Kenz (merah maroon, classic), char2 Kasya, char3 Kairo, char4 Rian; `FaceConfig` di `expressions.ts`.
 - `src/components/Captions.tsx` — zona aman: left 72, right 150, bottom 360, top 250.
 
@@ -73,6 +76,22 @@ npx remotion render src/index.ts LabAct out/act-vo-check --frames=40,118,190,245
 npx remotion render src/index.ts LabAct out/lab-act-vo/full --frames=40,118,190,245,300,348,400,471,560,690 --image-format=jpeg
 # LabAct + VO draft 540x960 (720f, ~10m26,5 dtk, 2,2 MB (2.208.766 byte))
 npx remotion render src/index.ts LabAct out/lab-act-vo-draft.mp4 --scale=0.5 --crf=28
+# LabPS2: 10 keyframe full 1080x1920 -> out/lab-ps2/full/element-020.jpeg dst
+npx remotion render src/index.ts LabPS2 out/lab-ps2/full --frames=20,75,106,120,150,185,230,260,300,329 --image-format=jpeg
+# LabPS2 draft 540x960 (330f, belum di-benchmark)
+npx remotion render src/index.ts LabPS2 out/lab-ps2-draft.mp4 --scale=0.5 --crf=28
+# LabAction: checkpoint scale .5 -> out/lab-action/cek3/element-*.jpeg
+npx remotion render src/index.ts LabAction out/lab-action/cek3 --frames=29,61,113,150,199,238,285,310,340 --scale=0.5 --image-format=jpeg
+# LabAction: 11 keyframe full 1080x1920 -> out/lab-action/full/element-020.jpeg dst
+npx remotion render src/index.ts LabAction out/lab-action/full --frames=20,29,61,115,150,196,199,238,285,310,340 --image-format=jpeg
+# LabAction draft 540x960 (360f = 12 dtk)
+npx remotion render src/index.ts LabAction out/lab-action/draft.mp4 --scale=0.5 --crf=27
+# LabUrban: 8 keyframe full 1080x1920 -> out/lab-urban/full/element-020.jpeg dst
+npx remotion render src/index.ts LabUrban out/lab-urban/full --frames=20,60,110,150,200,240,290,330 --image-format=jpeg
+# LabUrban draft 540x960 (360f = 12 dtk, ~8m19s, ~856 KB)
+npx remotion render src/index.ts LabUrban out/lab-urban/draft.mp4 --scale=0.5 --crf=28
+# Klip shot S3 nyetir saja (90f = 3 dtk, 540x960)
+npx remotion render src/index.ts LabUrban out/lab-urban/drive-clip.mp4 --frames=180-269 --scale=0.5 --crf=28
 # Analisis timing wav tanpa STT
 ffmpeg -i public/voiceover-labact.wav -af silencedetect=noise=-35dB:d=0.12 -f null -
 # STT lokal whisper.cpp (id/en/auto) -> out/vo-stt/<nama>.txt + .words.json

@@ -118,6 +118,38 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Set `SHOT_STARTS`/`captionStart`/`captionEnd` & beat `talk` dari `startFrame`/`endFrame`; pastikan semua frame dalam durasi total komposisi dan <Audio> mulai frame 0.
 - [ ] Jangan pakai model `base` untuk final timing bila hasil teksnya salah dengar; `base` hanya untuk cek bahasa/garis besar.
 
+## 4j. QA LabPS2 (low-res 3D + HUD, L-116 s/d L-118)
+- [ ] Kanvas 3D low-res (360x640, dpr 1, antialias false) di-upscale 3x via CSS scale dengan transform-origin top left; HUD/overlay tetap di koordinat 1080x1920 dan teks tidak ikut buram.
+- [ ] Fog + background terpasang; karakter hoodie gelap terbaca (cek ambient/fill); tidak ada shadow map berat/blur/post-processing.
+- [ ] Hard cut di frame 110 dan 210 bersih; cek frame batas judul (246 belum tampil, ~247+ muncul) dan title tidak menutupi wajah.
+- [ ] Prompt di dalam safe zone bawah (bottom ~380), radar/stars tidak bertabrakan dengan notch UI Reels/TikTok.
+- [ ] Semua HUD/animasi dari `useCurrentFrame()`; tidak ada GSAP/Playwright/`Math.random`/`Date.now`/CSS keyframes; tidak ada merek/logo/judul berhak cipta game lain.
+- [ ] Wrapper environment `createNightStreetEnvironment({includePizza:false})` + pizza terpisah di-dispose saat unmount; rig char1 dimuat via delayRender/continueRender/cancelRender dan di-dispose.
+- [ ] `npm run typecheck` lolos; cek contact sheet `out/lab-ps2/sheet.jpg` sebelum lanjut render video.
+
+## 4k. QA LabUrban (sidewalk, kendaraan, jalan/lari, L-119 s/d L-123)
+- [ ] Trotoar dekat/jauh, jalan, kanstin, marka, zebra, dan 6 toko terlihat penuh di frame; tidak ada prop (hidran/bangku) yang menutupi lintasan kendaraan.
+- [ ] Kendaraan menempel jalan: y=`SIDEWALK_ROAD_Y`, roda di ground, menghadap arah laju (+X pakai rotY 0; arah -X pakai rotY π).
+- [ ] Rider motor duduk di jok: pos `[moto.x-0.26, SIDEWALK_ROAD_Y+0.23, moto.z]`, rotY π/2, tangan dekat stang.
+- [ ] Kamera follow x pada shot jalan/lari (lookAt `heroX+0.32`, pos z 6.65–6.9) sehingga aktor tidak terpotong kiri/kanan/atas.
+- [ ] Hoodie hitam terbaca: ambient ±1.05, directional ±1.3, point fill ±22; latar tidak overexpose.
+- [ ] Cut 90/180/270 bersih; aktor terlihat di shot yang benar (S1 walkPhone, S2 motor+hero, S3 Kenz duduk di mobil convertible sebagai pengemudi, S4 lari).
+- [ ] Mobil dikendarai: S3 memakai `createRoadster('#EF4444')` (kabin terbuka, jok tan, setir, dasbor, roll bar, windshield berbingkai); driver root y=`SIDEWALK_ROAD_Y-0.03` sehingga pinggul di bawah beltline (~.60 vs .80), kaki di dalam kabin, hanya perut atas ke atas terlihat; lengan inward z ±.32; kamera 3/4 depan `[cx+2.55,1.88,6.8]` lookAt `[cx,.82,-1.15]`; pohon/lampu trotoar dekat (`foregroundTrees`) disembunyikan saat S3.
+- [ ] Semua animasi dari `useCurrentFrame()` (tanpa `useFrame`/`Math.random`/`Date.now`/CSS keyframes); rig via delayRender/continueRender/cancelRender; env, rig, dan 3 kendaraan di-dispose saat unmount; `gl={{antialias:false,powerPreference:'low-power'}}`.
+- [ ] `npm run typecheck` + `npm run validate:dataset` lolos; cek `out/lab-urban/sheet-full.jpg`, `sheet-roadster3.jpg`, dan `sheet-cut.jpg` sebelum lanjut.
+
+## 4l. QA LabAction (tinju, tendangan, KO; L-124 s/d L-127)
+- [ ] Semua pose one-shot (`jab`, `cross`, `hook`, `kick`, `hit`) dipanggil dengan `phaseOffset = 0`; puncak pukulan/tendangan jatuh tepat di frame impact (`beat.from + 5..7f`), bukan digeser `shot * 0.37`.
+- [ ] Cek frame impact di contact sheet: 29 (jab), 61 (cross/block), 115 (cross+BAM), 150 (hook+POW), 196/199/202 (tendangan+hit), 238 (WHAM), 285 (cross+DUAR), 292 (jatuh), 310/340 (K.O. + bintang).
+- [ ] Hook terbaca sebagai pukulan melingkar (lengan kanan horizontal + pinggang memutar `waist.y -0.55→+0.55`), bukan mengangkat tangan sendiri.
+- [ ] Tendangan terbaca: kaki kanan lurus ke atas-depan (`rightLeg.x .18-1.95p`), lengan kiri ke belakang, lengan kanan guard dagu; Kenz kick x -0.18 & Kairo hit x 0.86 sehingga kontak menyentuh badan.
+- [ ] Label komik BAM!/POW!/WHAM!/DUAR! berada di x 60–65% / y 32–41%, tidak menutupi titik kontak; flash <6f dan burst tidak membuat frame impact putih total.
+- [ ] `createBoxingGymEnvironment` dipakai/di-dispose; `BOXING_GYM_FLOOR_Y=0.35`; ring, tali, heavy bag, penonton, lampu gantung terlihat; hoodie Kenz terbaca (ambient .82 + fill/overhead).
+- [ ] Kamera S4 lookTo x .95 dan z 8.5–9.2: Kenz (kiri) dan Kairo telentang (kanan, memanjang ke +X) masuk frame penuh dengan margin; judul K.O. band top 1110 height 420 tidak menutupi wajah/aktor; bintang KO mengorbit di sekitar badan/kepala Kairo.
+- [ ] Combo counter `×N` cocok dengan jumlah impact yang sudah lewat; badge `LAB ACTION · S{n} · nn/90` sesuai shot; semua dari `useCurrentFrame()` tanpa `useFrame`/`Math.random`/`Date.now`/CSS keyframes.
+- [ ] Rig char1 & char3 dimuat via delayRender/continueRender/cancelRender, di-dispose; env + rigs + KoStars geometry/material di-dispose; `gl={{antialias:false,powerPreference:'low-power'}}`.
+- [ ] `npm run typecheck` + `npm run validate:dataset` lolos; cek `out/lab-action/sheet-full.jpg`, `sheet-cek4.jpg`, `sheet-cek5.jpg`, dan draft sebelum lanjut.
+
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
 - [ ] Temuan baru ditambahkan ke `docs/agent-dataset/lessons.jsonl` + `experiments.md` bila perlu.

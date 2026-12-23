@@ -348,7 +348,18 @@ export type HeroPose =
   | 'think'
   | 'point'
   | 'cheer'
-  | 'panic';
+  | 'panic'
+  | 'walkPhone'
+  | 'ride'
+  | 'drive'
+  | 'guard'
+  | 'jab'
+  | 'cross'
+  | 'hook'
+  | 'kick'
+  | 'block'
+  | 'hit'
+  | 'ko';
 
 /**
  * Pose hidup dengan tekukan siku, lutut, dan pinggang.
@@ -414,6 +425,54 @@ export function applyHeroPose(
     rig.rightArm.rotation.x = s * 0.85;
     rig.leftElbow.rotation.x = -1.15;
     rig.rightElbow.rotation.x = -1.15;
+  } else if (pose === 'walkPhone') {
+    // Jalan santai sambil menatap ponsel di tangan kanan
+    const s = Math.sin(t * 8.0);
+    const c = Math.cos(t * 8.0);
+    rig.body.position.y = Math.abs(s) * 0.045;
+    rig.waist.rotation.x = 0.1;
+    rig.waist.rotation.y = s * 0.07;
+    rig.head.rotation.x = 0.3;
+    rig.head.rotation.z = Math.sin(t * 1.5) * 0.03;
+    rig.leftLeg.rotation.x = s * 0.45;
+    rig.rightLeg.rotation.x = -s * 0.45;
+    rig.leftKnee.rotation.x = Math.max(0, c) * 0.55;
+    rig.rightKnee.rotation.x = Math.max(0, -c) * 0.55;
+    rig.leftArm.rotation.x = -s * 0.3;
+    rig.leftElbow.rotation.x = -0.3;
+    rig.rightArm.rotation.set(-0.85, 0, 0.28);
+    rig.rightElbow.rotation.x = -1.35 + Math.sin(t * 1.5) * 0.03;
+  } else if (pose === 'ride') {
+    // Duduk di atas motor/scooter: condong sedikit ke depan, tangan ke stang
+    const bob = Math.sin(t * 10.0) * 0.008;
+    rig.body.position.y = -0.12 + bob;
+    rig.waist.rotation.x = 0.18;
+    rig.waist.rotation.z = Math.sin(t * 2.5) * 0.025;
+    rig.head.rotation.x = -0.06 + Math.sin(t * 1.8) * 0.018;
+    rig.leftLeg.rotation.x = -1.3;
+    rig.rightLeg.rotation.x = -1.3;
+    rig.leftKnee.rotation.x = 1.3;
+    rig.rightKnee.rotation.x = 1.3;
+    rig.leftArm.rotation.set(-0.85, 0, 0.1);
+    rig.rightArm.rotation.set(-0.85, 0, -0.1);
+    rig.leftElbow.rotation.x = -0.35;
+    rig.rightElbow.rotation.x = -0.35;
+  } else if (pose === 'drive') {
+    // Duduk menyetir di mobil terbuka: badan sedikit condong, tangan ke setir.
+    const vib = Math.sin(t * 9.0) * 0.006;
+    rig.body.position.y = -0.12 + vib;
+    rig.waist.rotation.x = 0.12;
+    rig.waist.rotation.z = Math.sin(t * 2.2) * 0.02;
+    rig.head.rotation.x = -0.04 + Math.sin(t * 2.0) * 0.012;
+    rig.head.rotation.y = Math.sin(t * 1.4) * 0.05;
+    rig.leftLeg.rotation.x = -1.3;
+    rig.rightLeg.rotation.x = -1.3;
+    rig.leftKnee.rotation.x = 1.3;
+    rig.rightKnee.rotation.x = 1.3;
+    rig.leftArm.rotation.set(-1.08, 0, -0.32);
+    rig.rightArm.rotation.set(-1.08, 0, 0.32);
+    rig.leftElbow.rotation.x = -0.25;
+    rig.rightElbow.rotation.x = -0.25;
   } else if (pose === 'talk') {
     const g = Math.sin(t * 6.5);
     rig.waist.rotation.x = 0.05 + Math.abs(g) * 0.04;
@@ -597,5 +656,132 @@ export function applyHeroPose(
     rig.rightLeg.rotation.x = -step * 0.2;
     rig.leftKnee.rotation.x = Math.max(0, Math.cos(t * 12.0)) * 0.35;
     rig.rightKnee.rotation.x = Math.max(0, -Math.cos(t * 12.0)) * 0.35;
+  } else if (pose === 'guard') {
+    // Kuda-kuda tinju: kaki kiri depan, lutut tekuk, kedua kepalan di depan dagu.
+    const b = Math.sin(t * 5.2);
+    rig.body.position.y = -0.07 + b * 0.018;
+    rig.waist.rotation.x = 0.12;
+    rig.waist.rotation.y = Math.sin(t * 2.6) * 0.08;
+    rig.waist.rotation.z = Math.sin(t * 2.6) * 0.03;
+    rig.head.rotation.x = 0.05;
+    rig.leftArm.rotation.set(-0.95, 0, -0.32);
+    rig.rightArm.rotation.set(-0.95, 0, 0.32);
+    rig.leftElbow.rotation.x = -2.05;
+    rig.rightElbow.rotation.x = -2.05;
+    rig.leftLeg.rotation.x = -0.22;
+    rig.rightLeg.rotation.x = 0.18;
+    rig.leftKnee.rotation.x = 0.42;
+    rig.rightKnee.rotation.x = 0.36;
+  } else if (pose === 'jab') {
+    // Jab kiri cepat (puncak ~0,16 dtk lalu kembali ke guard).
+    const p = Math.sin(Math.min(1, t / 0.34) * Math.PI);
+    rig.body.position.y = -0.07 + 0.03 * p;
+    rig.waist.rotation.x = 0.12 + 0.16 * p;
+    rig.waist.rotation.y = -0.3 * p;
+    rig.head.rotation.x = 0.05;
+    rig.leftArm.rotation.set(-0.95 - 0.55 * p, 0, -0.32 + 0.26 * p);
+    rig.leftElbow.rotation.x = -2.05 + 1.97 * p;
+    rig.rightArm.rotation.set(-0.95, 0, 0.32);
+    rig.rightElbow.rotation.x = -2.05;
+    rig.leftLeg.rotation.x = -0.22;
+    rig.rightLeg.rotation.x = 0.18;
+    rig.leftKnee.rotation.x = 0.42;
+    rig.rightKnee.rotation.x = 0.36;
+  } else if (pose === 'cross') {
+    // Cross kanan: pinggang memutar, bahu kanan maju, lengan kanan lurus.
+    const p = Math.sin(Math.min(1, t / 0.36) * Math.PI);
+    rig.body.position.y = -0.07 + 0.035 * p;
+    rig.waist.rotation.x = 0.12 + 0.2 * p;
+    rig.waist.rotation.y = 0.38 * p;
+    rig.waist.rotation.z = -0.06 * p;
+    rig.head.rotation.x = 0.05;
+    rig.rightArm.rotation.set(-0.95 - 0.55 * p, 0, 0.32 - 0.28 * p);
+    rig.rightElbow.rotation.x = -2.05 + 1.97 * p;
+    rig.leftArm.rotation.set(-0.95, 0, -0.32);
+    rig.leftElbow.rotation.x = -2.05;
+    rig.leftLeg.rotation.x = -0.22;
+    rig.rightLeg.rotation.x = 0.18 + 0.28 * p;
+    rig.leftKnee.rotation.x = 0.42;
+    rig.rightKnee.rotation.x = 0.36 + 0.12 * p;
+  } else if (pose === 'hook') {
+    // Hook kanan melingkar: lengan kanan terbuka ke samping lalu pinggang memutar.
+    const p = Math.sin(Math.min(1, t / 0.42) * Math.PI);
+    rig.body.position.y = -0.07 + 0.02 * p;
+    rig.waist.rotation.x = 0.12 + 0.12 * p;
+    rig.waist.rotation.y = -0.55 + 1.05 * p;
+    rig.waist.rotation.z = -0.05 * p;
+    rig.head.rotation.x = 0.05;
+    rig.head.rotation.y = 0.3 - 0.6 * p;
+    // Lengan kanan terangkat horizontal ke samping, lalu pinggang memutar melingkar.
+    rig.rightArm.rotation.set(-0.25, 0, -1.38 - 0.12 * p);
+    rig.rightElbow.rotation.x = -1.35 + 1.2 * p;
+    rig.leftArm.rotation.set(-0.95, 0, -0.32);
+    rig.leftElbow.rotation.x = -2.05;
+    rig.leftLeg.rotation.x = -0.22;
+    rig.rightLeg.rotation.x = 0.18;
+    rig.leftKnee.rotation.x = 0.42;
+    rig.rightKnee.rotation.x = 0.36;
+  } else if (pose === 'kick') {
+    // Tendangan depan kanan: kaki kanan lurus ke depan, badan condong ke belakang.
+    const p = Math.sin(Math.min(1, t / 0.46) * Math.PI);
+    rig.body.position.y = -0.05 + 0.05 * p;
+    rig.waist.rotation.x = 0.05 - 0.38 * p;
+    rig.waist.rotation.y = -0.15 * p;
+    rig.head.rotation.x = 0.05;
+    rig.rightLeg.rotation.x = 0.18 - 1.95 * p;
+    rig.rightKnee.rotation.x = 0.36 - 0.3 * p;
+    rig.leftLeg.rotation.x = -0.22 - 0.05 * p;
+    rig.leftKnee.rotation.x = 0.42 + 0.1 * p;
+    // Lengan kiri ditarik ke belakang, lengan kanan menjaga dagu agar tendangan terbaca jelas.
+    rig.leftArm.rotation.set(0.45, 0, -0.25);
+    rig.leftElbow.rotation.x = -0.5;
+    rig.rightArm.rotation.set(-0.75, 0, 0.45);
+    rig.rightElbow.rotation.x = -1.8;
+  } else if (pose === 'block') {
+    // Tangkisan: badan merunduk, dua lengan menutup wajah.
+    const b = Math.sin(t * 6.0) * 0.012;
+    rig.body.position.y = -0.11 + b;
+    rig.waist.rotation.x = 0.2;
+    rig.head.rotation.x = 0.16;
+    rig.leftArm.rotation.set(-1.25, 0, -0.45);
+    rig.rightArm.rotation.set(-1.25, 0, 0.45);
+    rig.leftElbow.rotation.x = -2.3;
+    rig.rightElbow.rotation.x = -2.3;
+    rig.leftLeg.rotation.x = -0.28;
+    rig.rightLeg.rotation.x = 0.22;
+    rig.leftKnee.rotation.x = 0.52;
+    rig.rightKnee.rotation.x = 0.46;
+  } else if (pose === 'hit') {
+    // Kena pukulan: badan tersentak ke belakang lalu bergetar.
+    const k = Math.min(1, t / 0.1);
+    const wob = Math.sin(t * 26) * 0.04 * (1 - Math.min(1, t / 0.5));
+    rig.body.position.y = -0.04 + wob * 0.4;
+    rig.waist.rotation.x = 0.12 - 0.5 * k + wob;
+    rig.waist.rotation.z = 0.12 * k;
+    rig.head.rotation.x = -0.38 * k;
+    rig.head.rotation.z = 0.22 * k;
+    rig.leftArm.rotation.set(-1.1 - 0.3 * k, 0, -0.55 - 0.5 * k);
+    rig.rightArm.rotation.set(-1.1 - 0.3 * k, 0, 0.55 + 0.5 * k);
+    rig.leftElbow.rotation.x = -1.8 + 0.7 * k;
+    rig.rightElbow.rotation.x = -1.8 + 0.7 * k;
+    rig.leftLeg.rotation.x = -0.1 + 0.35 * k;
+    rig.rightLeg.rotation.x = 0.25 + 0.3 * k;
+    rig.leftKnee.rotation.x = 0.4;
+    rig.rightKnee.rotation.x = 0.4;
+  } else if (pose === 'ko') {
+    // Tergeletak telentang (root diputar -π/2 oleh scene): tangan dan kaki terkulai.
+    const breath = Math.sin(t * 1.5) * 0.01;
+    rig.body.position.y = breath;
+    rig.waist.rotation.z = 0.05;
+    rig.head.rotation.x = 0.05;
+    rig.head.rotation.z = 0.15;
+    rig.leftArm.rotation.set(-0.15, 0, 1.35);
+    rig.rightArm.rotation.set(-0.2, 0, -1.3);
+    rig.leftElbow.rotation.x = -0.35;
+    rig.rightElbow.rotation.x = -0.5;
+    rig.leftLeg.rotation.x = -0.25;
+    rig.rightLeg.rotation.x = 0.22;
+    rig.leftKnee.rotation.x = 0.5;
+    rig.rightKnee.rotation.x = 0.25;
   }
 }
