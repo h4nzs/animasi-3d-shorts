@@ -173,6 +173,30 @@ Pelajarannya yang sudah matang diringkas ke `lessons.jsonl` dengan ID terkait.
 - **Keputusan:** `LabReel` disimpan sebagai komposisi lab siap pakai (bukan episode produksi); `nightStreet` dinyatakan siap dipakai; ekspor berikutnya ide `--scale=0.75` vs `0.5` untuk draft dan render final 1080x1920 LabReel bila diperlukan.
 - **Output docs/dataset:** `docs/09-lab-aset-visual.md` (status nightStreet + bagian 7 LabReel & ekspor), pelajaran L-105..L-107 (total 107), playbook bagian 10 & 21, checklist 4f, README sesi 10, AGENTS, `skills/animasi-3d-shorts/SKILL.md`. Validasi `npm run validate:dataset` & `npm run typecheck` lolos.
 
+## Sesi 11 — LabAct: skit interaksi 2 karakter di kafe (2026-12-23)
+
+- **Tujuan:** permintaan user "buat eksperimen lagi ... seperti animasi sebagaimana seharusnya, seperti para karakter berinteraksi, bereaksi, bercakap". Membuat skit pendek 15 detik dengan 2 karakter di satu set, dialog bolak-balik, reaksi kaget/malu/senang, kamera cut, dan caption.
+- **Konsep cerita (6 shot x 75f = 450f, 15 dtk):** Kenz (kiri, char1) & Kasya (kanan, char2) berdiri berhadapan di cafe (pos Kenz [-0.55,0,0.45] rotY .85, Kasya [0.55,0,0.5] rotY -.85):
+  1. Wide two-shot (0-75f): Kenz `shy` + face `talk` (gugup, blush, keringat) — "KASYA, AKU MAU NGOMONG."; Kasya `idle` + `happy` mengangguk mendengar.
+  2. MCU Kenz (75-150f): `shy` + `talk` blush .42, sweat — "AKU SUKA SAMA KAMU."
+  3. MCU Kasya (150-225f): beat 0-14f `startled` + `shock` (mata besar, keringat); mulai 14f `shy` + `talk` blush .78 — caption offset 8f "AKU JUGA SUKA SAMA KAMU."
+  4. MCU/medium Kenz (225-300f): beat 0-14f `cheer` + `happy`; mulai 14f `talk` + `happy` — caption offset 9f "SERIUS?! AKU SENANG BANGET!"
+  5. MCU Kasya (300-375f): beat 0-10f `idle` + `smug`; mulai 10f `talk` + half-lid/blush tipis (blink .28, browTilt -.2) — caption offset 5f "TAPI BILL-NYA, KAMU YANG BAYAR."
+  6. Wide two-shot (375-450f): Kenz `shock` + `shock` (kedua tangan naik), Kasya `shy` + `happy` blush .55 — "LAH, KOK AKU?!"
+- **Implementasi (`src/scenes/LabActScene.tsx`, komposisi `LabAct` di Root):** `ActorBeat[]` per aktor dengan `from` local frame, pose, face, faceOverrides, head (x/y/z + nod/sway sin); `getActiveBeat` memilih beat aktif; `applyBeat` memanggil `applyHeroPose` + `applyFaceExpression` sinkron saat render; cafe dimuat sekali via `useMemo` + dispose; rig char1 & char2 dimuat sekali via `useActRigs` (delayRender/continueRender/cancelRender); kamera push-in per shot; `Captions` bottom dengan badge KENZ (#FCA5A5) / KASYA (#F9A8D4). Tidak menyentuh EP01/OfficeDemo/ShortScene.
+- **Iterasi visual (gagal → perbaikan):**
+  - Checkpoint pertama 9 frame scale .5 (`out/act-check/sheet.jpg`): MCU terlalu dekat (fov 34, d≈2,1) → puncak rambut terpotong, pose cheer memotong tangan, pose `think` Kasya menutupi wajah dengan lengan; aktor off-camera pose `talk` (Kenz di shot 5) lengannya masuk foreground MCU Kasya. Perbaikan: MCU fov 36 d≈2,8–3,0 (kamera [±1.72,1.45,2.48]→[±1.55,1.43,2.24], lookAt [∓.5,1.36,.45/.5]); shot cheer kamera [2.68,1.58,3.38]→[2.0,1.48,2.68]; Kasya twist pakai `idle`/`talk` + face smug/talk (bukan `think`); Kenz off-camera shot 5 `idle`.
+  - Checkpoint kedua (`out/act-check2/sheet.jpg`): framing membaik, tetapi beat kaget Kasya (frame 153) tampak tanpa mata. Penyebab: preset `shock` eyeScale 1.5x1.9 pada eyeY 1.9 (Kasya) membuat mata melebar masuk poni tebal; head.x positif menutup makin parah. Perbaikan (`out/act-check4/element-153.jpeg`): overrides eyeScaleX 1.22, eyeScaleY 1.18, pupilScale .55, browY .22, mouthScale 0.75x1.9, sweat true, autoBlink false + head x -0.04.
+  - `out/lab-act/full/element-228.jpeg` dicek full-res: pose cheer Kenz terbaca, Kasya di foreground kanan sebagai over-shoulder; caption 2 baris aman di safe zone.
+- **Ekspor:**
+  - Checkpoint scale .5 9 frame beberapa kali (iterasi).
+  - Master full 1080x1920: `npx remotion render src/index.ts LabAct out/lab-act/full --frames=35,110,153,180,228,255,303,340,420 --image-format=jpeg` → 9 JPEG (1080x1920); sheet `out/lab-act/sheet-full.jpg`.
+  - Draft video: `npx remotion render src/index.ts LabAct out/lab-act-draft.mp4 --scale=0.5 --crf=28` → **7m01,8 dtk**, **842,1 KB**, H.264, 540x960, yuv420p, 30fps, 450 frame, 15,0 dtk. ffprobe lolos.
+  - Contact sheet draft `out/lab-act/sheet-draft.jpg` (frame 20/90/153/190/228/260/303/345/420) dan cek cut `out/lab-act/sheet-cuts.jpg` (74/75, 149/150, 224/225, 299/300, 374/375): caption pop & pergantian shot bersih.
+- **Temuan:** L-108 (framing MCU & pose), L-109 (shock Kasya vs poni), L-110 (ActorBeat), L-111 (benchmark 450f = 7m02s draft).
+- **Keputusan:** `LabAct` disimpan sebagai komposisi lab/contekan skit interaksi; belum jadi episode produksi final (belum ada VO/audio). Kandidat langkah berikut: tambah audio VO/SFX, coba `--scale=0.75` untuk kualitas draft, render final 1080x1920 bila diminta.
+- **Output docs/dataset:** `docs/09-lab-aset-visual.md` bagian 8, pelajaran L-108..L-111 (total 111), playbook bagian 10 & 22, checklist 4g, README sesi 11, AGENTS, `skills/animasi-3d-shorts/SKILL.md`. Validasi `npm run validate:dataset` & `npm run typecheck` lolos.
+
 ## Ide eksperimen berikutnya (belum dicoba)
 
 - Wide shot group di 9:16 dengan komposisi bertingkat (2 baris/depth) agar karakter lebih besar daripada berjajar horizontal.

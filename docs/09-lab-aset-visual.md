@@ -160,3 +160,49 @@ Catatan: output `--frames=` diberi indeks nol (`element-020.jpeg`), direktori ta
 Warning `THREE.Clock deprecated` saat render berasal dari internal R3F/three dan tidak
 mengganggu hasil. `--frames` dipilih 20/80/140/200/260 (tengah shot + 20f) agar caption
 sudah muncul dan pose terbaca.
+
+---
+
+## 8. `LabAct` — skit interaksi 2 karakter di kafe (sesi 11, L-108 s/d L-111)
+
+`src/scenes/LabActScene.tsx` (komposisi `LabAct`, 450f = 15 dtk, 1080x1920) adalah skit
+6 shot x 75f dengan Kenz (`char1`) & Kasya (`char2`) berhadapan di cafe, memakai
+`ActorBeat[]` untuk reaksi/ekspresi/gerak kepala di dalam satu shot. Tidak mengubah
+`EP01`/`OfficeDemo`/`ShortScene`.
+
+| Shot | Frame | Kamera | Kenz | Kasya | Caption |
+| --- | --- | --- | --- | --- | --- |
+| 1 `confess-setup` | 0–75 | wide fov 45 | `shy` + `talk` (blush .3, sweat, gugup) | `idle` + `happy`, mengangguk | KENZ: "KASYA, AKU MAU NGOMONG." |
+| 2 `confess` | 75–150 | MCU fov 36 | `shy` + `talk` (blush .42, sweat) | off-camera `idle` | KENZ: "AKU SUKA SAMA KAMU." |
+| 3 `reaction` | 150–225 | MCU fov 36 | off-camera `shy` | 0–14f `startled` + `shock` → `shy` + `talk` (blush .78) | KASYA (offset 8f): "AKU JUGA SUKA SAMA KAMU." |
+| 4 `overjoyed` | 225–300 | medium fov 36 | 0–14f `cheer` + `happy` → `talk` + `happy` | `shy` (over-shoulder kanan) | KENZ (offset 9f): "SERIUS?! AKU SENANG BANGET!" |
+| 5 `twist` | 300–375 | MCU fov 36 | off-camera `idle` | 0–10f `idle` + `smug` → `talk` + half-lid (`blink .28`, `browTilt -.2`) | KASYA (offset 5f): "TAPI BILL-NYA, KAMU YANG BAYAR." |
+| 6 `punchline` | 375–450 | wide fov 45 | `shock` + `shock` (tangan naik) | `shy` + `happy` (blush .55) | KENZ: "LAH, KOK AKU?!" |
+
+Posisi: Kenz `[-0.55, 0, 0.45]` rotY `.85`; Kasya `[0.55, 0, 0.5]` rotY `-.85`; cafe
+dimuat sekali + dispose; rig char1/char2 dimuat sekali via `useActRigs`. Kamera wide
+`[0,1.6,5.55]→[0,1.55,5.25]` lookAt `[0,1.15,.25]`; MCU Kenz `[1.72,1.45,2.48]→[1.55,1.43,2.24]`
+lookAt `[-.5,1.36,.45]`; MCU Kasya `[-1.72,1.45,2.48]→[-1.55,1.43,2.24]` lookAt `[.5,1.36,.5]`;
+shot cheer `[2.68,1.58,3.38]→[2.0,1.48,2.68]` lookAt `[-.5,1.42,.45]`.
+
+Pelajaran visual penting:
+- **Jangan terlalu dekat:** fov 34 di jarak ~2,1 memotong rambut dan pose `cheer` keluar frame (L-108).
+- **Pose di MCU:** `think` menutupi wajah Kasya dari kamera 3/4; pakai `idle`/`talk` + `smug`. Aktor off-camera jangan `talk` agar tangannya tidak masuk foreground (L-108).
+- **Shock Kasya:** preset `shock` default tertutup poni; override `eyeScaleX 1.22`, `eyeScaleY 1.18`, `pupilScale .55`, `browY .22`, `mouthScale 0.75x1.9`, `sweat`, `autoBlink false`, `head.x -0.04` (L-109).
+- **ActorBeat:** `{from, pose, face, faceOverrides?, head?}`; beat aktif = terakhir dengan `from <= localFrame`; head offset `x/y/z` + `nod`/`sway` sin; caption `captionOffset` (L-110).
+
+Render & ekspor:
+
+```sh
+# Checkpoint iterasi (murah): 9 frame scale .5 -> lihat contact sheet 3x3
+npx remotion render src/index.ts LabAct out/act-check --frames=35,110,153,180,228,255,303,340,420 --image-format=jpeg --scale=0.5
+# Master JPEG 1080x1920 (9 keyframe)
+npx remotion render src/index.ts LabAct out/lab-act/full --frames=35,110,153,180,228,255,303,340,420 --image-format=jpeg
+# Draft 540x960 (~7m01,8 dtk, 842,1 KB, 450f, 15 dtk, H.264 yuv420p)
+npx remotion render src/index.ts LabAct out/lab-act-draft.mp4 --scale=0.5 --crf=28
+```
+
+Output: `out/lab-act-draft.mp4`, `out/lab-act/full/element-035/110/153/180/228/255/303/340/420.jpeg`,
+`out/lab-act/sheet-full.jpg`, `out/lab-act/sheet-draft.jpg` (keyframe draft),
+`out/lab-act/sheet-cuts.jpg` (cek hard cut 74/75, 149/150, 224/225, 299/300, 374/375), dan
+`out/act-check*/` (riwayat iterasi). Belum ada audio/VO — ini eksperimen visual akting.

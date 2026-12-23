@@ -136,6 +136,7 @@ Catatan: `out/cek-*.jpg` dengan pola frame gagal; lihat L-004. Hindari `--scale=
 | `Headshot` | `src/scenes/HeadshotScene.tsx` | 1 frame dipakai | QA wajah netral 1080x1080 frontal per karakter (`--props='{"characterId":"char1"}'`) |
 | `EnvLab` / `PropLab` / `PoseLab` | `src/scenes/ExperimentLabScene.tsx` | still | Uji environment (`cozyRoom\|nightStreet\|cafe`), props (`small\|furniture`), pose baru via `--props` JSON |
 | `LabReel` | `src/scenes/LabReelScene.tsx` | 300f (10 dtk) | Mini-reel 5 shot x 60f (cozyRoom/cafe/studioButton/nightStreet/studioDesk) + caption; data-driven, rig dimuat sekali |
+| `LabAct` | `src/scenes/LabActScene.tsx` | 450f (15 dtk) | Skit interaksi Kenz & Kasya di cafe, 6 shot x 75f, `ActorBeat[]` (reaksi/ekspresi/gaze/head), caption KENZ/KASYA; lab |
 
 ## 11. Headshot QA wajah netral
 ```bash
@@ -237,3 +238,13 @@ ffmpeg -v error -y -i out/lab-reel-draft.mp4 -vf "select='eq(n,15)+eq(n,75)+eq(n
 ```
 - **Pola scene multi-shot (L-107):** muat semua rig unik sekali (`useReelRigs`, delayRender/continueRender/cancelRender + dispose), `getActiveReelShot(frame)` tentukan `localFrame`, pose/face sinkron saat render, world per shot di-dispose saat ganti/unmount; caption global `Captions` placement bottom. Hard cut antar shot 60f bersih.
 - **Catatan:** warning `THREE.Clock deprecated` dari internal R3F/three bukan masalah; file `out/` & `.agents/` gitignored.
+
+## 22. Akting, interaksi & kamera MCU (L-108 s/d L-111, `LabAct` / `docs/09` bagian 8)
+- **Set & posisi LabAct:** cafe (`createCafeEnvironment`), Kenz char1 `[-0.55,0,0.45]` rotY `.85`, Kasya char2 `[.55,0,.5]` rotY `-.85`; ambient .82, directional `#FFE4B5` .95 dari [2.6,5.5,4.2], point fill `#FFE7C2` 11 di [0,1.9,2.7]; kamera wide `[0,1.6,5.55]→[0,1.55,5.25]`, lookAt `[0,1.15,.25]`, fov 45.
+- **Kamera MCU portrait (terbukti):** jangan fov 34 pada jarak ~2,1 (kepala terpotong). Kenz: `[1.72,1.45,2.48]→[1.55,1.43,2.24]`, lookAt `[-.5,1.36,.45]`, fov 36. Kasya: `[-1.72,1.45,2.48]→[-1.55,1.43,2.24]`, lookAt `[.5,1.36,.5]`, fov 36. Pose tangan ke atas (`cheer`): kamera lebih jauh `[2.68,1.58,3.38]→[2.0,1.48,2.68]`, lookAt `[-.5,1.42,.45]`, fov 36.
+- **Jebakan staging MCU:** pose `think` menutupi wajah pada MCU 3/4 Kasya; pakai `idle`/`talk` + face `smug`/`talk` (blink .28, browTilt -.2). Aktor off-camera jangan pose `talk` (tangannya masuk foreground); pakai `idle`/`shy`.
+- **Face shock sensitif poni (Kasya eyeY 1.9):** preset shock default (eyeScale 1.5x1.9) bisa tertutup poni. Override `{eyeScaleX:1.22, eyeScaleY:1.18, pupilScale:.55, browY:.22, mouthScaleX:.75, mouthScaleY:1.9, sweat:true, autoBlink:false}` + head `{x:-.04, z:-.04}` pada pose `startled`. Kairo (eyeY 3.1) aman default.
+- **ActorBeat (akting multi-beat):** `{from, pose, face, faceOverrides?, head?:{x,y,z,nod,nodFreq,nodOffset,sway,swayFreq}}`; `getActiveBeat(beats, localFrame)` ambil beat terakhir dengan `from <= localFrame`; `applyBeat` panggil `applyHeroPose` + `applyFaceExpression` sinkron lalu tambah `head.rotation`. Contoh reaksi: Kasya `startled`+`shock` 14f → `shy`+`talk` blush .78; Kenz `cheer`+`happy` 14f → `talk`+`happy`; caption `captionOffset` (5–9f) agar muncul setelah reaksi.
+- **Gaya dialog LabAct:** caption badge KENZ `#FCA5A5`, KASYA `#F9A8D4`; kalimat pendek 4–6 kata, twist di shot 5, punchline `shock` di shot 6. Semua pose/face sinkron saat render, rig dimuat sekali, cafe di-dispose saat unmount.
+- **Benchmark 450f (2 karakter, 6 shot):** draft `--scale=0.5 --crf=28` = **7m01,8 dtk**, 842,1 KB, 540x960 H.264 yuv420p 30fps 450f 15,0 dtk; master 9 keyframe full 1080x1920 dalam satu batch ~1 menit. Iterasi kamera selalu lewat checkpoint scale .5 + contact sheet 3x3.
+- **File output:** `out/lab-act-draft.mp4`, `out/lab-act/full/element-035/110/153/180/228/255/303/340/420.jpeg`, `out/lab-act/sheet-draft.jpg`, `out/lab-act/sheet-cuts.jpg`, `out/lab-act/sheet-full.jpg`.

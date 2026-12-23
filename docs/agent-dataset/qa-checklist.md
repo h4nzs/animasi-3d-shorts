@@ -95,6 +95,15 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Warning `THREE.Clock` dari internal R3F/three dicatat sebagai non-blocking; tidak ada warning kode proyek sendiri (delayRender/timeout).
 - [ ] Perbarui contact sheet lama bila aset berubah (mis. `out/lab/sheet-env.jpg` setelah perbaikan nightStreet).
 
+## 4g. QA akting & interaksi karakter (LabAct/skit)
+- [ ] Setiap shot punya minimal 1 aksi/gestur jelas + reaksi lawan bicara; eye-line/pupil mengarah ke lawan bicara (Kenz lookX positif, Kasya negatif saat berhadapan).
+- [ ] Cek checkpoint scale .5 semua beat, termasuk beat reaksi di dalam shot (mis. frame 153 kaget, 180 malu, 228 cheer, 303 smug) — bukan hanya frame tengah shot.
+- [ ] MCU 9:16: kepala + rambut tidak terpotong; pose tangan ke atas (`cheer`) tidak keluar frame; lengan aktor off-camera tidak masuk foreground; pose `think` tidak menutupi wajah di MCU.
+- [ ] Ekspresi `shock` terbaca pada karakter berponi (Kasya): override eyeScale 1.22x1.18 + head.x -0.04 bila mata tertutup.
+- [ ] Caption muncul setelah reaksi (captionOffset), badge pembicara benar, ≤2 baris, aman di safe zone bawah; cek hard cut di frame x9/x0 shot.
+- [ ] Cek ffprobe draft (450f/15 dtk untuk LabAct) + lihat contact sheet; master full 1080x1920 per beat sudah dicek minimal beberapa frame.
+- [ ] Tidak menyentuh EP01/OfficeDemo/ShortScene; `LabAct` tetap komposisi lab terpisah.
+
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
 - [ ] Temuan baru ditambahkan ke `docs/agent-dataset/lessons.jsonl` + `experiments.md` bila perlu.

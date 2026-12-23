@@ -15,6 +15,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - `src/episodes/demoOffice.ts` — data demo kantor 20 detik (posisi aktor, shot zoom per karakter, kamera wide/zoom), dirender lewat komposisi `OfficeDemo` di `src/scenes/OfficeDemoScene.tsx`.
 - `src/scenes/ShortScene.tsx` — renderer utama `<ThreeCanvas>` + `<CameraRig />` + `<Captions />` + `<Audio>` (opsional) yang membaca data episode (`EP01`), termasuk pilihan latar `environment: 'voxel' | 'office'`.
 - `src/scenes/LabReelScene.tsx` — mini-reel lab 5 shot x 60f (`LabReel`, 300f) + caption: pola multi-shot data-driven, rig dimuat sekali, world di-dispose per shot; dipakai untuk eksperimen ekspor foto/video.
+- `src/scenes/LabActScene.tsx` — skit interaksi 2 karakter di cafe (`LabAct`, 450f, 6 shot x 75f) + caption: pola `ActorBeat[]` (reaksi, ekspresi, gaze, head), staging MCU 9:16, dialog bolak-balik; lab, bukan episode produksi.
 - `src/assets/expressions.ts` — modul rig ekspresi wajah (`createFaceRig`, `applyFaceExpression`) untuk skin berwajah kosong; otomatis terpasang lewat `createSkinRig(tex, armStyle, cfg.face)` dan memakai `rig.face`.
 - `src/assets/environments/` — latar tempat stylized low-poly (contoh: `office.ts`); biarkan `world.ts` utuh untuk set voxel outdoor.
 - `src/assets/props/` — furnitur & item low-poly reusable (contoh: `officeProps.ts`: meja, kursi, laptop, cangkir) proporsional ke tinggi karakter `2.0` unit.
@@ -46,7 +47,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 ## Database Pengalaman Agen (WAJIB saat mulai sesi)
 Sebelum mengubah scene/kamera/pose/prop, baca:
 - `docs/agent-dataset/README.md` — cara pakai & skema dataset.
-- `docs/agent-dataset/lessons.jsonl` — 107 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/lessons.jsonl` — 111 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
 - `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
 - `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
 - `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.
@@ -63,6 +64,6 @@ Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
 - `docs/06-karakter.md` — karakteristik baku 4 karakter (nama, sifat, tipe mata, warna pupil).
 - `docs/07-riset-konten-hooks-genz.md` — riset konten Gen Z: hook, humor/absurd, spontanitas, pacing, narasi non-baku, caption, audio/SFX, loop, seri, algoritma, bank premis + sumber.
 - `docs/08-riset-konten-english-global.md` — riset konten bahasa Inggris/audiens global: strategi bilingual, hook Inggris, humor AS/UK, slang Inggris, caption, TTS Inggris, POV/skit, rilis global + sumber.
-- `docs/09-lab-aset-visual.md` — katalog lab aset: 3 environment baru (nightStreet sudah diperbaiki), 10 props baru, 6 pose baru, `LabReel` + perintah render/ekspor foto-video & hasil eksperimen.
+- `docs/09-lab-aset-visual.md` — katalog lab aset: 3 environment baru (nightStreet sudah diperbaiki), 10 props baru, 6 pose baru, `LabReel`, `LabAct` (skit 2 karakter) + perintah render/ekspor foto-video & hasil eksperimen.
 - `docs/10-skill-review.md` — review semua skill di `.agents/skills` (15 gaya lokal) + 22 skill terpasang (Remotion resmi, Three.js r188, ffmpeg, video-design), override aturan proyek, backlog ide, cara update/menambah skill.
 - `docs/agent-dataset/README.md` — dataset pengalaman agen (lessons.jsonl, experiments, playbook, qa-checklist).
