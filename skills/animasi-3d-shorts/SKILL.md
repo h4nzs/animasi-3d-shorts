@@ -39,7 +39,7 @@ Untuk hak cipta/monetisasi: `docs/04-visual-hak-cipta-monetisasi.md`.
 - `src/scenes/ShortScene.tsx` — renderer utama voxel/office + caption + audio.
 - `src/scenes/ExperimentLabScene.tsx` + komposisi `EnvLab`, `PropLab`, `PoseLab` di `src/Root.tsx` — uji aset lewat `--props` JSON tanpa menyentuh OfficeDemo.
 - `src/scenes/LabReelScene.tsx` + komposisi `LabReel` (300f = 5 shot × 60f, caption bottom) — mini-reel lab data-driven: cozyRoom → cafe → studioButton → nightStreet → studioDesk; rig dimuat sekali, pose/face sinkron per localFrame, world di-dispose per shot. Contekan ekspor foto/video (docs/09 bagian 7, playbook 21).
-- `src/scenes/LabActScene.tsx` + komposisi `LabAct` (450f = 6 shot × 75f) — skit interaksi Kenz & Kasya di cafe: `ActorBeat[]` (reaksi kaget → malu → senang → twist), face override shock Kasya (eyeScale 1.22x1.18 + head.x -0.04), MCU fov 36 jarak ~2,8–3,0, off-camera actor `idle`, caption KENZ/KASYA. Contekan akting/staging (docs/09 bagian 8, playbook 22).
+- `src/scenes/LabActScene.tsx` + komposisi `LabAct` (720f = 24 dtk, 6 shot 90/150/102/123/180/75f) — skit interaksi Kenz & Kasya di cafe + VO `public/voiceover-labact.wav` (Gemini TTS 23,15 dtk): `<Audio src={staticFile('voiceover-labact.wav')} />`, `SHOT_STARTS[]` kumulatif, `ActShot.frames/captionStart/captionEnd`, `ActorBeat[]` per segmen ucapan (talk hanya saat ada suara; di jeda neutral/blush/happy/smug/shock), face override shock Kasya (eyeScale 1.22x1.18 + head.x -0.04), MCU fov 36 jarak ~2,8–3,0, off-camera actor `idle`, caption KENZ/KASYA. Contekan akting/staging + sinkronisasi VO (docs/09 bagian 8, playbook 22–23).
 - `src/assets/hero.ts` — rig Minecraft ber-sendi + union `HeroPose` (`idle`, `walk`, `type`, `sit`, `sitLean`, `wave`, `shy`, `startled`, `slump`, `facepalm`, `think`, `point`, `cheer`, `panic`).
 - `src/assets/environments/office.ts` (existing) & `extra.ts` (`cozyRoom`, `nightStreet`, `cafe`; ketiganya siap dipakai — nightStreet sudah diperbaiki: skyline z=-5.8, neon masuk frame, refleksi tipis).
 - `src/assets/props/officeProps.ts` (desk, chair, laptop, mug) & `extraProps.ts` (10 props baru; origin alas y=0, jam/neon origin tengah).
@@ -66,10 +66,14 @@ npx remotion render src/index.ts OfficeDemo out/cek-demo --frames=5,100,220,340,
 npx remotion render src/index.ts LabReel out/lab-reel/full --frames=20,80,140,200,260 --image-format=jpeg
 # LabReel draft 540x960 (~3m17s, ~362 KB, 300f)
 npx remotion render src/index.ts LabReel out/lab-reel-draft.mp4 --scale=0.5 --crf=28
-# LabAct: 9 keyframe full 1080x1920 -> out/lab-act/full/element-035.jpeg dst
-npx remotion render src/index.ts LabAct out/lab-act/full --frames=35,110,153,180,228,255,303,340,420 --image-format=jpeg
-# LabAct draft 540x960 (~7m02s, ~842 KB, 450f = 15 dtk)
-npx remotion render src/index.ts LabAct out/lab-act-draft.mp4 --scale=0.5 --crf=28
+# LabAct + VO (720f = 24 dtk): checkpoint scale .5 12 frame
+npx remotion render src/index.ts LabAct out/act-vo-check --frames=40,118,190,245,300,348,400,471,560,620,665,690 --image-format=jpeg --scale=0.5
+# LabAct + VO: 10 keyframe full 1080x1920 -> out/lab-act-vo/full/element-040.jpeg dst
+npx remotion render src/index.ts LabAct out/lab-act-vo/full --frames=40,118,190,245,300,348,400,471,560,690 --image-format=jpeg
+# LabAct + VO draft 540x960 (720f, ~10m26,5 dtk, 2,2 MB (2.208.766 byte))
+npx remotion render src/index.ts LabAct out/lab-act-vo-draft.mp4 --scale=0.5 --crf=28
+# Analisis timing wav tanpa STT
+ffmpeg -i public/voiceover-labact.wav -af silencedetect=noise=-35dB:d=0.12 -f null -
 
 # Draft 540x960; JANGAN pakai --scale=0.667
 npx remotion render src/index.ts OfficeDemo out/draft.mp4 --scale=0.5 --crf=28

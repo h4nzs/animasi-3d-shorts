@@ -163,46 +163,57 @@ sudah muncul dan pose terbaca.
 
 ---
 
-## 8. `LabAct` — skit interaksi 2 karakter di kafe (sesi 11, L-108 s/d L-111)
+## 8. `LabAct` + VO — skit interaksi 2 karakter di kafe (sesi 11–12)
 
-`src/scenes/LabActScene.tsx` (komposisi `LabAct`, 450f = 15 dtk, 1080x1920) adalah skit
-6 shot x 75f dengan Kenz (`char1`) & Kasya (`char2`) berhadapan di cafe, memakai
-`ActorBeat[]` untuk reaksi/ekspresi/gerak kepala di dalam satu shot. Tidak mengubah
-`EP01`/`OfficeDemo`/`ShortScene`.
+`src/scenes/LabActScene.tsx` (komposisi `LabAct`, **720f = 24,0 dtk**, 1080x1920) adalah skit
+6 shot dengan Kenz (`char1`) & Kasya (`char2`) berhadapan di cafe, memakai `ActorBeat[]`
+untuk reaksi/ekspresi/gerak kepala di dalam satu shot dan **voiceover Gemini TTS**
+`public/voiceover-labact.wav` (PCM s16le, 24kHz mono, 23,15 dtk, 1.111.244 byte). Tidak
+mengubah `EP01`/`OfficeDemo`/`ShortScene`.
 
-| Shot | Frame | Kamera | Kenz | Kasya | Caption |
-| --- | --- | --- | --- | --- | --- |
-| 1 `confess-setup` | 0–75 | wide fov 45 | `shy` + `talk` (blush .3, sweat, gugup) | `idle` + `happy`, mengangguk | KENZ: "KASYA, AKU MAU NGOMONG." |
-| 2 `confess` | 75–150 | MCU fov 36 | `shy` + `talk` (blush .42, sweat) | off-camera `idle` | KENZ: "AKU SUKA SAMA KAMU." |
-| 3 `reaction` | 150–225 | MCU fov 36 | off-camera `shy` | 0–14f `startled` + `shock` → `shy` + `talk` (blush .78) | KASYA (offset 8f): "AKU JUGA SUKA SAMA KAMU." |
-| 4 `overjoyed` | 225–300 | medium fov 36 | 0–14f `cheer` + `happy` → `talk` + `happy` | `shy` (over-shoulder kanan) | KENZ (offset 9f): "SERIUS?! AKU SENANG BANGET!" |
-| 5 `twist` | 300–375 | MCU fov 36 | off-camera `idle` | 0–10f `idle` + `smug` → `talk` + half-lid (`blink .28`, `browTilt -.2`) | KASYA (offset 5f): "TAPI BILL-NYA, KAMU YANG BAYAR." |
-| 6 `punchline` | 375–450 | wide fov 45 | `shock` + `shock` (tangan naik) | `shy` + `happy` (blush .55) | KENZ: "LAH, KOK AKU?!" |
+### Shot & sinkronisasi VO
+
+| Shot | Frame global | Frames | Kamera | Kenz | Kasya | Caption (global) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `confess-setup` | 0–90 | 90 | wide fov 45 | `shy`; neutral→talk 12–74 ("Kasya, aku mau ngomong." 0,40–2,44 dtk) | `idle`+`happy` mengangguk | KENZ "KASYA, AKU MAU NGOMONG." (8–88) |
+| `confess` | 90–240 | 150 | MCU fov 36 | `shy`; talk 8–32, neutral ragu 32–77, talk 77–104, idle menunggu 104–150 (3,26–6,44 dtk; jeda panjang 6,44–8,14) | off-camera `idle` | KENZ "AKU SUKA SAMA KAMU." (94–197) |
+| `reaction` | 240–342 | 102 | MCU fov 36 | off-camera `idle` | 0–12 `startled`+`shock` (gasp 8,16); 12–23 shy+blush; 23–31 talk; 31–46 blush; 46–85 talk; 85–102 happy (9,58–10,78 dtk) | KASYA "AKU JUGA SUKA SAMA KAMU." (260–330) |
+| `overjoyed` | 342–465 | 123 | medium fov 36 | 0–11 `cheer`+happy (cheer 11,52); 11–49 talk; 49–57 talk jeda; 57–96 talk; 96–123 idle happy ("Serius?! Aku senang banget!" 11,82–14,57) | `shy`+`blush` | KENZ "SERIUS?! AKU SENANG BANGET!" (352–440) |
+| `twist` | 465–645 | 180 | MCU drift fov 36 | off-camera `idle` | 0–6 smug; 6–34 happy chuckle (15,74–16,56); lalu smug/talk per kata 39–167; akhir smirk (`blink .28`, `browTilt -.2`, `browY .05`, mouth .95x.5, blush .2) | KASYA "TAPI BILL-NYA, KAMU YANG BAYAR." (501–633) |
+| `punchline` | 645–720 | 75 | wide fov 45 | 0–5 happy; 5–14 `shock`+`shock` (gasp 21,72); 14–54 shock+talk override mata kaget; 54–75 shock ("Lah, kok aku?!" 22,10–23,12) | `shy`+`happy` blush .55 | KENZ "LAH, KOK AKU?!" (661–701) |
 
 Posisi: Kenz `[-0.55, 0, 0.45]` rotY `.85`; Kasya `[0.55, 0, 0.5]` rotY `-.85`; cafe
-dimuat sekali + dispose; rig char1/char2 dimuat sekali via `useActRigs`. Kamera wide
-`[0,1.6,5.55]→[0,1.55,5.25]` lookAt `[0,1.15,.25]`; MCU Kenz `[1.72,1.45,2.48]→[1.55,1.43,2.24]`
-lookAt `[-.5,1.36,.45]`; MCU Kasya `[-1.72,1.45,2.48]→[-1.55,1.43,2.24]` lookAt `[.5,1.36,.5]`;
-shot cheer `[2.68,1.58,3.38]→[2.0,1.48,2.68]` lookAt `[-.5,1.42,.45]`.
+dimuat sekali + dispose; rig char1/char2 dimuat sekali via `useActRigs`;
+`<Audio src={staticFile('voiceover-labact.wav')} />` di root scene (mulai frame 0).
+Kamera wide `[0,1.6,5.55]→[0,1.55,5.25]` lookAt `[0,1.15,.25]`; MCU Kenz
+`[1.72,1.45,2.48]→[1.55,1.43,2.24]` lookAt `[-.5,1.36,.45]`; MCU Kasya
+`[-1.72,1.45,2.48]→[-1.55,1.43,2.24]` lookAt `[.5,1.36,.5]`; shot cheer
+`[2.68,1.58,3.38]→[1.98,1.47,2.6]` lookAt `[-.5,1.42,.45]`; shot twist
+`[-1.78,1.47,2.56]→[-1.5,1.42,2.2]`.
 
-Pelajaran visual penting:
-- **Jangan terlalu dekat:** fov 34 di jarak ~2,1 memotong rambut dan pose `cheer` keluar frame (L-108).
-- **Pose di MCU:** `think` menutupi wajah Kasya dari kamera 3/4; pakai `idle`/`talk` + `smug`. Aktor off-camera jangan `talk` agar tangannya tidak masuk foreground (L-108).
-- **Shock Kasya:** preset `shock` default tertutup poni; override `eyeScaleX 1.22`, `eyeScaleY 1.18`, `pupilScale .55`, `browY .22`, `mouthScale 0.75x1.9`, `sweat`, `autoBlink false`, `head.x -0.04` (L-109).
-- **ActorBeat:** `{from, pose, face, faceOverrides?, head?}`; beat aktif = terakhir dengan `from <= localFrame`; head offset `x/y/z` + `nod`/`sway` sin; caption `captionOffset` (L-110).
+Pelajaran visual & audio penting:
+- **Jangan terlalu dekat (L-108):** fov 34 di jarak ~2,1 memotong rambut dan pose `cheer` keluar frame.
+- **Pose di MCU (L-108):** `think` menutupi wajah Kasya dari kamera 3/4; pakai `idle`/`talk` + `smug`. Aktor off-camera jangan `talk` agar tangannya tidak masuk foreground.
+- **Shock Kasya (L-109):** preset `shock` default tertutup poni; override `eyeScaleX 1.22`, `eyeScaleY 1.18`, `pupilScale .55`, `browY .22`, `mouthScale 0.75x1.9`, `sweat`, `autoBlink false`, `head.x -0.04`.
+- **ActorBeat (L-110):** `{from, pose, face, faceOverrides?, head?}`; beat aktif = terakhir dengan `from <= localFrame`; head offset `x/y/z` + `nod`/`sway` sin; caption `captionStart`/`captionEnd`.
+- **Timing VO (L-112):** 23,15 dtk → 720f; shot boundary kumulatif `[0,90,240,342,465,645,720]`; peta ucapan dari ffmpeg `silencedetect`/RMS (mis. L1 0,40–2,44; L2 3,26–6,44; L3 gasp 8,16, ucap 9,58–10,78; L4 cheer 11,52, ucap 11,82–14,57; L5 chuckle 15,74–16,56, ucap 16,84–21,02; L6 gasp 21,72, ucap 22,10–23,12).
+- **Lip-sync (L-113):** `talk` hanya pada beat yang beririsan dengan ucapan; di jeda neutral/blush/happy/smug/shock. Caption mulai dekat awal kalimat, boleh gap saat hening panjang. Kenz punchline memakai shock+talk override mata kaget (eyeScale 1.45x1.55, pupil .55, browY .5, browTilt .15, sweat, autoBlink false).
 
-Render & ekspor:
+### Render & ekspor (VO)
 
 ```sh
-# Checkpoint iterasi (murah): 9 frame scale .5 -> lihat contact sheet 3x3
-npx remotion render src/index.ts LabAct out/act-check --frames=35,110,153,180,228,255,303,340,420 --image-format=jpeg --scale=0.5
-# Master JPEG 1080x1920 (9 keyframe)
-npx remotion render src/index.ts LabAct out/lab-act/full --frames=35,110,153,180,228,255,303,340,420 --image-format=jpeg
-# Draft 540x960 (~7m01,8 dtk, 842,1 KB, 450f, 15 dtk, H.264 yuv420p)
-npx remotion render src/index.ts LabAct out/lab-act-draft.mp4 --scale=0.5 --crf=28
+# Peta ucapan tanpa STT
+ffmpeg -i public/voiceover-labact.wav -af silencedetect=noise=-35dB:d=0.12 -f null -
+# Checkpoint iterasi (murah): 12 frame scale .5 -> contact sheet 4x3
+npx remotion render src/index.ts LabAct out/act-vo-check --frames=40,118,190,245,300,348,400,471,560,620,665,690 --image-format=jpeg --scale=0.5
+# Master JPEG 1080x1920 (10 keyframe)
+npx remotion render src/index.ts LabAct out/lab-act-vo/full --frames=40,118,190,245,300,348,400,471,560,690 --image-format=jpeg
+# Draft 540x960 (~10m26,5 dtk, 2,2 MB (2.208.766 byte), 720f, 24 dtk + audio)
+npx remotion render src/index.ts LabAct out/lab-act-vo-draft.mp4 --scale=0.5 --crf=28
 ```
 
-Output: `out/lab-act-draft.mp4`, `out/lab-act/full/element-035/110/153/180/228/255/303/340/420.jpeg`,
-`out/lab-act/sheet-full.jpg`, `out/lab-act/sheet-draft.jpg` (keyframe draft),
-`out/lab-act/sheet-cuts.jpg` (cek hard cut 74/75, 149/150, 224/225, 299/300, 374/375), dan
-`out/act-check*/` (riwayat iterasi). Belum ada audio/VO — ini eksperimen visual akting.
+Output: `out/lab-act-vo-draft.mp4` (540x960 H.264 yuv420p 30fps 720f 24,0 dtk + audio AAC 48kHz stereo),
+`out/lab-act-vo/full/element-040/118/190/245/300/348/400/471/560/690.jpeg`,
+`out/lab-act-vo/sheet-full.jpg`, `out/lab-act-vo/sheet-draft.jpg`, `out/lab-act-vo/sheet-cuts.jpg`,
+`out/lab-act-vo/render.log`, `out/act-vo-check/` (checkpoint iterasi). Versi tanpa VO sebelumnya
+(450f, sesi 11) sudah digantikan; riwayatnya ada di commit `f65a61b`.

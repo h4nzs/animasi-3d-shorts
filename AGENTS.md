@@ -6,6 +6,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - `remotion.config.ts` — dikunci ke `concurrency: 2`, `jpeg` (q80), `h264`, `yuv420p`, `crf: 23`, dan `swangle`.
 - `public/skins/` — 4 skin karakter orisinal (`char1.png`..`char4.png`), rasio 1:1 (mendukung 64x64 hingga 128x128/256x256, seluruh layer kedua aktif).
 - `public/voiceover.mp3` — audio utama dari Google AI Studio Speech Playground (opsional per episode).
+- `public/voiceover-labact.wav` — VO Gemini TTS untuk `LabAct` (23,15 dtk, PCM 24kHz mono); dipetakan ke 720f/24 dtk.
 - `src/assets/characters.ts` — registry 4 karakter (`CharacterId`: `'char1' | 'char2' | 'char3' | 'char4'`, `armStyle`: `'classic' | 'slim'`).
 - `src/assets/hero.ts` — rig Minecraft ber-sendi penuh (`waist`, `leftElbow`/`rightElbow <= 0`, `leftKnee`/`rightKnee >= 0`), skala 16px = 1.0 unit (tinggi 2.0, kaki di `y = 0`), `NearestFilter`, layer kedua penuh.
 - `src/assets/world.ts` — dunia voxel prosedural 16x16 bebas hak cipta (`InstancedMesh`, PRNG deterministik, permukaan rumput di `y = 0`).
@@ -15,7 +16,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - `src/episodes/demoOffice.ts` — data demo kantor 20 detik (posisi aktor, shot zoom per karakter, kamera wide/zoom), dirender lewat komposisi `OfficeDemo` di `src/scenes/OfficeDemoScene.tsx`.
 - `src/scenes/ShortScene.tsx` — renderer utama `<ThreeCanvas>` + `<CameraRig />` + `<Captions />` + `<Audio>` (opsional) yang membaca data episode (`EP01`), termasuk pilihan latar `environment: 'voxel' | 'office'`.
 - `src/scenes/LabReelScene.tsx` — mini-reel lab 5 shot x 60f (`LabReel`, 300f) + caption: pola multi-shot data-driven, rig dimuat sekali, world di-dispose per shot; dipakai untuk eksperimen ekspor foto/video.
-- `src/scenes/LabActScene.tsx` — skit interaksi 2 karakter di cafe (`LabAct`, 450f, 6 shot x 75f) + caption: pola `ActorBeat[]` (reaksi, ekspresi, gaze, head), staging MCU 9:16, dialog bolak-balik; lab, bukan episode produksi.
+- `src/scenes/LabActScene.tsx` — skit interaksi 2 karakter di cafe + VO (`LabAct`, 720f = 24 dtk, 6 shot) + caption: pola `ActorBeat[]` per segmen ucapan (reaksi, ekspresi, gaze, head), staging MCU 9:16, `<Audio src={staticFile('voiceover-labact.wav')} />`; lab, bukan episode produksi.
 - `src/assets/expressions.ts` — modul rig ekspresi wajah (`createFaceRig`, `applyFaceExpression`) untuk skin berwajah kosong; otomatis terpasang lewat `createSkinRig(tex, armStyle, cfg.face)` dan memakai `rig.face`.
 - `src/assets/environments/` — latar tempat stylized low-poly (contoh: `office.ts`); biarkan `world.ts` utuh untuk set voxel outdoor.
 - `src/assets/props/` — furnitur & item low-poly reusable (contoh: `officeProps.ts`: meja, kursi, laptop, cangkir) proporsional ke tinggi karakter `2.0` unit.
@@ -47,7 +48,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 ## Database Pengalaman Agen (WAJIB saat mulai sesi)
 Sebelum mengubah scene/kamera/pose/prop, baca:
 - `docs/agent-dataset/README.md` — cara pakai & skema dataset.
-- `docs/agent-dataset/lessons.jsonl` — 111 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/lessons.jsonl` — 114 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
 - `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
 - `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
 - `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.

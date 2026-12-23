@@ -197,6 +197,31 @@ Pelajarannya yang sudah matang diringkas ke `lessons.jsonl` dengan ID terkait.
 - **Keputusan:** `LabAct` disimpan sebagai komposisi lab/contekan skit interaksi; belum jadi episode produksi final (belum ada VO/audio). Kandidat langkah berikut: tambah audio VO/SFX, coba `--scale=0.75` untuk kualitas draft, render final 1080x1920 bila diminta.
 - **Output docs/dataset:** `docs/09-lab-aset-visual.md` bagian 8, pelajaran L-108..L-111 (total 111), playbook bagian 10 & 22, checklist 4g, README sesi 11, AGENTS, `skills/animasi-3d-shorts/SKILL.md`. Validasi `npm run validate:dataset` & `npm run typecheck` lolos.
 
+## Sesi 12 — LabAct + VO Gemini TTS (2026-12-23)
+
+- **Tujuan:** permintaan user agar `LabAct` punya voiceover; user generate sendiri lewat Google AI Studio Speech Playground (Gemini TTS) dan menaruh hasil `.wav` di `public/voiceover-labact.wav`.
+- **Audio:** `public/voiceover-labact.wav` — PCM s16le, 24kHz mono, 1.111.244 byte, **23,15 dtk** (wav dipertahankan, tidak dikonversi). Naskah dari `docs/03` (tag `<gasp>`, `<chuckle>`, `<short pause>`, `<long pause>`, `<cheer>`).
+- **Peta timing ucapan** (ffmpeg `silencedetect=noise=-35dB:d=0.12` + RMS envelope 20ms, frame 30fps):
+  - L1 Kenz "Kasya, aku mau ngomong.": 0,40–0,79 "Kasya,"; 1,57–2,44 "aku mau ngomong."
+  - L2 Kenz "Aku suka sama kamu.": 3,26–4,04; 4,32–4,47; 5,56–6,44 (jeda panjang 6,44–8,14).
+  - L3 Kasya: `<gasp>` 8,16–8,36; pulse 8,80–9,00; "juga suka sama kamu" 9,58–10,78.
+  - L4 Kenz: `<cheer>` 11,52–11,72; "Serius?!" 11,82–13,00; "Aku senang banget!" 13,34–14,57.
+  - L5 Kasya: `<chuckle>` 15,74–15,95 & 16,34–16,56; "Tapi" 16,84–17,24; "bill-nya," 17,70–18,46; "kamu" 18,68–19,44; "yang" 19,84–20,02; "bayar." 20,28–21,02.
+  - L6 Kenz: `<gasp>` 21,72–21,92; "Lah," 22,10–22,30; "kok aku?!" 22,60–23,12; tail hening sampai 23,15.
+- **Implementasi (`src/scenes/LabActScene.tsx`):**
+  - Durasi 450f → **720f (24,0 dtk)**; 6 shot mengikuti ucapan: `confess-setup` 0–90, `confess` 90–240 (150f), `reaction` 240–342 (102f), `overjoyed` 342–465 (123f), `twist` 465–645 (180f), `punchline` 645–720 (75f). `SHOT_STARTS` kumulatif; `ActShot.frames` + `captionStart`/`captionEnd`; `ActCamera` interpolasi `[0, shot.frames]`.
+  - `<Audio src={staticFile('voiceover-labact.wav')} />` di root scene (mulai frame 0). Caption global: 8–88, 94–197, 260–330, 352–440, 501–633, 661–701 (ada gap di jeda panjang/menunggu; caption muncul dekat awal ucapan).
+  - Beat `ActorBeat[]` dipecah per segmen ucapan (detail L-113): Kenz talk hanya saat 3,26–4,04 & 5,56–6,44 di shot1; Kasya shock 0–12f lalu blush/talk; Kenz cheer 0–11f lalu talk; Kasya chuckle 6–34f lalu smug/talk per kata + smirk di akhir; Kenz shock gasp 5–14f lalu shock+talk dengan mata kaget; `talk` tidak aktif di jeda.
+  - Kamera sama seperti L-108 (wide fov 45, MCU fov 36, shot cheer medium) tetapi durasi push-in mengikuti panjang shot.
+- **Checkpoint visual (scale .5, 12 frame):** `out/act-vo-check/element-040/118/190/245/300/348/400/471/560/620/665/690.jpeg` + `sheet.jpg` 4x3 — semua beat terbaca, framing aman, caption 1–2 baris di safe zone.
+- **Ekspor:**
+  - Master 10 keyframe full 1080x1920: `npx remotion render src/index.ts LabAct out/lab-act-vo/full --frames=40,118,190,245,300,348,400,471,560,690 --image-format=jpeg`; sheet `out/lab-act-vo/sheet-full.jpg` 5x2.
+  - Draft: `npx remotion render src/index.ts LabAct out/lab-act-vo-draft.mp4 --scale=0.5 --crf=28` → **10m26,5 dtk**, **2,2 MB (2.208.766 byte)**, 540x960 H.264 yuv420p 30fps 720f 24,0 dtk + audio AAC 48kHz stereo. Log `out/lab-act-vo/render.log`.
+  - Contact sheet draft `out/lab-act-vo/sheet-draft.jpg`; cek cut `out/lab-act-vo/sheet-cuts.jpg` (frame 89/90, 239/240, 341/342, 464/465, 644/645).
+- **Temuan:** L-112 (timing VO/wav & shot boundary), L-113 (lip-sync talk per segmen), L-114 (benchmark 720f + audio).
+- **Keputusan:** `LabAct` kini punya VO lengkap (visual + audio). Belum ada SFX/musik latar; kandidat berikut: tambah SFX ringan, coba `--scale=0.75` untuk draft, atau render final 1080x1920.
+- **Output docs/dataset:** `docs/09-lab-aset-visual.md` bagian 8, pelajaran L-112..L-114 (total 114), playbook bagian 23, checklist 4h, README sesi 12, AGENTS, `skills/animasi-3d-shorts/SKILL.md`. Validasi `npm run validate:dataset` & `npm run typecheck` lolos.
+
 ## Ide eksperimen berikutnya (belum dicoba)
 
 - Wide shot group di 9:16 dengan komposisi bertingkat (2 baris/depth) agar karakter lebih besar daripada berjajar horizontal.

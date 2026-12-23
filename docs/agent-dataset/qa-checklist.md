@@ -104,6 +104,14 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Cek ffprobe draft (450f/15 dtk untuk LabAct) + lihat contact sheet; master full 1080x1920 per beat sudah dicek minimal beberapa frame.
 - [ ] Tidak menyentuh EP01/OfficeDemo/ShortScene; `LabAct` tetap komposisi lab terpisah.
 
+## 4h. QA VO & sinkronisasi audio (LabAct + voiceover-labact.wav)
+- [ ] Durasi komposisi ≥ durasi audio (LabAct VO: 720f/24 dtk untuk wav 23,15 dtk); `<Audio src={staticFile('...')}>` ada di root scene, bukan di dalam Canvas.
+- [ ] Shot boundary & caption mengikuti peta ucapan (ffmpeg silencedetect/RMS), caption mulai dekat awal kalimat dan hilang saat hening panjang.
+- [ ] Beat `talk` hanya aktif saat segmen ucapan; di jeda mulut berhenti (neutral/blush/happy/smug) dan reaksi lawan bicara tetap jalan.
+- [ ] Checkpoint scale .5 mencakup tiap beat (gasp, talk, malu, cheer, chuckle, smug, punchline) dan caption 1–2 baris.
+- [ ] `ffprobe` draft menunjukkan video h264 540x960 yuv420p 30fps 720f 24,0 dtk + stream audio (aac/pcm); ukur durasi & ukuran untuk benchmark.
+- [ ] Contact sheet draft + cek cut di 89/90, 239/240, 341/342, 464/465, 644/645; tidak mengubah EP01/OfficeDemo/ShortScene.
+
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
 - [ ] Temuan baru ditambahkan ke `docs/agent-dataset/lessons.jsonl` + `experiments.md` bila perlu.
