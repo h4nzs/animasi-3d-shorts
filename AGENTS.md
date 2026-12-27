@@ -4,11 +4,11 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 
 ## Struktur Proyek
 - `remotion.config.ts` — dikunci ke `concurrency: 2`, `jpeg` (q80), `h264`, `yuv420p`, `crf: 23`, dan `swangle`.
-- `public/skins/` — 4 skin karakter orisinal (`char1.png`..`char4.png`), rasio 1:1 (mendukung 64x64 hingga 128x128/256x256, seluruh layer kedua aktif).
+- `public/skins/` — 19 skin karakter orisinal (`char1.png`..`char19.png`; char1 128x128, lainnya 64x64), rasio 1:1, seluruh layer kedua aktif. 4 utama (Kenz, Kasya, Kairo, Rian) + 15 pendukung (Maren, Silas, Ingrid, Noelle, Soren, Lucian, Devon, Dorian, Kasper, Oskar, Tobias, Elise, Juno, Roan, Onyx); `char19` full mask tanpa `face`. Gender baku & peran per karakter ada di `docs/06-karakter.md` (P: char5,7,8,9,16; L: char6,10,11,12,13,14,15,17,18,19).
 - `public/voiceover.mp3` — audio utama dari Google AI Studio Speech Playground (opsional per episode).
 - `public/voiceover-labact.wav` — VO Gemini TTS untuk `LabAct` (23,15 dtk, PCM 24kHz mono); dipetakan ke 720f/24 dtk.
 - `scripts/vo-stt.sh` + `scripts/format-vo-stt.mjs` — STT lokal whisper.cpp (offline, `id`/`en`/auto) untuk timestamp kata VO; output `out/vo-stt/<nama>.txt` + `.words.json` (sudah dalam frame 30fps). Panduan: `docs/03-voiceover-google-tts.md`.
-- `src/assets/characters.ts` — registry 4 karakter (`CharacterId`: `'char1' | 'char2' | 'char3' | 'char4'`, `armStyle`: `'classic' | 'slim'`).
+- `src/assets/characters.ts` — registry 19 karakter (`CharacterId`: `'char1' | ... | 'char19'`, `armStyle`: `'classic' | 'slim'`; `face` opsional — `char19` tanpa face). Pemetaan peran/nama/face ada di `docs/06-karakter.md`.
 - `src/assets/hero.ts` — rig Minecraft ber-sendi penuh (`waist`, `leftElbow`/`rightElbow <= 0`, `leftKnee`/`rightKnee >= 0`), skala 16px = 1.0 unit (tinggi 2.0, kaki di `y = 0`), `NearestFilter`, layer kedua penuh.
 - `src/assets/world.ts` — dunia voxel prosedural 16x16 bebas hak cipta (`InstancedMesh`, PRNG deterministik, permukaan rumput di `y = 0`).
 - `src/assets/camera.ts` — `<CameraRig />` dengan preset: `'wide-lineup' | 'hook-push-in' | 'two-shot' | 'closeup' | 'punch-in' | 'reveal-pullback'`.
@@ -24,6 +24,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - `src/assets/props/` — furnitur & item low-poly reusable (contoh: `officeProps.ts`: meja, kursi, laptop, cangkir) proporsional ke tinggi karakter `2.0` unit.
 - `src/scenes/LabUrbanScene.tsx` — lab kota (`LabUrban`, 360f = 12 dtk, 4 shot x 90f): `createSidewalkEnvironment()` + `SIDEWALK_ROAD_Y=-0.13`, `createCar`/`createMotorcycle`/`createRoadster` (`extraProps.ts`), pose `walkPhone`/`ride`/`drive` (`hero.ts`), S1 walkPhone, S2 motor delivery, S3 Kenz `drive` menyetir roadster merah `createRoadster` (interior kulit tan, pengemudi rendah root `ROAD_Y-0.03`) + taksi, S4 lari; kamera follow x & 3/4 depan di S3, `foregroundTrees` disembunyikan di S3, ekspor 8 keyframe full + draft 540x960 + `drive-clip.mp4`; lab, bukan episode produksi.
 - `src/scenes/LabActionScene.tsx` — lab aksi tinju (`LabAction`, 360f = 12 dtk, 4 shot x 90f): `createBoxingGymEnvironment()` + `BOXING_GYM_FLOOR_Y=0.35`, 8 pose fight di `HeroPose` (`guard`/`jab`/`cross`/`hook`/`kick`/`block`/`hit`/`ko`), koreografi `FightBeat[]` + `resolveActor` (Kenz vs Kairo: sparring, combo, tendangan, KO), impact komik + combo + judul emas K.O. + bintang orbit; pose one-shot wajib phaseOffset 0; ekspor 11 keyframe full + draft 540x960; lab, bukan episode produksi.
+- `src/scenes/LabVibesScene.tsx` — lab mood (`LabVibes`, 450f = 15 dtk, 5 shot x 90f): `environments/vibes.ts` (`createRooftopEnvironment('rain'|'sunset')`, `createDreamEnvironment`, `createHorrorHallEnvironment`), pose `sitEdge`/`leanWall`/`lookUp`, face `tears`, 5 mood (sad atap hujan, dark lorong, horror ghost/lightning, dreamy kelopak, nostalgia Kenz & Kasya), `RainFx`/`PetalsFx` + overlay HTML; ekspor 12 keyframe full + draft 540x960; lab, bukan episode produksi.
 
 ## Aturan Wajib Kode
 1. **Deterministik 100%:** Semua animasi, pose, awan, dan kamera wajib dihitung dari `useCurrentFrame()` (dan PRNG ber-seed atau `random()` Remotion). **Dilarang** memakai R3F `useFrame()`, `Math.random()`, `Date.now()`, atau CSS keyframes.
@@ -52,7 +53,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 ## Database Pengalaman Agen (WAJIB saat mulai sesi)
 Sebelum mengubah scene/kamera/pose/prop, baca:
 - `docs/agent-dataset/README.md` — cara pakai & skema dataset.
-- `docs/agent-dataset/lessons.jsonl` — 127 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/lessons.jsonl` — 132 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
 - `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
 - `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
 - `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.
@@ -66,9 +67,9 @@ Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
 - `docs/03-voiceover-google-tts.md` — panduan lengkap tag `<...>`, `|...|`, style, & format output VO siap salin ke Google AI Studio Speech Playground.
 - `docs/04-visual-hak-cipta-monetisasi.md` — aturan skin/voxel, hak cipta, label AI, & strategi monetisasi Indonesia.
 - `docs/05-referensi-riset.md` — tautan sumber resmi (buka hanya jika perlu verifikasi update API, hak cipta, atau kebijakan monetisasi).
-- `docs/06-karakter.md` — karakteristik baku 4 karakter (nama, sifat, tipe mata, warna pupil).
+- `docs/06-karakter.md` — karakteristik baku 19 karakter (nama, peran, sifat, armStyle, tipe mata, warna pupil, konfigurasi `FaceConfig`).
 - `docs/07-riset-konten-hooks-genz.md` — riset konten Gen Z: hook, humor/absurd, spontanitas, pacing, narasi non-baku, caption, audio/SFX, loop, seri, algoritma, bank premis + sumber.
 - `docs/08-riset-konten-english-global.md` — riset konten bahasa Inggris/audiens global: strategi bilingual, hook Inggris, humor AS/UK, slang Inggris, caption, TTS Inggris, POV/skit, rilis global + sumber.
-- `docs/09-lab-aset-visual.md` — katalog lab aset: 5 environment (`cozyRoom`, `nightStreet` dengan opsi `includePizza`, `cafe`, `sidewalk`, `boxingGym`), 13 props (termasuk `createCar`/`createMotorcycle`/`createRoadster`), 17 pose (termasuk `walkPhone`/`ride`/`drive` dan 8 pose fight), `LabReel`, `LabAct` (skit 2 karakter), `LabPS2` (gaya PS2 low-res + HUD), `LabUrban` (kota + kendaraan + jalan/lari), `LabAction` (aksi tinju, tendangan, KO) + perintah render/ekspor foto-video & hasil eksperimen.
+- `docs/09-lab-aset-visual.md` — katalog lab aset: 8 environment (`cozyRoom`, `nightStreet` dengan opsi `includePizza`, `cafe`, `sidewalk`, `boxingGym`, `rooftopRain`/`rooftopSunset`, `dream`, `horrorHall`), 13 props (termasuk `createCar`/`createMotorcycle`/`createRoadster`), 20 pose (termasuk `walkPhone`/`ride`/`drive`, 8 pose fight, `sitEdge`/`leanWall`/`lookUp`), face `tears`, `LabReel`, `LabAct` (skit 2 karakter), `LabPS2` (gaya PS2 low-res + HUD), `LabUrban` (kota + kendaraan + jalan/lari), `LabAction` (aksi tinju, tendangan, KO), `LabVibes` (mood sad/dark/horror/dreamy/nostalgia) + perintah render/ekspor foto-video & hasil eksperimen.
 - `docs/10-skill-review.md` — review semua skill di `.agents/skills` (15 gaya lokal) + 22 skill terpasang (Remotion resmi, Three.js r188, ffmpeg, video-design), override aturan proyek, backlog ide, cara update/menambah skill.
 - `docs/agent-dataset/README.md` — dataset pengalaman agen (lessons.jsonl, experiments, playbook, qa-checklist).

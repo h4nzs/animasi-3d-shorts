@@ -28,7 +28,7 @@ import {
 
 type LoadedRigs = Partial<Record<CharacterId, HeroRig>>;
 
-const ACTOR_POSES: Record<CharacterId, HeroPose> = {
+const ACTOR_POSES: Partial<Record<CharacterId, HeroPose>> = {
   char1: 'sitLean',
   char2: 'shy',
   char3: 'startled',
@@ -183,7 +183,7 @@ const DemoCast: React.FC<{ rigs: LoadedRigs; actors: DemoActorSpec[]; frame: num
     if (!rig) continue;
 
     const idx = DEMO_ACTOR_IDS.indexOf(actor.id);
-    applyHeroPose(rig, frame, fps, ACTOR_POSES[actor.id], idx * 0.7);
+    applyHeroPose(rig, frame, fps, ACTOR_POSES[actor.id] ?? 'idle', idx * 0.7);
 
     if (actor.id === 'char4' && rig.face) {
       // Rian: kelelahan, kelopak mata turun, sesekali menguap/terdiam

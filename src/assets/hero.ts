@@ -359,7 +359,10 @@ export type HeroPose =
   | 'kick'
   | 'block'
   | 'hit'
-  | 'ko';
+  | 'ko'
+  | 'sitEdge'
+  | 'leanWall'
+  | 'lookUp';
 
 /**
  * Pose hidup dengan tekukan siku, lutut, dan pinggang.
@@ -783,5 +786,65 @@ export function applyHeroPose(
     rig.rightLeg.rotation.x = 0.22;
     rig.leftKnee.rotation.x = 0.5;
     rig.rightKnee.rotation.x = 0.25;
+  } else if (pose === 'sitEdge') {
+    // Duduk di tepi atap/undakan setinggi y = 0 (root di y = 0): pinggul rendah,
+    // kedua kaki menggantung dan berayun pelan, tangan bertumpu di sisi badan.
+    const swing = Math.sin(t * 1.45);
+    const breath = Math.sin(t * 1.5);
+    const sway = Math.sin(t * 0.7);
+    rig.body.position.y = -0.67 + breath * 0.008;
+    rig.waist.rotation.x = 0.11 + breath * 0.015;
+    rig.waist.rotation.y = Math.sin(t * 0.45) * 0.04;
+    rig.waist.rotation.z = 0.03 + sway * 0.012;
+    rig.head.rotation.x = 0.19 + Math.sin(t * 0.8) * 0.02 - (swing > 0.92 ? 0.08 : 0);
+    rig.head.rotation.y = Math.sin(t * 0.4) * 0.09;
+    rig.head.rotation.z = 0.04 * sway;
+    rig.leftLeg.rotation.x = -1.42;
+    rig.rightLeg.rotation.x = -1.42;
+    rig.leftKnee.rotation.x = 1.12 + swing * 0.16;
+    rig.rightKnee.rotation.x = 1.12 - swing * 0.16;
+    rig.leftArm.rotation.set(0.14, 0, 0.3);
+    rig.rightArm.rotation.set(0.14, 0, -0.3);
+    rig.leftElbow.rotation.x = -0.18;
+    rig.rightElbow.rotation.x = -0.18;
+  } else if (pose === 'leanWall') {
+    // Bersandar di dinding (punggung ke arah -Z lokal), tangan longgar di samping,
+    // kepala menunduk pelan, napas berat.
+    const breath = Math.sin(t * 1.25);
+    const sway = Math.sin(t * 0.55);
+    rig.body.position.y = -0.05 + breath * 0.012;
+    rig.waist.rotation.x = -0.14 + breath * 0.012;
+    rig.waist.rotation.y = sway * 0.04;
+    rig.waist.rotation.z = 0.05;
+    rig.head.rotation.x = 0.25 + Math.sin(t * 0.7) * 0.03;
+    rig.head.rotation.y = sway * 0.07;
+    rig.head.rotation.z = -0.04;
+    rig.leftLeg.rotation.x = -0.17;
+    rig.rightLeg.rotation.x = 0.12;
+    rig.leftKnee.rotation.x = 0.25 + Math.max(0, breath) * 0.02;
+    rig.rightKnee.rotation.x = 0.12;
+    rig.leftArm.rotation.set(-0.05, 0, 0.14);
+    rig.rightArm.rotation.set(-0.12, 0, -0.1);
+    rig.leftElbow.rotation.x = -0.35;
+    rig.rightElbow.rotation.x = -0.45;
+  } else if (pose === 'lookUp') {
+    // Berdiri terpesona menatap langit: badan rileks, satu tangan setengah terangkat.
+    const breath = Math.sin(t * 1.8);
+    const sway = Math.sin(t * 0.8);
+    rig.body.position.y = breath * 0.02;
+    rig.waist.rotation.x = -0.06;
+    rig.waist.rotation.y = sway * 0.05;
+    rig.waist.rotation.z = 0.02 * sway;
+    rig.head.rotation.x = -0.34 + Math.sin(t * 1.1) * 0.025;
+    rig.head.rotation.y = Math.sin(t * 0.6) * 0.1;
+    rig.head.rotation.z = 0.05 + sway * 0.02;
+    rig.leftArm.rotation.set(0.16, 0, 0.24);
+    rig.leftElbow.rotation.x = -0.32;
+    rig.rightArm.rotation.set(-0.82, 0, -0.4);
+    rig.rightElbow.rotation.x = -0.55 + Math.sin(t * 1.3) * 0.05;
+    rig.leftLeg.rotation.x = -0.05;
+    rig.rightLeg.rotation.x = 0.08;
+    rig.leftKnee.rotation.x = 0.14;
+    rig.rightKnee.rotation.x = 0.08;
   }
 }

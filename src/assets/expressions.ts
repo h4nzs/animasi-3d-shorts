@@ -85,6 +85,8 @@ export type FaceOverrides = {
   blush?: number;
   /** Tampilkan tetes keringat dingin. */
   sweat?: boolean;
+  /** Tampilkan air mata menetes di pipi (untuk ekspresi datar sedih). */
+  tears?: boolean;
   /** Aktifkan kedip otomatis berbasis frame. */
   autoBlink?: boolean;
   /** Offset detik agar tiap karakter berkedip di waktu berbeda. */
@@ -105,6 +107,8 @@ export type FaceRig = {
   leftBlush: THREE.Mesh;
   rightBlush: THREE.Mesh;
   sweat: THREE.Mesh;
+  /** Empat tetes air mata (dua per pipi) yang jatuh berulang. */
+  tears: THREE.Group;
   /** Metadata internal agar pupil & alis presisi mengikuti ukuran mata. */
   meta: {
     baseBrowY: number;
@@ -232,6 +236,22 @@ export function createFaceRig(config: FaceConfig = {}): FaceRig {
   sweat.position.set(3.3 * PX, 5.45 * PX, Z_FX);
   sweat.visible = false;
 
+  // Air mata: dua tetes bergantian di bawah tiap mata.
+  const tears = new THREE.Group();
+  tears.visible = false;
+  const tearDropX = Math.min(2.9, eyeSpacing + 0.25);
+  const tearMatBase = new THREE.MeshBasicMaterial({ color: '#67E8F9', transparent: true, opacity: 0.98 });
+  for (let side = 0; side < 2; side++) {
+    for (let k = 0; k < 2; k++) {
+      const mat = tearMatBase.clone();
+      const drop = makePlane(0.55, 1.05, mat);
+      drop.position.set((side === 0 ? -1 : 1) * tearDropX * PX, 2.5 * PX, Z_FX + 0.01 * PX);
+      drop.name = `tear${side}_${k}`;
+      tears.add(drop);
+    }
+  }
+  tearMatBase.dispose();
+
   root.add(
     right.eyeGroup,
     left.eyeGroup,
@@ -241,6 +261,7 @@ export function createFaceRig(config: FaceConfig = {}): FaceRig {
     rightBlush,
     leftBlush,
     sweat,
+    tears,
   );
 
   const dispose = () => {
@@ -257,6 +278,11 @@ export function createFaceRig(config: FaceConfig = {}): FaceRig {
     mouthMat.dispose();
     blushMat.dispose();
     sweatMat.dispose();
+    tears.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && obj.material instanceof THREE.Material) {
+        obj.material.dispose();
+      }
+    });
   };
 
   return {
@@ -273,6 +299,7 @@ export function createFaceRig(config: FaceConfig = {}): FaceRig {
     leftBlush,
     rightBlush,
     sweat,
+    tears,
     meta: { baseBrowY, maxLookX, maxLookY },
     dispose,
   };
@@ -406,5 +433,22 @@ export function applyFaceExpression(
   face.sweat.visible = sweat;
   if (sweat) {
     face.sweat.position.y = (5.55 - ((t * 1.4) % 0.65)) * PX;
+  }
+
+  const showTears = overrides.tears ?? false;
+  face.tears.visible = showTears;
+  if (showTears) {
+    const startY = 3.2;
+    face.tears.children.forEach((child, i) => {
+      const drop = child as THREE.Mesh;
+      const side = i < 2 ? 0 : 1;
+      const k = i % 2;
+      const phase = (((t * 0.52 + k * 0.5 + side * 0.24) % 1) + 1) % 1;
+      drop.position.y = (startY - phase * 2.1) * PX;
+      drop.scale.y = 1 + phase * 0.25;
+      const mat = drop.material as THREE.MeshBasicMaterial;
+      mat.opacity = Math.sin(Math.min(1, phase * 1.12) * Math.PI) * 0.95;
+      mat.transparent = true;
+    });
   }
 }

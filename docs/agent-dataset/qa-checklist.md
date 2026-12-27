@@ -150,6 +150,23 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Rig char1 & char3 dimuat via delayRender/continueRender/cancelRender, di-dispose; env + rigs + KoStars geometry/material di-dispose; `gl={{antialias:false,powerPreference:'low-power'}}`.
 - [ ] `npm run typecheck` + `npm run validate:dataset` lolos; cek `out/lab-action/sheet-full.jpg`, `sheet-cek4.jpg`, `sheet-cek5.jpg`, dan draft sebelum lanjut.
 
+## 4m. QA LabVibes (mood sad/dark/horror/dreamy/nostalgia; L-128 s/d L-132)
+- [ ] S1 sad: Kenz `sitEdge` di tepi atap, hujan 3D + CSS terlihat, riak genangan beranimasi, awan bergerak; ekspresi datar (mulut garis, mata sayu) dan **air mata `#67E8F9` terlihat di pipi** (cek crop full-res frame 70); caption "Katanya cuma gerimis.".
+- [ ] S2 dark: Kenz `leanWall` menempel dinding (x 2.46), badan penuh + kaki terbaca (low fill 16), neon sign pink/cyan & pendar biru/pink terlihat, drizzle tipis, vignette tidak menenggelamkan aktor.
+- [ ] S3 horror: hall & jendela terbaca (fog `#12312E` 5–26, ambient on 1.3); blackout lokal 30–40 dengan lightning di 30/33/36/39; ghost terlihat saat lightning di z=-6.2 lalu muncul dekat mulai lokal 41 dan mendekat sampai z -2.15; Kenz `idle`→`startled` lokal 42 mundur z→1.5; **Kenz tidak terpotong kiri** (kamera x -0.1→-0.2); VHS scanline + REC/02:13 AM; caption "Ada yang ikut pulang.".
+- [ ] S4 dreamy: Kenz `lookUp` (+ head.x -0.07) di pulau pastel, matahari/pelangi/planet/awan terlihat, kelopak 3D (46) + bokeh HTML, floaters bob; caption "Mimpi yang tidak ingin bangun.".
+- [ ] S5 nostalgia: Kenz & Kasya duduk rapat di tepi atap senja, saling menoleh (head.y +.28/-.32), condong bahu, lengan dalam ke pangkuan tidak bertabrakan, blush lembut; overlay sepia + light leak + grain + border frame + flash memori lokal 0–12 + stempel 17:42; caption "Dulu, langitnya seperti ini.".
+- [ ] Cut 90/180/270/360 bersih; badge `S{n} · LABEL · nn/90` sesuai shot; caption di dalam safe zone (bottom 390, left 90, right 120).
+- [ ] Semua animasi dari `useCurrentFrame()` (tanpa `useFrame`/`Math.random`/`Date.now`/CSS keyframes/blur); `RainFx`/`PetalsFx` dispose geometry+material; env `vibes.ts` di-dispose saat ganti shot/unmount; rig char1+char2 via delayRender/continueRender/cancelRender dan di-dispose; `gl={{antialias:false,powerPreference:'low-power'}}`.
+- [ ] `npm run typecheck` + `npm run validate:dataset` lolos; cek `out/lab-vibes/sheet-cek4.jpg`, `sheet-full.jpg`, dan draft sebelum lanjut.
+
+## 4n. QA 19 karakter (skin pendukung; L-133 s/d L-135)
+- [ ] `src/assets/characters.ts`: `CharacterId` char1..char19, 19 entri lengkap dengan nama unik (Kenz, Kasya, Kairo, Rian, Maren, Silas, Ingrid, Noelle, Soren, Lucian, Devon, Dorian, Kasper, Oskar, Tobias, Elise, Juno, Roan, Onyx), `skinUrl: staticFile('skins/charN.png')`, armStyle sesuai (slim 5-12,15-17,19; classic 13,14,18).
+- [ ] Gender sesuai daftar baku di `docs/06-karakter.md`: P = char5 Maren, char7 Ingrid, char8 Noelle, char9 Soren, char16 Elise; L = char6 Silas, char10 Lucian, char11 Devon, char12 Dorian, char13 Kasper, char14 Oskar, char15 Tobias, char17 Juno, char18 Roan, char19 Onyx (jangan menebak dari penampilan).
+- [ ] `char19` tanpa `face`; `char5`–`char18` punya FaceConfig; posisi mata/mulut pas di wajah (cek `out/skincheck/sheet-heads.jpg`): char6 wajah mini (2 garis mata + mulut), char13 mata di celah helm + mulut menyatu masker, char14 mata di kulit atas + mulut di masker abu, char17 mata di kulit + dagu putih.
+- [ ] Semua 19 `Headshot` ter-render tanpa error, tidak ada mata/mulut yang melayang atau salah posisi; `char1..4` tampilan lama tidak berubah.
+- [ ] `npm run typecheck` + `npm run validate:dataset` lolos; temp `_SkinLineupScene.tsx` + komposisi `SkinLineup` sudah dihapus dari `src/Root.tsx`; `docs/06-karakter.md` sesuai kode.
+
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
 - [ ] Temuan baru ditambahkan ke `docs/agent-dataset/lessons.jsonl` + `experiments.md` bila perlu.

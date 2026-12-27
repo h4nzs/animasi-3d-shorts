@@ -10,6 +10,7 @@ import { LabActionScene, LAB_ACTION_DURATION } from './scenes/LabActionScene';
 import { LabPS2Scene, LAB_PS2_DURATION } from './scenes/LabPS2Scene';
 import { LabReelScene, LAB_REEL_DURATION } from './scenes/LabReelScene';
 import { LabUrbanScene, LAB_URBAN_DURATION } from './scenes/LabUrbanScene';
+import { LabVibesScene, LAB_VIBES_DURATION } from './scenes/LabVibesScene';
 import { OfficeDemoScene } from './scenes/OfficeDemoScene';
 import { ShortScene } from './scenes/ShortScene';
 
@@ -100,6 +101,14 @@ export const RemotionRoot: React.FC = () => {
         id="LabAction"
         component={LabActionScene}
         durationInFrames={LAB_ACTION_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="LabVibes"
+        component={LabVibesScene}
+        durationInFrames={LAB_VIBES_DURATION}
         fps={30}
         width={1080}
         height={1920}

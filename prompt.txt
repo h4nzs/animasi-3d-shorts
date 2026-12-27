@@ -1,0 +1,33 @@
+Baca AGENTS.md terlebih dahulu, lalu skills/animasi-3d-shorts/SKILL.md. Gunakan referensi di docs/ seperlunya:
+- docs/01-workflow-produksi.md, docs/02-storytelling-hooks-pacing.md, dan docs/03-voiceover-google-tts.md (wajib).
+- docs/06-karakter.md (19 karakter, peran, armStyle, FaceConfig) dan docs/09-lab-aset-visual.md (katalog environment, props, pose, face, kamera).
+- docs/07-riset-konten-hooks-genz.md / docs/08-riset-konten-english-global.md untuk hook & slang, serta docs/agent-dataset/ (playbook, qa-checklist, pelajaran relevan).
+
+Tujuan kita: membuat Episode (durasi 20-90 detik, 9:16 1080x1920, 30 fps) menggunakan 19 karakter orisinal di src/assets/characters.ts (rig sendi penuh + rig wajah otomatis; char19 full mask tanpa face) dan latar dunia voxel di src/assets/world.ts atau environment low-poly di src/assets/environments/ (props di src/assets/props/). Tandai dengan jelas jika butuh aset baru (environment/pose/prop/ekspresi) yang belum ada di katalog.
+
+Tema / ide episode: [ISI TEMA SINGKAT, contoh: komedi relate developer saat deploy hari Jumat / edukasi lucu Minecraft]
+Bahasa: [Bahasa Indonesia / Inggris / bilingual sesuai request] santai dan gen-z/slang.
+Target durasi & kebutuhan khusus: [opsional: mis. 25 dtk seamless loop, pasangan karakter tertentu, mood/look, platform]
+
+Tahap 1 (JANGAN ubah kode/file apa pun dulu):
+1. Berikan 3 opsi hook 0-3 detik terkuat untuk tema tersebut (aksi visual + kalimat VO), lalu rekomendasikan 1 yang terbaik.
+2. Susun rancangan storyboard singkat dalam tabel: rentang frame/detik, shot, karakter (ID + nama), pose sendi/aksi, ekspresi wajah/mata, preset kamera (`CameraRig`) atau kamera custom, environment, caption 2-5 kata, dan SFX. Pastikan tiap beat bisa dieksekusi dengan aset yang tersedia atau tandai aset baru yang perlu dibuat.
+3. Berikan naskah VO siap copy-paste ke Google AI Studio Speech Playground (Gemini 3.8 Flash TTS) mengikuti format docs/03-voiceover-google-tts.md:
+   - Pisahkan per job (maksimal 2 pembicara per job).
+   - Cantumkan kolom Voice & Style terpisah (JANGAN tulis arahan gaya di dalam transkrip karena dibaca verbatim).
+   - Sertakan tag vokal inline (<laugh>, <gasp>, <sigh>, <short pause>, <long pause>, dll) dan backchannel (|wait|, |uh-huh|) bila perlu; tulis ejaan fonetik untuk nama unik.
+   - Sertakan perkiraan durasi tiap job + total, dan nama file tujuan di public/ (mis. public/voiceover-epXX.mp3).
+4. Tunggu persetujuan saya dan audio VO selesai saya unduh sebelum mengubah kode apa pun.
+
+Tahap 2 (hanya setelah storyboard disetujui dan audio VO tersedia di public/):
+1. Ukur durasi audio asli dan kunci `durationInFrames = Math.ceil(detik * 30)` (audio-first: sesuaikan shot dengan audio, bukan sebaliknya).
+2. Buat episode baru di `src/episodes/epXX.ts` mengikuti pola `ep01.ts` (shots, aktor, pose, kamera, caption, environment, audioFile) dan daftarkan di `src/Root.tsx` (defaultProps + calculateMetadata/getEpisodeDuration). Jangan menimpa EP01 atau komposisi lama kecuali diminta. Jika butuh scene/aset baru, buat file terpisah tanpa merusak komposisi yang ada.
+3. Sinkronkan caption dan beat ucapan memakai STT lokal: `scripts/vo-stt.sh public/<nama-audio>` -> `out/vo-stt/<nama>.words.json` (startFrame/endFrame sudah dalam 30 fps).
+4. Aturan wajib: deterministik 100% dari `useCurrentFrame()` / `useVideoConfig().fps` (dilarang `useFrame()`, `Math.random()`, `Date.now()`, CSS keyframes); pemuatan texture pakai `delayRender`/`continueRender`/`cancelRender`; dispose saat unmount; tanpa shadow map resolusi tinggi, blur, box-shadow besar, atau post-processing berat; `gl={{ antialias: false, powerPreference: 'low-power' }}`.
+5. Visual QA wajib sebelum render penuh:
+   - Still frame: `npx remotion still src/index.ts <Komposisi> out/cek.png --frame=15`
+   - Multi-frame checkpoint: `npx remotion render src/index.ts <Komposisi> out/cek-demo --frames=0,45,120,210 --image-format=jpeg` (direktori tanpa ekstensi)
+   - Periksa hasil render secara visual (bukan hanya kode): karakter menapak `y = 0`, layer kedua skin aktif, wajah/ekspresi pas, caption aman dari UI Reels/TikTok/Shorts, tidak ada objek melayang. Perbaiki lalu ulangi sampai lolos.
+6. Render draft `--scale=0.5 --crf=28` (hindari `--scale=0.667`), cek hasilnya, lalu render final 1080x1920 setelah QA lolos dan saya setujui draft.
+7. Jika menemukan pelajaran non-trivial, catat di docs/agent-dataset/ (lessons.jsonl, experiments.md, playbook.md, qa-checklist.md) lalu jalankan `npm run typecheck && npm run validate:dataset`.
+8. Jangan commit/push, install paket, atau mengubah konfigurasi sistem tanpa izin saya. Jangan sentuh perubahan/untracked lain yang tidak terkait.

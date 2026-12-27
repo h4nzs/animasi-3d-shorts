@@ -401,3 +401,72 @@ Pelajaran visual:
   kamera S4 lookTo x .95 agar Kairo telentang tidak terpotong; judul band top 1110.
 - **Readability (L-127):** lengan kick tidak menutupi kaki; hook memutar pinggang dengan lengan horizontal;
   label impact digeser ke x 60–65% / y 32–41%.
+
+
+## 12. `LabVibes` — mood video: sad, dark, horror, dreamy, nostalgia (sesi 17, L-128 s/d L-132)
+
+**Aset baru:**
+- `src/assets/environments/vibes.ts`: `createRooftopEnvironment(mode: 'rain' | 'sunset')` (atap gedung top y=0 tepi z=-1.25,
+  fasad + jendela, 12 skyline, tangga/tandon/AC/antena, 4 genangan `rainRing0..3`, lampu string sunset, group `clouds`),
+  `createDreamEnvironment()` (pulau pastel radius 1.95, matahari radius 2 di `[-1.35,2.55,-11.7]`, pelangi 3 torus,
+  planet + ring, tangga awan, group `floaters`), `createHorrorHallEnvironment()` (lorong 4.8 lebar z -9..3.1, dinding
+  x±2.48 tinggi 4.2, 4 pintu, 5 bingkai, jendela z=-8.76, kursi, group `bulbs`, group `apparition` hitam + 2 mata
+  `#E0F2FE` visible=false). Semua `dispose: disposeGroup(root)`.
+- `src/assets/expressions.ts`: `FaceOverrides.tears?: boolean` + `FaceRig.tears` (4 tetes plane `.55x1.05px` warna
+  `#67E8F9` di x `±min(2.9, eyeSpacing+.25)`, z `Z_FX+.01px`; `startY=3.2`, turun `2.1px`, opacity `sin(min(1,phase*1.12)π)*.95`).
+- `src/assets/hero.ts`: 3 pose mood — `sitEdge` (duduk di tepi, paha -1.42, lutut 1.12±swing*.16, kaki menggantung),
+  `leanWall` (menyender, waist.x -.14, head.x .25), `lookUp` (menengadah, head.x -.34, lengan kanan (-.82,0,-.4)).
+  Total `HeroPose` kini 20.
+
+**Komposisi `LabVibes` (`src/scenes/LabVibesScene.tsx`, 450f = 15 dtk, 5 shot x 90f, 30fps, 1080x1920):**
+- **S1 SAD · ATAP HUJAN (0–90):** `createRooftopEnvironment('rain')`, Kenz `sitEdge` di `[0,0,-1.12]`, face `sad` datar
+  (`eyeScaleY .74`, `mouthScaleY .26`, `browTilt .22`, `autoBlink:false`, `tears:true`), hujan 3D 190 garis + CSS rain,
+  riak genangan, awan drift, langit abu `#55677C`/fog `#66788C` 7–25, caption "Katanya cuma gerimis."
+  Kamera `[0.95,1.78,5.35]→[0.5,1.46,3.95]`, lookAt `[.06,1.02,-1]→[.02,.95,-1.05]`, fov 40.
+- **S2 DARK · LORONG MALAM (90–180):** `createNightStreetEnvironment({includePizza:false})` + neon sign ekstra
+  `createNeonSign('#F472B6','#22D3EE')` di `[1.85,2.72,-.75]`; Kenz `leanWall` di `[2.46,0,.35]` rotY `-π/2`, face `sad`
+  datar; drizzle 70 garis + CSS; ambient .58, point biru/pink/sodium + low fill `[1.5,.95,2.5]` 16 `#7DD3FC`; vignette
+  210px; caption "Malam terasa lebih panjang." Kamera `[-.55,1.46,5.45]→[-.1,1.3,4.7]`, lookAt `[1.7,1.06,.2]→[1.85,.95,.25]`, fov 41.
+- **S3 HORROR · LORONG TUA (180–270):** `createHorrorHallEnvironment()`, Kenz di `[-.55,0,.95]` rotY `π+.1` (membelakangi
+  kamera), `idle` → `startled` (lokal 42) sambil mundur z→1.5, x→-.43, jitter; face `shock` override. Lampu:
+  `horrorLightOn` false lokal 30–40 + kedip 57/68/79; `horrorLightning` 1 di [30,31.4), .8 di [33,33.6), 1 di [36,37),
+  .7 di [39,39.8). Ghost `apparition`: saat blackout hanya terlihat ketika lightning di z=-6.2; mulai lokal 41 muncul
+  dan mendekat z `lerp(-4.6,-2.15, easeInOut((local-41)/45))` x .42. Fog `#12312E` 5–26, ambient on 1.3/off .22,
+  point depan 24, overhead 22/16, window 10+lightning*18. Overlay VHS scanline + glitch band + REC/02:13 AM + vignette;
+  caption "Ada yang ikut pulang." Kamera `[-.1,1.52,4.95]→[-.2,1.42,4.35]` + shake, lookAt `[0,1.36,-3.8]`, fov 45.
+- **S4 DREAMY · LANGIT MIMPI (270–360):** `createDreamEnvironment()`, Kenz `lookUp` (+ head.x -0.07) di `[.45,0,-.15]`
+  rotY .2, face `blush` override (`lookY .68`, `eyeScaleY .82`, `pupilScale 1.28`, `blush .35`), 46 kelopak 3D + 9 bokeh
+  HTML, floaters bob, awan drift; caption "Mimpi yang tidak ingin bangun." Kamera `[-.25,1.32,5.6]→[.2,1.5,4.7]`,
+  lookAt `[.05,1.35,-1.3]→[.25,1.58,-2.6]`, fov 42.
+- **S5 NOSTALGIA · ATAP SENJA (360–450):** `createRooftopEnvironment('sunset')`, Kenz & Kasya `sitEdge` di `[-.55,0,-1.12]`
+  & `[.55,0,-1.12]` (Kasya phaseOffset .7), saling menoleh (head.y +.28 / -.32, Kasya head.z +.12), condong bahu
+  (waist.z -.05 / +.06), lengan dalam ke pangkuan (Kenz leftArm(-.28,0,.12) elbow -.95; Kasya rightArm(-.28,0,-.12)
+  elbow -.95), face happy lembut + blush; overlay sepia + light leak + grain + border frame + memory flash lokal 0–12
+  + stempel `17:42 / ATAP YANG SAMA`; caption "Dulu, langitnya seperti ini." Kamera `[.3,1.42,5]→[.05,1.28,4.15]`,
+  lookAt `[0,1,-.9]→[0,.95,-.95]`, fov 41.
+
+**Overlay & FX deterministik:** `RainFx` (LineSegments, seed `rand(n)=frac(sin(n*12.9898+4.1414)*43758.5453)`), `PetalsFx`
+(46 mesh), CSS rain/scanline/grain/bokeh, badge pill kiri atas, caption Georgia italic 44 di bottom 390. Semua dihitung
+dari `useCurrentFrame()`; tanpa `useFrame`/`Math.random`/`Date.now`/CSS keyframes/blur.
+
+Render & ekspor:
+
+```sh
+# Checkpoint scale .5 -> out/lab-vibes/cek4/element-*.jpeg
+npx remotion render src/index.ts LabVibes out/lab-vibes/cek4 --frames=70,165,195,205,213,222,235,245,265,290,320,385,445 --scale=0.5 --image-format=jpeg
+# Master 12 keyframe full 1080x1920 -> out/lab-vibes/full/element-*.jpeg
+npx remotion render src/index.ts LabVibes out/lab-vibes/full --frames=20,70,115,165,195,213,235,250,275,320,385,445 --image-format=jpeg
+# Draft 540x960 450f = 15 dtk
+npx remotion render src/index.ts LabVibes out/lab-vibes/draft.mp4 --scale=0.5 --crf=27
+```
+
+Output: `out/lab-vibes/full/element-020/070/115/165/195/213/235/250/275/320/385/445.jpeg`, contact sheet
+`out/lab-vibes/sheet-full.jpg` (4x3), iterasi `out/lab-vibes/cek1`–`cek4` + `sheet-cek*.jpg`, `dbg-full/` (full still
+S2/S3), draft `out/lab-vibes/draft.mp4` (H.264 540x960, 450f, 15,0 dtk, 738.069 byte/720,8 KB).
+
+Pelajaran visual:
+- **Air mata (L-128):** warna kontras `#67E8F9`, tetes di bawah mata, mulai y 3.2px turun 2.1px; sebelumnya tak terlihat.
+- **Environment vibes (L-129):** `vibes.ts` dengan named groups + `disposeGroup`; animasi clouds/floaters/rings/ghost per frame.
+- **Horror timing & framing (L-130):** blackout 30–40 + 4 lightning, ghost dekat mulai 41, kamera x negatif agar Kenz tak terpotong.
+- **Pose mood & nostalgia (L-131):** `sitEdge`/`leanWall`/`lookUp`; S5 lengan dalam ke pangkuan agar dua karakter rapat tanpa tabrakan.
+- **Overlay & cuaca (L-132):** RainFx/PetalsFx + CSS overlay murah; flash memori S5 `interpolate(local,[0,12],[.88,0])`.

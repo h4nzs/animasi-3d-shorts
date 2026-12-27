@@ -55,7 +55,7 @@ export const DEMO_WIDE_CAMERA: DemoCameraKey = {
  * - garis mata di sekitar sepertiga atas (eye-level atau sedikit low-angle),
  * - kamera berada di depan arah hadap karakter, bukan selalu dari +Z.
  */
-export const DEMO_ZOOM_CAMERAS: Record<CharacterId, DemoCameraKey> = {
+export const DEMO_ZOOM_CAMERAS: Record<'char1' | 'char2' | 'char3' | 'char4', DemoCameraKey> = {
   // Rian: medium shot duduk di meja; mata di ~sepertiga atas, laptop tetap masuk frame.
   char4: {
     position: [-0.9, 1.29, 0.6],
