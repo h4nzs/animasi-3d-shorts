@@ -175,6 +175,7 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Checkpoint visual (scale .5) semua shot; draft 540x960 --scale=0.5 --crf=28 ditinjau; final 1080x1920 setelah approval user.
 - [ ] Typecheck + validate:dataset lolos; pelajaran L-137..L-140 tercatat.
 - [ ] Subtitle EP02 sama dengan transkrip naskah 5 job (kata, tanda baca, speaker; "Kasya" ditulis `kasya` meski TTS "Kah-shuh"); tidak ada caption tumpang tindih (mulai = akhir caption sebelumnya).
+- [ ] Aktor yang tampil di close-up bicara harus sama dengan `speaker` caption (L-149): cek S12 "i like quiet." menampilkan Kasya `talk` + face `talk`, bukan Kenz (still f1485/1496/1510/1525/1540).
 - [ ] Aktor yang duduk tidak pernah memakai pose `talk`/`shy`/`idle` (berdiri); gunakan pose `sit` + face `talk`/overrides (L-141). Cek S05, S08–S10, S12, S22, S24.
 
 ## 4p. QA EP02 revisi emosional P0–P2 (L-142 s/d L-145)
@@ -186,7 +187,7 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] S36B flashback Kasya–Kenz duduk (`sit`, bukan `talk`) dengan caption "she was sick."; S38 Kairo `kneelRise`→`confront` (marah+tears) → lesu saat Kenz bicara; **kedua wajah 3/4 terpisah jelas** (bukan tumpang tindih; cek f4280/f4300/f4320/f4350/f4385); S39 `kneelWipe` lalu `lookX:-.25/head.y:-.3` menoleh ke arah Kenz; S39B wide pullback tidak terhalang pohon, Kairo kecil di samping nisan, Kenz terlihat jelas berjalan diagonal menjauh tanpa terpotong, ruang kosong terbaca (cek f4505/f4520/f4535/f4552/f4558). Catatan: kamera z negatif membuat layar kanan = −X.
 - [ ] Endcard 4560–4630 fade 22f menampilkan eyebrow `episode 02` + judul `she always won.` tanpa baris moral; tidak ada teks moral lama.
 - [ ] Pose baru `kneelRise`/`kneelWipe`/`confront`/`peek` ada di `HeroPose`; `createPillBottle` + env cafe/rooftop + bottle di-dispose; semua animasi dari `useCurrentFrame()` tanpa `useFrame`/`Math.random`/`Date.now`/CSS keyframes/blur.
-- [ ] `npm run typecheck` + `npm run validate:dataset` (148 pelajaran) lolos; checkpoint ck14–ck19 ditinjau (termasuk ck18/ck19 untuk framing final S16B/S38/S39/S39B); draft GH `out/gh-ep02-draft/EP02-draft/EP02-draft.mp4` (540x960, 154,35 dtk, tanpa musik); final 1080x1920 hanya setelah approval user dan belum dirender.
+- [ ] `npm run typecheck` + `npm run validate:dataset` (149 pelajaran) lolos; checkpoint ck14–ck20 ditinjau (ck18/ck19 framing final S16B/S38/S39/S39B; ck20 S12 Kasya speaker); draft GH `out/gh-ep02-draft/EP02-draft/EP02-draft.mp4` (540x960, 154,35 dtk, tanpa musik); final 1080x1920 hanya setelah approval user dan belum dirender.
 
 ## 4q. QA audio ambient + SFX untuk setiap episode baru (L-142, L-147)
 - [ ] Episode baru memiliki minimal 1 loop ambient per environment yang dipakai + one-shot SFX untuk aksi penting; tidak ada BGM/musik kecuali user meminta eksplisit.
