@@ -25,6 +25,9 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - `src/scenes/LabUrbanScene.tsx` — lab kota (`LabUrban`, 360f = 12 dtk, 4 shot x 90f): `createSidewalkEnvironment()` + `SIDEWALK_ROAD_Y=-0.13`, `createCar`/`createMotorcycle`/`createRoadster` (`extraProps.ts`), pose `walkPhone`/`ride`/`drive` (`hero.ts`), S1 walkPhone, S2 motor delivery, S3 Kenz `drive` menyetir roadster merah `createRoadster` (interior kulit tan, pengemudi rendah root `ROAD_Y-0.03`) + taksi, S4 lari; kamera follow x & 3/4 depan di S3, `foregroundTrees` disembunyikan di S3, ekspor 8 keyframe full + draft 540x960 + `drive-clip.mp4`; lab, bukan episode produksi.
 - `src/scenes/LabActionScene.tsx` — lab aksi tinju (`LabAction`, 360f = 12 dtk, 4 shot x 90f): `createBoxingGymEnvironment()` + `BOXING_GYM_FLOOR_Y=0.35`, 8 pose fight di `HeroPose` (`guard`/`jab`/`cross`/`hook`/`kick`/`block`/`hit`/`ko`), koreografi `FightBeat[]` + `resolveActor` (Kenz vs Kairo: sparring, combo, tendangan, KO), impact komik + combo + judul emas K.O. + bintang orbit; pose one-shot wajib phaseOffset 0; ekspor 11 keyframe full + draft 540x960; lab, bukan episode produksi.
 - `src/scenes/LabVibesScene.tsx` — lab mood (`LabVibes`, 450f = 15 dtk, 5 shot x 90f): `environments/vibes.ts` (`createRooftopEnvironment('rain'|'sunset')`, `createDreamEnvironment`, `createHorrorHallEnvironment`), pose `sitEdge`/`leanWall`/`lookUp`, face `tears`, 5 mood (sad atap hujan, dark lorong, horror ghost/lightning, dreamy kelopak, nostalgia Kenz & Kasya), `RainFx`/`PetalsFx` + overlay HTML; ekspor 12 keyframe full + draft 540x960; lab, bukan episode produksi.
+- `src/episodes/ep02.ts` + `src/scenes/EP02Scene.tsx` — episode sedih 4630f/49 shot, 5 VO WAV; pose tambahan `kneelRise`/`kneelWipe`/`confront`/`peek`, props `createPillBottle` (`ep02Props.ts`), env classroom/park/cemetery (`environments/ep02.ts`) + cafe/rooftop sunset; overlay memori, `EP02_AMBIENT_SEGMENTS` + `EP02_SFX`; endcard "she always won.".
+- `public/sfx/` + `scripts/gen-ep02-ambient.py` — 13 WAV ambient/SFX orisinal EP02 (6 loop env + 7 one-shot, Python stdlib, 22050 Hz mono 16-bit); generator deterministik untuk ambient/SFX.
+- `.github/workflows/render.yml` — render video draft/final via `workflow_dispatch` di GitHub Actions; panduan lengkap: `docs/11-render-github-actions.md`.
 
 ## Aturan Wajib Kode
 1. **Deterministik 100%:** Semua animasi, pose, awan, dan kamera wajib dihitung dari `useCurrentFrame()` (dan PRNG ber-seed atau `random()` Remotion). **Dilarang** memakai R3F `useFrame()`, `Math.random()`, `Date.now()`, atau CSS keyframes.
@@ -33,6 +36,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 4. **React Hooks:** Letakkan semua `useMemo` / `useEffect` / `useState` di top-level komponen (jangan di dalam callback atau kondisi).
 5. **Skala & Koordinat:** `1 blok = 1.0 unit`, lantai rumput `y = 0`. Karakter berdiri di `y = 0`.
 6. **Hak Cipta & Kebijakan AI:** Karakter harus tetap memakai skin orisinal di `public/skins/`. Dunia tetap memakai tekstur prosedural orisinal di `world.ts` (jangan commit tekstur default Minecraft ke repo publik).
+7. **Audio Tiap Episode Wajib Ada Ambient + SFX (L-142, L-147):** Setiap episode baru tidak boleh hanya VO + keheningan. Wajib tambahkan **ambient loop per environment** (mis. classroom/park/city/cemetery/cafe/rooftop) dan **one-shot SFX** untuk aksi penting (pintu, langkah, kursi, halaman, bell, botol, dsb.) agar audio tidak datar. Ikuti pola EP02: sintesis deterministik Python stdlib (`scripts/gen-ep02-ambient.py` -> `public/sfx/epXX-*.wav`, 22050 Hz mono 16-bit) atau aset orisinal bebas royalti; merge shot berurutan ber-env sama menjadi segmen ambient (`<Audio loop volume={1.1}>`), cue SFX `.35-.55` di `<Sequence durationInFrames={60}>`. **Jangan tambah BGM/musik** kecuali user meminta (user sering mengedit musik manual). Level ambient ±−36..−38 dB relatif VO; verifikasi `ffmpeg -af volumedetect` agar VO tetap dominan.
 
 ## Alur Kerja & Perintah Hemat Waktu
 - **Audio-first:** Kunci durasi voiceover terlebih dahulu (`durationInFrames = Math.ceil(detik * 30)`).
@@ -41,19 +45,21 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
   Atau multi-frame checkpoint (output berupa direktori TANPA ekstensi; jangan pakai pola `out/cek-[frame].jpg`):
   `npx remotion render src/index.ts ShortScene out/cek-demo --frames=0,45,120,210 --image-format=jpeg`
   (menghasilkan `out/cek-demo/element-0.jpeg`, dst.)
-- **Revisi bedah (hanya rentang frame yang diubah):**
+- **Revisi bedah (hanya rentang frame yang diubah) — tetap lokal:**
   `npx remotion render src/index.ts ShortScene out/rev.mp4 --frames=90-180 --scale=0.5 --crf=28`
-- **Draft penuh ringan (540x960):**
-  `npx remotion render src/index.ts ShortScene out/draft.mp4 --scale=0.5 --crf=28`
-  (Hindari `--scale=0.667`: tinggi desimal bisa memicu error FFmpeg; pakai `0.5` atau `0.75`.)
-- **Final (1080x1920):**
-  `npx remotion render src/index.ts ShortScene out/final.mp4`
+- **Render video draft/final penuh — GitHub Actions (lebih cepat dari laptop low-end):**
+  - Draft penuh: `gh workflow run render.yml -f composition=EP02 -f mode=draft -f concurrency=4` lalu `gh run watch <RUN_ID>` dan unduh artifact `gh run download <RUN_ID> -n EP02-draft -D out/gh-ep02-draft`.
+  - Final 1080x1920: sama dengan `-f mode=final`, **hanya setelah approval user**.
+  - **Still frame/checkpoint/uji audio pendek tetap di lokal** (cepat & tanpa kuota CI). Panduan lengkap (input `frames`, kuota/biaya, private vs public runner, concurrency 2 vs 4, artifact 14 hari, troubleshooting): `docs/11-render-github-actions.md`.
+  - Benchmark: EP02 draft 4630f di runner public 4-core = 25 mnt 22 dtk (lokal ≈32 frame/menit / estimasi 2+ jam).
+  - Hindari `--scale=0.667`: tinggi desimal bisa memicu error FFmpeg; pakai `0.5` atau `0.75`.
+- **Final (lokal, fallback):** `npx remotion render src/index.ts ShortScene out/final.mp4 --concurrency=2`
 - **Prinsip revisi:** Ubah satu lapis per iterasi (data `ep01.ts` -> kamera/pose -> caption/audio). Jangan ubah adegan yang sudah disetujui tanpa diminta.
 
 ## Database Pengalaman Agen (WAJIB saat mulai sesi)
 Sebelum mengubah scene/kamera/pose/prop, baca:
 - `docs/agent-dataset/README.md` — cara pakai & skema dataset.
-- `docs/agent-dataset/lessons.jsonl` — 132 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/lessons.jsonl` — 148 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
 - `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
 - `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
 - `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.
@@ -72,4 +78,5 @@ Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
 - `docs/08-riset-konten-english-global.md` — riset konten bahasa Inggris/audiens global: strategi bilingual, hook Inggris, humor AS/UK, slang Inggris, caption, TTS Inggris, POV/skit, rilis global + sumber.
 - `docs/09-lab-aset-visual.md` — katalog lab aset: 8 environment (`cozyRoom`, `nightStreet` dengan opsi `includePizza`, `cafe`, `sidewalk`, `boxingGym`, `rooftopRain`/`rooftopSunset`, `dream`, `horrorHall`), 13 props (termasuk `createCar`/`createMotorcycle`/`createRoadster`), 20 pose (termasuk `walkPhone`/`ride`/`drive`, 8 pose fight, `sitEdge`/`leanWall`/`lookUp`), face `tears`, `LabReel`, `LabAct` (skit 2 karakter), `LabPS2` (gaya PS2 low-res + HUD), `LabUrban` (kota + kendaraan + jalan/lari), `LabAction` (aksi tinju, tendangan, KO), `LabVibes` (mood sad/dark/horror/dreamy/nostalgia) + perintah render/ekspor foto-video & hasil eksperimen.
 - `docs/10-skill-review.md` — review semua skill di `.agents/skills` (15 gaya lokal) + 22 skill terpasang (Remotion resmi, Three.js r188, ffmpeg, video-design), override aturan proyek, backlog ide, cara update/menambah skill.
+- `docs/11-render-github-actions.md` — panduan render video draft/final di runner GitHub Actions (runner public 4-core vs private 2-core, benchmark, perintah `gh workflow run`, input, kuota/biaya, artifact, troubleshooting); still/checkpoint tetap lokal.
 - `docs/agent-dataset/README.md` — dataset pengalaman agen (lessons.jsonl, experiments, playbook, qa-checklist).

@@ -16,6 +16,7 @@ Skill ini adalah pengingat cepat urutan kerja dan jebakan yang sudah pernah terj
 5. `docs/09-lab-aset-visual.md` — katalog environment, props, pose baru.
 6. `docs/10-skill-review.md` — peta skill lokal/terpasang dan teknik yang bisa dipinjam.
 7. `docs/agent-dataset/qa-checklist.md` — cek sebelum render penuh/commit.
+8. `docs/11-render-github-actions.md` — panduan render video draft/final di runner GH Actions (still tetap lokal).
 
 Untuk konten: `docs/07-riset-konten-hooks-genz.md` (Indonesia/Gen Z) dan
 `docs/08-riset-konten-english-global.md` (Inggris/global). Untuk VO: `docs/03-voiceover-google-tts.md`.
@@ -33,6 +34,8 @@ Untuk hak cipta/monetisasi: `docs/04-visual-hak-cipta-monetisasi.md`.
 - **STT VO lokal:** `whisper-cli` + model multilingual di `~/.local/share/whisper.cpp/models/` (small-q5_1 default, base-q5_1 cepat tapi kurang akurat); wrapper `scripts/vo-stt.sh` (dukung `--lang auto|id|en`). Timestamp whisper perkiraan ±0,1–0,3 dtk; cocokkan dengan naskah & silencedetect.
 - **Hak cipta:** hanya 19 skin orisinal `public/skins/char1..19.png` dan tekstur voxel prosedural `world.ts`; jangan salin aset/logo/karakter game atau studio. Nama gaya (PS2/Sims/Roblox/Minecraft/Kurzgesagt/Anthropic/Vox) hanya referensi look (L-102).
 - **Jangan commit/push/install paket/ubah sistem** tanpa izin eksplisit. Jangan print secrets. Jangan sentuh perubahan user lain.
+- **Audio tiap episode WAJIB ada ambient + SFX (L-142, L-147):** bukan hanya VO + hening. Buat minimal 1 loop ambient per environment + one-shot SFX aksi penting (pola `scripts/gen-ep02-ambient.py` -> `public/sfx/epXX-*.wav`, 22050 Hz mono 16-bit, atau aset orisinal bebas royalti). **Tanpa BGM/musik** kecuali user minta. Ambient −36..−38 dB, SFX .35–.55, VO dominan; verifikasi `ffmpeg volumedetect`. Merge shot berurutan env sama menjadi segmen ambient (`<Audio loop volume={1.1}>`).
+- **Render video draft/final penuh di GitHub Actions (L-146):** still/checkpoint/uji audio pendek tetap lokal; draft/final 1080x1920 lewat `.github/workflows/render.yml` (`gh workflow run render.yml -f composition=EP02 -f mode=draft -f concurrency=4`; public 4-core, private wajib concurrency 2). Benchmark EP02 draft 4630f = 25 mnt 22 dtk (lokal ~32 frame/menit). Final 1080x1920 hanya setelah approval user. Panduan: `docs/11-render-github-actions.md`.
 
 ## 3. Peta singkat proyek
 - `src/episodes/ep01.ts` — data storyboard EP01 (dialog, timing, pose, kamera).
@@ -46,7 +49,10 @@ Untuk hak cipta/monetisasi: `docs/04-visual-hak-cipta-monetisasi.md`.
 - `src/scenes/LabActionScene.tsx` + komposisi `LabAction` (360f = 12 dtk, 4 shot x 90f: SPARRING → COMBO → TENDANGAN → KO) — lab aksi tinju: `createBoxingGymEnvironment()` + `BOXING_GYM_FLOOR_Y=0.35` (ring 6.4x5.6, tali, neon, heavy bag, penonton, 3 lampu), 8 pose fight di `HeroPose` (`guard`/`jab`/`cross`/`hook`/`kick`/`block`/`hit`/`ko`), koreografi `FightBeat[]` + `resolveActor` (Kenz char1 vs Kairo char3; `applyHeroPose(..., 0)` WAJIB phaseOffset 0), impact BAM!/POW!/WHAM!/DUAR! + flash + getShake + combo ×N, K.O. slam frame 302 + bintang orbit mulai 300, kamera S4 lookTo x .95; ekspor 11 keyframe full + draft 540x960. Contekan fight/tendangan/KO & readability (docs/09 bagian 11, playbook 27).
 - `src/scenes/LabVibesScene.tsx` + komposisi `LabVibes` (450f = 15 dtk, 5 shot x 90f: SAD → DARK → HORROR → DREAMY → NOSTALGIA) — lab mood: `environments/vibes.ts` (`createRooftopEnvironment('rain'|'sunset')`, `createDreamEnvironment`, `createHorrorHallEnvironment`), pose `sitEdge`/`leanWall`/`lookUp`, face `tears` (`overrides.tears=true`, tetes `#67E8F9` `.55x1.05px` di `eyeSpacing+.25`, startY 3.2px turun 2.1px), `RainFx` (LineSegments) / `PetalsFx` (46 mesh) + overlay HTML per mood (CSS rain, VHS scanline + REC/02:13 AM, bokeh, grain + flash memori + stempel 17:42); S3 horror: blackout lokal 30–40 + lightning 30/33/36/39, ghost muncul dekat mulai lokal 41, Kenz `startled` mundur; badge pill kiri atas, caption Georgia italic 44 bottom 390. Ekspor 12 keyframe full + draft 540x960. Contekan mood/atmosfer, cuaca deterministik, air mata, horror timing, staging nostalgia (docs/09 bagian 12, playbook 28).
 - `src/assets/hero.ts` — rig Minecraft ber-sendi + union `HeroPose` (`idle`, `walk`, `run`, `type`, `sit`, `sitLean`, `wave`, `shy`, `startled`, `slump`, `facepalm`, `think`, `point`, `cheer`, `panic`, `talk`, `shock`, `walkPhone`, `ride`, `drive`, `guard`, `jab`, `cross`, `hook`, `kick`, `block`, `hit`, `ko`, `sitEdge`, `leanWall`, `lookUp`).
-- `src/assets/environments/office.ts` (existing), `extra.ts` (`cozyRoom`, `nightStreet` + opsi `includePizza`, `cafe`, `sidewalk` kota + `SIDEWALK_ROAD_Y=-0.13`, `boxingGym` + `BOXING_GYM_FLOOR_Y=0.35`), `vibes.ts` (`rooftopRain`/`rooftopSunset`, `dream`, `horrorHall`; named groups `clouds`/`floaters`/`bulbs`/`apparition`/`rainRing`, semua `disposeGroup`).
+- `src/episodes/ep02.ts` + `src/scenes/EP02Scene.tsx` — episode sedih 4630f/49 shot, 5 VO WAV, pose `kneelRise`/`kneelWipe`/`confront`/`peek`, prop `createPillBottle`, env classroom/park/cemetery + cafe/rooftop sunset, overlay memori, `EP02_AMBIENT_SEGMENTS` + `EP02_SFX`, endcard "she always won.".
+- `public/sfx/` + `scripts/gen-ep02-ambient.py` — 13 WAV ambient/SFX orisinal EP02 (6 loop env + 7 one-shot); contoh wajib untuk generator tiap episode baru.
+- `.github/workflows/render.yml` — render video draft/final di GH Actions; panduan `docs/11-render-github-actions.md`.
+- `src/assets/environments/office.ts` (existing), `extra.ts` (`cozyRoom`, `nightStreet` + opsi `includePizza`, `cafe`, `sidewalk` kota + `SIDEWALK_ROAD_Y=-0.13`, `boxingGym` + `BOXING_GYM_FLOOR_Y=0.35`), `vibes.ts` (`rooftopRain`/`rooftopSunset`, `dream`, `horrorHall`; named groups `clouds`/`floaters`/`bulbs`/`apparition`/`rainRing`, semua `disposeGroup`), `ep02.ts` (classroom/park/cemetery).
 - `src/assets/props/officeProps.ts` (desk, chair, laptop, mug) & `extraProps.ts` (10 props baru + `createCar(color,{taxi,openTop})` & `createMotorcycle(color,{deliveryBox})` menghadap +X, roda di y=0, `userData.wheels`; `openTop` = kabin convertible dengan windshield transparan/jok/setir; origin alas y=0, jam/neon origin tengah).
 - `src/assets/characters.ts` — 19 karakter: char1 Kenz, char2 Kasya, char3 Kairo (slim), char4 Rian; pendukung (P = perempuan, L = laki-laki; koreksi gender 2026-12-27): char5 Maren (P, polisi wanita), char6 Silas (L, agen, wajah mini), char7 Ingrid (P, warga/pemandu), char8 Noelle (P, warga), char9 Soren (P, SWAT), char10 Lucian (L, dokter/ilmuwan), char11 Devon (L, warga), char12 Dorian (L, polisi), char13 Kasper (L, special force, helm+masker), char14 Oskar (L, dokter bedah bermasker), char15 Tobias (L, agen), char16 Elise (P, warga), char17 Juno (L, SWAT), char18 Roan (L, penjelajah), char19 Onyx (L, special force, full mask, tanpa `face`). Detail peran/armStyle/FaceConfig di `docs/06-karakter.md`; `edit`-based face rig di `expressions.ts` (`eyeY` = pusat mata; char6/13/14/17 punya penempatan khusus; bila memperluas `CharacterId`, ubah `Record<CharacterId,...>` lama menjadi `Partial<...>`/subset char1..4).
 - `src/components/Captions.tsx` — zona aman: left 72, right 150, bottom 360, top 250.
@@ -106,10 +112,19 @@ scripts/vo-stt.sh public/voiceover-labact.wav
 # Cek kasar cepat (model base) atau paksa bahasa
 scripts/vo-stt.sh public/voiceover-labact.wav --model base --lang id
 
-# Draft 540x960; JANGAN pakai --scale=0.667
+# Draft 540x960 lokal (JANGAN pakai --scale=0.667); untuk penuh lebih cepat di GH Actions
 npx remotion render src/index.ts OfficeDemo out/draft.mp4 --scale=0.5 --crf=28
-# Final 1080x1920
-npx remotion render src/index.ts OfficeDemo out/final.mp4
+# Final 1080x1920 lokal (fallback)
+npx remotion render src/index.ts OfficeDemo out/final.mp4 --concurrency=2
+
+# GitHub Actions (video draft/final penuh; detail docs/11-render-github-actions.md)
+gh workflow run render.yml -f composition=EP02 -f mode=draft -f concurrency=4
+gh run list --workflow render.yml --limit 3
+gh run watch <RUN_ID>
+gh run download <RUN_ID> -n EP02-draft -D out/gh-ep02-draft
+find out/gh-ep02-draft -name '*.mp4'
+# Final hanya setelah approval user: -f mode=final
+# Klip parsial: -f frames=0-179 (output *-clip.mp4)
 ```
 Batch still di background (satu CLI bundle ~20 dtk + render 3D; total ~27–38 dtk/still). Gabung dengan ffmpeg `hstack`/`vstack` jadi contact sheet lalu **lihat gambarnya** sebelum menyimpulkan. `out/` dan `.agents/` gitignored.
 

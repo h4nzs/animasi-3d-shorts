@@ -180,13 +180,25 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 ## 4p. QA EP02 revisi emosional P0–P2 (L-142 s/d L-145)
 - [ ] Total 49 shot, jumlah frame `EP02_SHOTS` = 4630f; batas job tetap J1 0–675, J2 675–1329, J3 1329–2281, J4 2281–3241, J5 3241–4495 + tail 135f; caption/teks tidak berubah (hanya overlay tag mulai 2122 & endcard 4560–4630).
 - [ ] Tidak ada musik/BGM: hanya ambient loop per segmen (`EP02_AMBIENT_SEGMENTS`, `<Audio loop volume={1.1}>`) + 12 SFX one-shot (`EP02_SFX`, volume .35–.55); VO tetap dominan (uji rentang 2080–2260: mean −33,4 dB, max −7,7 dB).
-- [ ] Montase petak-umpet S16A Kasya `peek` di balik pohon, S16B Kairo `run`, S16C Kenz duduk senyum tipis + Kasya `peek`; ketiganya tidak memotong aktor (cek f2130/f2160/f2180/f2195) dan tag `hide & seek · unofficial rules` menutupi 2122–2281.
+- [ ] Montase petak-umpet S16A Kasya `peek` di balik pohon, S16B Kairo `run` dengan kamera tracking (badan penuh di frame tiap fase lari, cek f2144/f2152/f2160/f2168/f2175), S16C Kenz duduk senyum tipis + Kasya `peek` (f2180/f2195); tag `hide & seek · unofficial rules` menutupi 2122–2281.
 - [ ] S19B insert kursi/meja kosong + botol obat (`Rx/DAILY`); S20A cafe, S20B rooftop sunset, S20C park, S20D city "nothing." — keempatnya terbaca lokasi & Kairo tidak terpotong (cek f2465/f2500/f2530/f2590).
 - [ ] Botol obat kelas tampil di S18/S19 (bukan S01–S03), botol taman job≥2 (bukan S36B/C), botol flashback di S36B/S36C; S36C close-up label terbaca; overlay `memory:true` (S26, S34, S36B, S36C) hangat + vignette tanpa blur.
-- [ ] S36B flashback Kasya–Kenz duduk (`sit`, bukan `talk`) dengan caption "she was sick."; S38 Kairo `kneelRise`→`confront` (marah+tears, kedua wajah 3/4 terlihat, tidak terpotong) → lesu saat Kenz bicara; S39 `kneelWipe` lalu menoleh; S39B wide pullback tidak terhalang pohon, Kairo kecil di samping nisan, Kenz berjalan menjauh, ruang kosong terbaca (cek f4275/f4310/f4350/f4385 dan f4520/f4535/f4552/f4565).
+- [ ] S36B flashback Kasya–Kenz duduk (`sit`, bukan `talk`) dengan caption "she was sick."; S38 Kairo `kneelRise`→`confront` (marah+tears) → lesu saat Kenz bicara; **kedua wajah 3/4 terpisah jelas** (bukan tumpang tindih; cek f4280/f4300/f4320/f4350/f4385); S39 `kneelWipe` lalu `lookX:-.25/head.y:-.3` menoleh ke arah Kenz; S39B wide pullback tidak terhalang pohon, Kairo kecil di samping nisan, Kenz terlihat jelas berjalan diagonal menjauh tanpa terpotong, ruang kosong terbaca (cek f4505/f4520/f4535/f4552/f4558). Catatan: kamera z negatif membuat layar kanan = −X.
 - [ ] Endcard 4560–4630 fade 22f menampilkan eyebrow `episode 02` + judul `she always won.` tanpa baris moral; tidak ada teks moral lama.
 - [ ] Pose baru `kneelRise`/`kneelWipe`/`confront`/`peek` ada di `HeroPose`; `createPillBottle` + env cafe/rooftop + bottle di-dispose; semua animasi dari `useCurrentFrame()` tanpa `useFrame`/`Math.random`/`Date.now`/CSS keyframes/blur.
-- [ ] `npm run typecheck` + `npm run validate:dataset` (145 pelajaran) lolos; checkpoint ck14–ck17 ditinjau; draft 540x960 `out/ep02-draft3.mp4`; final 1080x1920 hanya setelah approval user.
+- [ ] `npm run typecheck` + `npm run validate:dataset` (148 pelajaran) lolos; checkpoint ck14–ck19 ditinjau (termasuk ck18/ck19 untuk framing final S16B/S38/S39/S39B); draft GH `out/gh-ep02-draft/EP02-draft/EP02-draft.mp4` (540x960, 154,35 dtk, tanpa musik); final 1080x1920 hanya setelah approval user dan belum dirender.
+
+## 4q. QA audio ambient + SFX untuk setiap episode baru (L-142, L-147)
+- [ ] Episode baru memiliki minimal 1 loop ambient per environment yang dipakai + one-shot SFX untuk aksi penting; tidak ada BGM/musik kecuali user meminta eksplisit.
+- [ ] File audio orisinal ada di `public/sfx/epXX-*.wav` (atau aset orisinal bebas royalti) dan generator/asal-usulnya tercatat; tidak ada audio berhak cipta.
+- [ ] Ambient digabung per segmen environment berurutan (bukan restart tiap shot); SFX ditempatkan pada frame global yang tepat, volume .35–.55; VO tetap dominan.
+- [ ] Uji `ffmpeg -hide_banner -i <klip/full.mp4> -af volumedetect -f null -`: mean/max tidak clipping; catat angka di experiments.
+
+## 4r. QA render video draft/final via GitHub Actions (L-146)
+- [ ] Still/checkpoint/uji audio pendek dikerjakan lokal; video draft/final penuh dikerjakan lewat `.github/workflows/render.yml` (detail `docs/11-render-github-actions.md`).
+- [ ] Workflow sudah ter-push ke branch default; repo public pakai `concurrency=4` (private wajib 2); input `composition`, `mode` (draft/final), `frames` opsional benar.
+- [ ] Final 1080x1920 hanya dijalankan setelah approval user; draft 540x960 dicek dulu (ffprobe durasi/resolusi/codec, volumedetect, contact sheet).
+- [ ] Artifact `<COMP>-<MODE>` diunduh sebelum 14 hari ke `out/` (gitignored), bukan di-commit; path ditemukan via `find out/... -name '*.mp4'` karena bisa bersarang; catat benchmark/waktu di docs.
 
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
