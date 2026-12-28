@@ -22,10 +22,10 @@ on:
         required: false
         default: ''
       concurrency:
-        description: 'Jumlah tab Chromium (default 4)'
+        description: 'Jumlah tab Chromium (runner private 2-core: maks 2)'
         type: string
         required: true
-        default: '4'
+        default: '2'
 
 permissions:
   contents: read
