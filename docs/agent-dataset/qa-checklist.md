@@ -167,6 +167,27 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Semua 19 `Headshot` ter-render tanpa error, tidak ada mata/mulut yang melayang atau salah posisi; `char1..4` tampilan lama tidak berubah.
 - [ ] `npm run typecheck` + `npm run validate:dataset` lolos; temp `_SkinLineupScene.tsx` + komposisi `SkinLineup` sudah dihapus dari `src/Root.tsx`; `docs/06-karakter.md` sesuai kode.
 
+## 4o. QA EP02 (L-137 s/d L-140)
+- [ ] Total 39 shot S01–S39; durasi per job {0:675, 1:654, 2:952, 3:960, 4:1389}, total 4630 (incl. EP02_TAIL_FRAMES=135); audio per job via <Sequence> offset EP02_JOB_STARTS (job 5 tidak bergeser).
+- [ ] Nisan KASYA terbaca penuh (arch Shape+Extrude, bukan CylinderGeometry); shot reveal S32 dari +Z offset kiri; close-up S33/S35/S39 dari +X/-Z, aktor di x≈.78, head.x negatif, wajah + tears terlihat.
+- [ ] Panel depan meja tinggi .66 menutup celah sepatu (cek frame kelas S03/S18/S28).
+- [ ] Caption J5 sesuai STT dan tidak menutupi wajah/teks nisan; endcard 4500–4630 fade dan teks terbaca.
+- [ ] Checkpoint visual (scale .5) semua shot; draft 540x960 --scale=0.5 --crf=28 ditinjau; final 1080x1920 setelah approval user.
+- [ ] Typecheck + validate:dataset lolos; pelajaran L-137..L-140 tercatat.
+- [ ] Subtitle EP02 sama dengan transkrip naskah 5 job (kata, tanda baca, speaker; "Kasya" ditulis `kasya` meski TTS "Kah-shuh"); tidak ada caption tumpang tindih (mulai = akhir caption sebelumnya).
+- [ ] Aktor yang duduk tidak pernah memakai pose `talk`/`shy`/`idle` (berdiri); gunakan pose `sit` + face `talk`/overrides (L-141). Cek S05, S08–S10, S12, S22, S24.
+
+## 4p. QA EP02 revisi emosional P0–P2 (L-142 s/d L-145)
+- [ ] Total 49 shot, jumlah frame `EP02_SHOTS` = 4630f; batas job tetap J1 0–675, J2 675–1329, J3 1329–2281, J4 2281–3241, J5 3241–4495 + tail 135f; caption/teks tidak berubah (hanya overlay tag mulai 2122 & endcard 4560–4630).
+- [ ] Tidak ada musik/BGM: hanya ambient loop per segmen (`EP02_AMBIENT_SEGMENTS`, `<Audio loop volume={1.1}>`) + 12 SFX one-shot (`EP02_SFX`, volume .35–.55); VO tetap dominan (uji rentang 2080–2260: mean −33,4 dB, max −7,7 dB).
+- [ ] Montase petak-umpet S16A Kasya `peek` di balik pohon, S16B Kairo `run`, S16C Kenz duduk senyum tipis + Kasya `peek`; ketiganya tidak memotong aktor (cek f2130/f2160/f2180/f2195) dan tag `hide & seek · unofficial rules` menutupi 2122–2281.
+- [ ] S19B insert kursi/meja kosong + botol obat (`Rx/DAILY`); S20A cafe, S20B rooftop sunset, S20C park, S20D city "nothing." — keempatnya terbaca lokasi & Kairo tidak terpotong (cek f2465/f2500/f2530/f2590).
+- [ ] Botol obat kelas tampil di S18/S19 (bukan S01–S03), botol taman job≥2 (bukan S36B/C), botol flashback di S36B/S36C; S36C close-up label terbaca; overlay `memory:true` (S26, S34, S36B, S36C) hangat + vignette tanpa blur.
+- [ ] S36B flashback Kasya–Kenz duduk (`sit`, bukan `talk`) dengan caption "she was sick."; S38 Kairo `kneelRise`→`confront` (marah+tears, kedua wajah 3/4 terlihat, tidak terpotong) → lesu saat Kenz bicara; S39 `kneelWipe` lalu menoleh; S39B wide pullback tidak terhalang pohon, Kairo kecil di samping nisan, Kenz berjalan menjauh, ruang kosong terbaca (cek f4275/f4310/f4350/f4385 dan f4520/f4535/f4552/f4565).
+- [ ] Endcard 4560–4630 fade 22f menampilkan eyebrow `episode 02` + judul `she always won.` tanpa baris moral; tidak ada teks moral lama.
+- [ ] Pose baru `kneelRise`/`kneelWipe`/`confront`/`peek` ada di `HeroPose`; `createPillBottle` + env cafe/rooftop + bottle di-dispose; semua animasi dari `useCurrentFrame()` tanpa `useFrame`/`Math.random`/`Date.now`/CSS keyframes/blur.
+- [ ] `npm run typecheck` + `npm run validate:dataset` (145 pelajaran) lolos; checkpoint ck14–ck17 ditinjau; draft 540x960 `out/ep02-draft3.mp4`; final 1080x1920 hanya setelah approval user.
+
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
 - [ ] Temuan baru ditambahkan ke `docs/agent-dataset/lessons.jsonl` + `experiments.md` bila perlu.

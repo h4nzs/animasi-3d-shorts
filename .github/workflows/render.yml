@@ -1,0 +1,82 @@
+name: Render video
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: 'Composition ID (mis. EP02, ShortScene)'
+        type: string
+        required: true
+        default: 'EP02'
+      mode:
+        description: 'draft = 540x960 crf 28, final = 1080x1920 crf 23'
+        type: choice
+        required: true
+        default: draft
+        options:
+          - draft
+          - final
+      frames:
+        description: 'Opsional: rentang frame untuk klip parsial (mis. 0-179); kosongkan untuk render penuh'
+        type: string
+        required: false
+        default: ''
+      concurrency:
+        description: 'Jumlah tab Chromium (default 4)'
+        type: string
+        required: true
+        default: '4'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Render
+        env:
+          COMPOSITION: ${{ inputs.composition }}
+          MODE: ${{ inputs.mode }}
+          FRAMES: ${{ inputs.frames }}
+          CONCURRENCY: ${{ inputs.concurrency }}
+        run: |
+          if [ "$MODE" = "final" ]; then
+            SCALE=1
+            CRF=23
+          else
+            SCALE=0.5
+            CRF=28
+          fi
+
+          OUT="out/${COMPOSITION}-${MODE}.mp4"
+          if [ -n "$FRAMES" ]; then
+            OUT="out/${COMPOSITION}-${MODE}-clip.mp4"
+          fi
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+
+          ARGS=(src/index.ts "$COMPOSITION" "$OUT" "--scale=$SCALE" "--crf=$CRF" "--concurrency=$CONCURRENCY")
+          if [ -n "$FRAMES" ]; then
+            ARGS+=("--frames=$FRAMES")
+          fi
+
+          npx remotion render "${ARGS[@]}"
+
+      - name: Upload video artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.composition }}-${{ inputs.mode }}
+          path: ${{ env.OUT }}
+          if-no-files-found: error
+          retention-days: 14

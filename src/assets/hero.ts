@@ -362,7 +362,12 @@ export type HeroPose =
   | 'ko'
   | 'sitEdge'
   | 'leanWall'
-  | 'lookUp';
+  | 'lookUp'
+  | 'kneelGrieve'
+  | 'kneelRise'
+  | 'kneelWipe'
+  | 'confront'
+  | 'peek';
 
 /**
  * Pose hidup dengan tekukan siku, lutut, dan pinggang.
@@ -846,5 +851,87 @@ export function applyHeroPose(
     rig.rightLeg.rotation.x = 0.08;
     rig.leftKnee.rotation.x = 0.14;
     rig.rightKnee.rotation.x = 0.08;
+  } else if (pose === 'kneelGrieve') {
+    // Berlutut di tanah (lutut menapak y = 0, betis ke belakang), badan condong,
+    // kepala menunduk, kedua tangan bertumpu di paha; sedikit bergetar saat menangis.
+    const breath = Math.sin(t * 1.5);
+    const tremble = Math.sin(t * 7.2) * (0.5 + 0.5 * Math.sin(t * 0.9)) * 0.012;
+    rig.body.position.y = -0.37 + breath * 0.008;
+    rig.waist.rotation.x = 0.3 + breath * 0.025;
+    rig.waist.rotation.z = tremble * 0.6;
+    rig.head.rotation.x = 0.34 + Math.sin(t * 0.8) * 0.04 + tremble * 1.5;
+    rig.head.rotation.z = Math.sin(t * 0.5) * 0.05;
+    rig.leftLeg.rotation.x = -0.08;
+    rig.rightLeg.rotation.x = -0.08;
+    rig.leftKnee.rotation.x = 1.62;
+    rig.rightKnee.rotation.x = 1.62;
+    rig.leftArm.rotation.set(-0.32, 0, -0.14);
+    rig.rightArm.rotation.set(-0.32, 0, 0.14);
+    rig.leftElbow.rotation.x = -0.72 + breath * 0.04;
+    rig.rightElbow.rotation.x = -0.72 + breath * 0.04;
+  } else if (pose === 'kneelRise') {
+    // Transisi berdiri dari berlutut: satu lutut masih menapak, badan condong ke depan.
+    const breath = Math.sin(t * 2.2);
+    rig.body.position.y = -0.25 + breath * 0.008;
+    rig.waist.rotation.x = 0.42;
+    rig.head.rotation.x = 0.02;
+    rig.leftLeg.rotation.x = -0.9;
+    rig.rightLeg.rotation.x = 0.3;
+    rig.leftKnee.rotation.x = 1.5;
+    rig.rightKnee.rotation.x = 0.55;
+    rig.leftArm.rotation.set(-0.65, 0, -0.22);
+    rig.leftElbow.rotation.x = -1.1;
+    rig.rightArm.rotation.set(-0.5, 0, 0.22);
+    rig.rightElbow.rotation.x = -0.85;
+  } else if (pose === 'kneelWipe') {
+    // Berlutut, lengan kanan mengusap air mata; kepala sedikit terangkat.
+    const breath = Math.sin(t * 1.7);
+    const wipe = Math.sin(t * 3.6);
+    rig.body.position.y = -0.37 + breath * 0.008;
+    rig.waist.rotation.x = 0.22 + breath * 0.02;
+    rig.waist.rotation.z = Math.sin(t * 0.6) * 0.025;
+    rig.head.rotation.x = 0.16 + Math.sin(t * 1.1) * 0.03;
+    rig.head.rotation.z = -0.06;
+    rig.leftLeg.rotation.x = -0.08;
+    rig.rightLeg.rotation.x = -0.08;
+    rig.leftKnee.rotation.x = 1.62;
+    rig.rightKnee.rotation.x = 1.62;
+    rig.leftArm.rotation.set(-0.32, 0, -0.14);
+    rig.leftElbow.rotation.x = -0.72 + breath * 0.04;
+    rig.rightArm.rotation.set(-1.95, 0, 0.22 + wipe * 0.16);
+    rig.rightElbow.rotation.x = -1.85;
+  } else if (pose === 'confront') {
+    // Berdiri membungkuk ke depan, kedua tangan mencengkeram (marah, menahan tangis).
+    const tremble = Math.sin(t * 9.0) * 0.018;
+    rig.body.position.y = Math.abs(Math.sin(t * 4.5)) * 0.012;
+    rig.waist.rotation.x = 0.32 + tremble * 0.3;
+    rig.waist.rotation.z = tremble;
+    rig.head.rotation.x = -0.06 + Math.sin(t * 2.0) * 0.02;
+    rig.head.rotation.y = Math.sin(t * 3.0) * 0.03;
+    rig.leftArm.rotation.set(-1.48, 0, -0.18);
+    rig.rightArm.rotation.set(-1.48, 0, 0.18);
+    rig.leftElbow.rotation.x = -1.02 + tremble * 1.5;
+    rig.rightElbow.rotation.x = -1.02 - tremble * 1.5;
+    rig.leftLeg.rotation.x = -0.12;
+    rig.rightLeg.rotation.x = 0.14;
+    rig.leftKnee.rotation.x = 0.28;
+    rig.rightKnee.rotation.x = 0.22;
+  } else if (pose === 'peek') {
+    // Mengintip dari balik pohon: badan agak membungkuk, kepala miring, tangan menapak.
+    const sway = Math.sin(t * 1.8);
+    rig.body.position.y = -0.04 + Math.sin(t * 3.0) * 0.012;
+    rig.waist.rotation.x = 0.24;
+    rig.waist.rotation.y = 0.3;
+    rig.head.rotation.x = 0.02;
+    rig.head.rotation.y = -0.32;
+    rig.head.rotation.z = 0.16 + sway * 0.05;
+    rig.leftArm.rotation.set(-1.1, 0, 0.35);
+    rig.leftElbow.rotation.x = -1.25;
+    rig.rightArm.rotation.set(-0.55, 0, -0.22);
+    rig.rightElbow.rotation.x = -0.8;
+    rig.leftLeg.rotation.x = -0.18;
+    rig.rightLeg.rotation.x = 0.16;
+    rig.leftKnee.rotation.x = 0.32;
+    rig.rightKnee.rotation.x = 0.26;
   }
 }
