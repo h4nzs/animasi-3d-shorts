@@ -20,13 +20,23 @@ import {
   createRedButton,
   createSofa,
   createWallClock,
+  disposeGroup,
 } from '../assets/props/extraProps';
+import {
+  createBackpack,
+  createBicycle,
+  createBouquet,
+  createGiftBox,
+  createMapBoard,
+  createRouteMap,
+} from '../assets/props/storyProps';
 import {
   createCafeEnvironment,
   createCozyRoomEnvironment,
   createNightStreetEnvironment,
   createSidewalkEnvironment,
 } from '../assets/environments/extra';
+import { createLibraryEnvironment } from '../assets/environments/library';
 
 export type LabProps = {
   kind: 'env' | 'prop' | 'pose';
@@ -166,6 +176,20 @@ const ENV_PRESETS: Record<
     lookAt: [0.35, 1.1, -1.4],
     fov: 44,
   },
+  library: {
+    bg: '#1C120C',
+    ambient: 0.82,
+    dir: 0.85,
+    dirColor: '#FFE2B8',
+    rim: { color: '#FDE68A', pos: [-0.4, 2.0, 2.6], intensity: 14 },
+    charPos: [-0.25, 0, 0.55],
+    charRotY: 0.12,
+    pose: 'think',
+    camFrom: [0.4, 1.58, 5.55],
+    camTo: [0.3, 1.5, 5.2],
+    lookAt: [0.22, 1.1, -1.0],
+    fov: 48,
+  },
 };
 
 const EnvWorld: React.FC<{ variant: string; characterId: CharacterId; frame: number; fps: number }> = ({
@@ -179,6 +203,7 @@ const EnvWorld: React.FC<{ variant: string; characterId: CharacterId; frame: num
     if (variant === 'nightStreet') return createNightStreetEnvironment();
     if (variant === 'sidewalk') return createSidewalkEnvironment();
     if (variant === 'cafe') return createCafeEnvironment();
+    if (variant === 'library') return createLibraryEnvironment();
     return createCozyRoomEnvironment();
   }, [variant]);
 
@@ -224,7 +249,48 @@ const PropWorld: React.FC<{ variant: string }> = ({ variant }) => {
     floor.position.set(0, -0.05, 1.0);
     g.add(wall, floor);
 
-    if (variant === 'vehicle') {
+    if (variant === 'map') {
+      const map = createRouteMap();
+      map.position.set(-0.25, 0.32, 0.35);
+      map.rotation.y = 0.08;
+      // meja kecil untuk memamerkan peta
+      const table = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 1.05), new THREE.MeshLambertMaterial({ color: '#8B5A2B' }));
+      table.position.set(-0.25, 0.29, 0.35);
+      const legGeo = new THREE.BoxGeometry(0.08, 0.3, 0.08);
+      const legMat = new THREE.MeshLambertMaterial({ color: '#5C341C' });
+      [
+        [-0.88, -0.08],
+        [0.38, -0.08],
+        [-0.88, 0.78],
+        [0.38, 0.78],
+      ].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(legGeo, legMat);
+        leg.position.set(lx, 0.14, lz);
+        g.add(leg);
+      });
+      const board = createMapBoard();
+      board.position.set(0.98, 0.0, -1.35);
+      board.rotation.y = -0.28;
+      board.scale.setScalar(0.95);
+      const bike = createBicycle('#0EA5E9');
+      bike.position.set(-1.35, 0, -0.75);
+      bike.rotation.y = 0.72;
+      bike.scale.setScalar(0.72);
+      g.add(table, map, board, bike);
+      g.userData.cam = { pos: [0, 1.35, 4.7], look: [0.05, 0.82, -0.15], fov: 42 };
+    } else if (variant === 'story') {
+      const bouquet = createBouquet();
+      bouquet.position.set(-0.6, 0, -0.45);
+      bouquet.scale.setScalar(0.95);
+      const backpack = createBackpack('#B45309');
+      backpack.position.set(0.0, 0, -0.55);
+      backpack.rotation.y = -0.18;
+      const gift = createGiftBox('#EF4444', '#FDE68A');
+      gift.position.set(0.62, 0, -0.25);
+      gift.rotation.y = 0.3;
+      g.add(bouquet, backpack, gift);
+      g.userData.cam = { pos: [0, 1.05, 3.2], look: [0, 0.36, -0.42], fov: 38 };
+    } else if (variant === 'vehicle') {
       const car = createCar('#EF4444');
       car.position.set(-0.95, 0, -0.85);
       car.rotation.y = 0.5;
@@ -274,14 +340,7 @@ const PropWorld: React.FC<{ variant: string }> = ({ variant }) => {
     return g;
   }, [variant]);
 
-  useEffect(
-    () => () => {
-      world.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) obj.geometry.dispose();
-      });
-    },
-    [world],
-  );
+  useEffect(() => () => disposeGroup(world), [world]);
 
   const cam = world.userData.cam as { pos: [number, number, number]; look: [number, number, number]; fov: number };
   const toPos: [number, number, number] = [cam.pos[0], cam.pos[1], cam.pos[2] - 0.25];

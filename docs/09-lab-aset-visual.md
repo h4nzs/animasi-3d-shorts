@@ -484,3 +484,26 @@ Pelajaran visual:
 - **`FaceOverrides.talk`:** flap mulut `mouthScaleX=.8+flap*.3`, `mouthScaleY=.35+flap*1.15`; dipicu caption speaker aktif di `EP03Scene.tsx`.
 - **Tears:** `tearDropX=min(2.9, eyeSpacing+.05)`, `tearStart=max(.25, eyeY-eyeHeight/2-.10)`, `tearSpan=max(.18,min(.42, tearStart-mouthY-.15))`, drop .52x.72; char8 → y 1.05→.87 di bawah kedua mata.
 - **`MugSync` / `PhoneSync` di `EP03Scene.tsx`:** mug mengikuti pose keyframe Kenz (SIT/HIGH/LOW, S04 push, S06 pull); ponsel dihitung dari midpoint kedua tangan → `center=mid+(0,.08,.01)`, `zAxis` ke muka lewat quaternion root, scale .64, case punggung pink + 2 lensa + speaker. Teropong `rig.head [0,.13,.39]` scale .9. Bukti: `out/ep03-rv7` (mulut), `out/ep03-rv8` (tears), `out/ep03-audit-sheet.jpg` (37 shot). Dataset 154 pelajaran.
+
+## 14. Eksperimen aset baru: peta, papan bukti, perpustakaan & prop cerita (L-155)
+Sesi 2026-12-30 menambah aset reusable untuk cerita/misteri/romantis + memperluas lab preview agar agen lain bisa mengecek cepat tanpa membuat scene baru.
+
+- **Environment baru `src/assets/environments/library.ts`:** `createLibraryEnvironment()` — perpustakaan tua hangat: lantai papan kayu, dinding belakang penuh 5 unit rak buku tinggi (buku berjajar warna & tinggi deterministik), tangga geser, meja baca panjang + 2 kursi + lampu bankir hijau, globe, lemari kartu katalog, jendela malam, 3 lampu gantung, karpet merah, tanaman. Area tengah-kiri `x -0.8..0.6, z 0.2..1.2` kosong untuk karakter (contoh EnvLab: char di `[-0.25,0,0.55] rotY .12`, kamera `[.4,1.58,5.55]→[.3,1.5,5.2]` lookAt `[.22,1.1,-1]` fov 48, ambient .82 + dir `#FFE2B8` .85 + point `#FDE68A` 14 di `[-.4,2,2.6]`, bg `#1C120C`). Dispose via `disposeEp02Group`.
+- **Props baru `src/assets/props/storyProps.ts`:**
+  - `createRouteMap()` — peta kertas lipat di meja; origin tengah alas y=0, ukuran 1.0×0.7, plane peta di atas (+Y), texture canvas 1024×720 (blok kota, taman, sungai, rute merah putus-putus, pin hijau start & merah tujuan, kompas, legenda "ROUTE ~ 12 MIN"). Cocok untuk adegan perjalanan/pencarian/petunjuk.
+  - `createMapBoard()` — papan cork investigasi di dinding; origin tengah bawah y=0, menghadap +Z, ~1.56×1.12; peta kertas, judul `CASE MAP`, 3 sticky note, 4 pin 3D + benang merah (`Line`), frame kayu. Untuk dinding: set `position.y` sesuai tinggi (mis. 1.2) di `z=-2.14`.
+  - `createBicycle(color)` — sepeda low-poly menghadap +X, roda menyentuh y=0, tinggi ~1.05, `userData.wheels` untuk diputar manual.
+  - `createBackpack(color)` — tas punggung berdiri, origin alas y=0, menghadap +Z, tinggi ~0.56.
+  - `createBouquet(colors)` — buket bunga dengan pembungkus kertas + pita, origin alas y=0, tinggi ~0.68.
+  - `createGiftBox(color, ribbon)` — kotak kado + pita & kupu-kupu, origin alas y=0, ~0.39×0.40×0.35.
+- **Lab preview diperluas (`ExperimentLabScene.tsx`):** `EnvLab` variant `library`; `PropLab` variant `map` (peta di meja + papan bukti + sepeda) dan `story` (buket, tas, kado). `PropWorld` sekarang memakai `disposeGroup(world)` (diperkuat di `officeProps.ts` agar ikut membuang semua `THREE.Texture` map — texture canvas tidak dibuang oleh `material.dispose()`).
+- **Perintah cepat (sudah diverifikasi visual di `out/lab2/`):**
+  ```sh
+  npx remotion still src/index.ts EnvLab out/lab2/env-library.jpeg --frame=24 --scale=0.5 --image-format=jpeg \
+    --props='{"kind":"env","variant":"library","characterId":"char2","pose":"think"}'
+  npx remotion still src/index.ts PropLab out/lab2/prop-map.jpeg --frame=20 --scale=0.5 --image-format=jpeg \
+    --props='{"kind":"prop","variant":"map","characterId":"char2","pose":"idle"}'
+  npx remotion still src/index.ts PropLab out/lab2/prop-story.jpeg --frame=20 --scale=0.5 --image-format=jpeg \
+    --props='{"kind":"prop","variant":"story","characterId":"char2","pose":"idle"}'
+  ```
+- **Catatan visual:** PropLab berukuran 1080×1080; untuk layar 9:16 panggil prop di scene dengan skala/komposisi sendiri (peta meja 1.0 unit terlihat jelas pada jarak kamera ~4.5–5.5). Papan bukti menghadap +Z; untuk kamera yang menghadap +Z, pasang di dinding `z=-2.14` tanpa rotasi. Semua aset deterministik tanpa texture eksternal.

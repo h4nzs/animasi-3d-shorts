@@ -54,6 +54,7 @@ Untuk hak cipta/monetisasi: `docs/04-visual-hak-cipta-monetisasi.md`.
 - `public/sfx/` + `scripts/gen-ep02-ambient.py` — 13 WAV ambient/SFX orisinal EP02 (6 loop env + 7 one-shot); contoh wajib untuk generator tiap episode baru.
 - `.github/workflows/render.yml` — render video draft/final di GH Actions; panduan `docs/11-render-github-actions.md`.
 - `src/assets/environments/office.ts` (existing), `extra.ts` (`cozyRoom`, `nightStreet` + opsi `includePizza`, `cafe`, `sidewalk` kota + `SIDEWALK_ROAD_Y=-0.13`, `boxingGym` + `BOXING_GYM_FLOOR_Y=0.35`), `vibes.ts` (`rooftopRain`/`rooftopSunset`, `dream`, `horrorHall`; named groups `clouds`/`floaters`/`bulbs`/`apparition`/`rainRing`, semua `disposeGroup`), `ep02.ts` (classroom/park/cemetery).
+- `src/assets/props/storyProps.ts` — `createRouteMap`/`createMapBoard` (peta + papan bukti), `createBicycle`, `createBackpack`, `createBouquet`, `createGiftBox`; preview `PropLab` variant `map`|`story`; `src/assets/environments/library.ts` — `createLibraryEnvironment()` preview `EnvLab` variant `library` (docs/09 bagian 14, playbook 37).
 - `src/assets/props/officeProps.ts` (desk, chair, laptop, mug) & `extraProps.ts` (10 props baru + `createCar(color,{taxi,openTop})` & `createMotorcycle(color,{deliveryBox})` menghadap +X, roda di y=0, `userData.wheels`; `openTop` = kabin convertible dengan windshield transparan/jok/setir; origin alas y=0, jam/neon origin tengah).
 - `src/assets/characters.ts` — 19 karakter: char1 Kenz, char2 Kasya, char3 Kairo (slim), char4 Rian; pendukung (P = perempuan, L = laki-laki; koreksi gender 2026-12-27): char5 Maren (P, polisi wanita), char6 Silas (L, agen, wajah mini), char7 Ingrid (P, warga/pemandu), char8 Noelle (P, warga), char9 Soren (P, SWAT), char10 Lucian (L, dokter/ilmuwan), char11 Devon (L, warga), char12 Dorian (L, polisi), char13 Kasper (L, special force, helm+masker), char14 Oskar (L, dokter bedah bermasker), char15 Tobias (L, agen), char16 Elise (P, warga), char17 Juno (L, SWAT), char18 Roan (L, penjelajah), char19 Onyx (L, special force, full mask, tanpa `face`). Detail peran/armStyle/FaceConfig di `docs/06-karakter.md`; `edit`-based face rig di `expressions.ts` (`eyeY` = pusat mata; char6/13/14/17 punya penempatan khusus; bila memperluas `CharacterId`, ubah `Record<CharacterId,...>` lama menjadi `Partial<...>`/subset char1..4).
 - `src/components/Captions.tsx` — zona aman: left 72, right 150, bottom 360, top 250.
@@ -66,6 +67,10 @@ npm run validate:dataset
 # Still cepat untuk eksplorasi
 npx remotion still src/index.ts EnvLab out/lab/env-cozyRoom.jpeg --frame=24 --scale=0.5 --image-format=jpeg \
   --props='{"kind":"env","variant":"cozyRoom","characterId":"char2","pose":"shy"}'
+npx remotion still src/index.ts EnvLab out/lab2/env-library.jpeg --frame=24 --scale=0.5 --image-format=jpeg \
+  --props='{"kind":"env","variant":"library","characterId":"char2","pose":"think"}'
+npx remotion still src/index.ts PropLab out/lab2/prop-map.jpeg --frame=20 --scale=0.5 --image-format=jpeg \
+  --props='{"kind":"prop","variant":"map","characterId":"char2","pose":"idle"}'
 npx remotion still src/index.ts PropLab out/lab/prop-small.jpeg --frame=20 --scale=0.5 --image-format=jpeg \
   --props='{"kind":"prop","variant":"small","characterId":"char2","pose":"idle"}'
 npx remotion still src/index.ts PoseLab out/lab/pose-slump.jpeg --frame=18 --scale=0.5 --image-format=jpeg \

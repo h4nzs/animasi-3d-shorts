@@ -2,17 +2,22 @@ import * as THREE from 'three';
 
 function disposeGroup(group: THREE.Group) {
   const mats = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
   group.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       obj.geometry.dispose();
-      if (Array.isArray(obj.material)) {
-        obj.material.forEach((m) => mats.add(m));
-      } else {
-        mats.add(obj.material);
-      }
+      const list = Array.isArray(obj.material) ? obj.material : [obj.material];
+      list.forEach((m) => {
+        mats.add(m);
+        // material.dispose() tidak membuang texture map (canvas texture dll).
+        Object.values(m).forEach((v) => {
+          if (v instanceof THREE.Texture) textures.add(v);
+        });
+      });
     }
   });
   mats.forEach((m) => m.dispose());
+  textures.forEach((t) => t.dispose());
 }
 
 /** Meja kerja (tinggi permukaan atas tepat di y = 0.95). */
