@@ -99,6 +99,9 @@ varian Indonesia untuk ide yang terbukti lucu.
   karyawan yang merasa tua karena lembur.
 - **Kontras archetype tetap berlaku lintas bahasa:** Rian lelah/pasrah, Kenz
   datar, Kairo overreact, Kasya malu polos. Ini tidak butuh bahasa untuk dipahami.
+  Karakter boleh saling sindir/roast lebih tajam sesuai kepribadian (Kenz deadpan
+  brutal, Rian sarkas lelah, Kairo dramatis, Kasya blunt polos) agar dialog
+  terasa hidup dan tidak kaku.
 - **Lelucon wordplay/pun/pelesetan bahasa** hampir tidak bisa diterjemahkan —
   hindari untuk konten bilingual; pilih situasi/ekspresi/absurditas.
 
@@ -139,6 +142,11 @@ BrainrotShorts/Roon/Famisafe.
 - **"cheugy", "bussin", "finna", "bet"**: masih dipahami, sebagian mulai terasa
   tanggal; jangan lebih dari satu per video.
 
+### Sindiran, roast & kata kasar Inggris (L-150)
+- **Sindiran/roast** justru bumbu utama dialog global Gen Z: *"Nice job, genius."*, *"Wow, groundbreaking."*, *"Bold strategy."*, *"Could've fooled me."*, *"Great, another genius idea."* — sarkasme deadpan dan roast ringan boleh tajam sesuai karakter/momen.
+- **Kata kasar ringan–sedang** seperti *damn, hell, crap, shit, freaking, ass, suck, idiot, stupid, moron* boleh dipakai saat kesal/komedi/banter agar dialog terasa natural dan hidup. Jangan berlebihan; satu reaksi tajam lebih efektif daripada umpatan di tiap kalimat.
+- **Batas:** tanpa slur/ujaran kebencian, pelecehan seksual, body-shaming permanen, ancaman nyata, atau konten dewasa eksplisit. Untuk konten yang ditargetkan monetisasi/brand, hindari umpatan berat yang memicu age-restriction; cek pedoman platform di `docs/04`.
+
 ### Aturan aman
 1. Banyak slang Inggris berasal dari **AAVE dan budaya ballroom** — jangan
    dipakai berlebihan atau mencemooh; pakai secara wajar dan hormat.
@@ -146,8 +154,7 @@ BrainrotShorts/Roon/Famisafe.
    dijelaskan dalam dialog.
 3. Hindari idiom/aksen regional berat ("innit", "mate", "bruv") kecuali seluruh
    karakter memakai register UK yang konsisten.
-4. Kata **damn, hell, freaking** umum aman; hindari umpatan berat untuk
-   kompatibilitas monetisasi/brand (cek pedoman platform di `docs/04`).
+4. Kata **damn, hell, crap, shit, freaking, ass** dll. boleh sebagai kata kasar ringan–sedang sesuai konteks; hindari slur dan umpatan berat yang memicu age-restriction/demonetisasi (lihat bagian di atas dan `docs/04`).
 
 ---
 

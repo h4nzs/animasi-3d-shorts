@@ -367,7 +367,11 @@ export type HeroPose =
   | 'kneelRise'
   | 'kneelWipe'
   | 'confront'
-  | 'peek';
+  | 'peek'
+  | 'holdUmbrella'
+  | 'binoculars'
+  | 'eatSandwich'
+  | 'offer';
 
 /**
  * Pose hidup dengan tekukan siku, lutut, dan pinggang.
@@ -933,5 +937,51 @@ export function applyHeroPose(
     rig.rightLeg.rotation.x = 0.16;
     rig.leftKnee.rotation.x = 0.32;
     rig.rightKnee.rotation.x = 0.26;
+  } else if (pose === 'holdUmbrella') {
+    // Jalan santai sambil memegang payung di tangan kiri (sisi +X), condong ke diri sendiri.
+    const s = Math.sin(t * 8.0);
+    const c = Math.cos(t * 8.0);
+    rig.body.position.y = Math.abs(s) * 0.045;
+    rig.waist.rotation.x = 0.07;
+    rig.waist.rotation.y = s * 0.07;
+    rig.head.rotation.x = 0.04;
+    rig.head.rotation.z = Math.sin(t * 1.5) * 0.03;
+    rig.leftLeg.rotation.x = s * 0.45;
+    rig.rightLeg.rotation.x = -s * 0.45;
+    rig.leftKnee.rotation.x = Math.max(0, c) * 0.55;
+    rig.rightKnee.rotation.x = Math.max(0, -c) * 0.55;
+    rig.leftArm.rotation.set(-0.55, 0, 0.2);
+    rig.leftElbow.rotation.x = -1.45;
+    rig.rightArm.rotation.x = -s * 0.32;
+    rig.rightElbow.rotation.x = -0.3;
+  } else if (pose === 'binoculars') {
+    // Berdiri mengangkat teropong ke mata, kepala sedikit mendongak.
+    const breath = Math.sin(t * 2.4);
+    rig.body.position.y = breath * 0.02;
+    rig.waist.rotation.x = -0.03 + breath * 0.015;
+    rig.head.rotation.x = -0.16;
+    rig.leftArm.rotation.set(-1.32, 0, -0.44);
+    rig.rightArm.rotation.set(-1.32, 0, 0.44);
+    rig.leftElbow.rotation.x = -1.92;
+    rig.rightElbow.rotation.x = -1.92;
+  } else if (pose === 'eatSandwich') {
+    // Berdiri menggigit sandwich di tangan kanan.
+    const bite = Math.sin(t * 4.5);
+    rig.body.position.y = Math.sin(t * 2.5) * 0.015;
+    rig.waist.rotation.x = 0.04;
+    rig.head.rotation.x = 0.06 + bite * 0.02;
+    rig.rightArm.rotation.set(-0.86 - bite * 0.03, 0, 0.52);
+    rig.rightElbow.rotation.x = -2.02;
+    rig.leftArm.rotation.set(-0.18, 0, 0.08);
+    rig.leftElbow.rotation.x = -0.4;
+  } else if (pose === 'offer') {
+    // Menyodorkan sesuatu ke depan dengan tangan kanan, ekspresi tetap tenang.
+    const breath = Math.sin(t * 2.2);
+    rig.body.position.y = breath * 0.012;
+    rig.waist.rotation.x = 0.03;
+    rig.rightArm.rotation.set(-1.25, 0, 0.35);
+    rig.rightElbow.rotation.x = -0.35;
+    rig.leftArm.rotation.set(-0.05, 0, 0.08);
+    rig.leftElbow.rotation.x = -0.4;
   }
 }

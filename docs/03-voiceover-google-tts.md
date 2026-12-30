@@ -14,6 +14,10 @@ URL resmi: `https://aistudio.google.com/learn/text-to-speech`
    - `"Utterly defeated, flat monotone, zero energy"`
    - `"Terrified, trembling voice, backing away in fear"`
    - `"Deadpan sarcastic narrator trying not to laugh"`
+   - `"Dry, deadpan, mocking, low-energy roast"`
+   - `"Annoyed, sharp, sardonic, fast comedic jab"`
+   - `"Smug, playful, teasing with a sarcastic smile"`
+   Contoh dialog santai/roast tetap ditulis verbatim di transkrip (boleh memakai sindiran dan kata kasar ringan–sedang sesuai karakter; jangan disensor aneh di teks TTS agar pengucapan natural, lalu caption disamakan dengan transkrip).
 3. **Tag ekspresi vokal inline wajib memakai kurung sudut `<...>` dalam Bahasa Inggris** (tetap berfungsi di naskah Bahasa Indonesia!):
    - Tawa & reaksi: `<laugh>`, `<chuckle>`, `<gasp>`, `<sigh>`, `<argh>`, `<cheer>`, `<shout>`
    - Napas & tekstur alami: `<breath>`, `<pant>`, `<cough>`, `<throat-clearing>`

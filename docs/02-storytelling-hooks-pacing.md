@@ -32,7 +32,8 @@ Sekitar **65% penonton pergi dalam 3 detik pertama**. Jangan pernah membuka vide
 - **Kontras karakter:** Rian lelah/pasrah, Kenz datar, Kairo overreact, Kasya malu polos.
 - **Spontan terencana:** bloopers, fourth wall, fake glitch, jeda kikuk, lowercase — tetap deterministik.
 - **Pacing:** 5–7 perubahan visual per 10 dtk; pattern interrupt tiap 3–5 dtk; hold payoff 3–4 dtk; jeda setelah punchline 0,3–0,8 dtk; buang dead air >0,3 dtk.
-- **Narasi non-baku:** kalimat 3–8 kata, filler "eh/kayak/kan/lah/kok", self-interrupt, tag TTS ekspresif, slang Indonesia 2026 secukupnya (1–2 per 10 dtk).
+- **Narasi non-baku:** kalimat 3–8 kata, filler "eh/kayak/kan/lah/kok/jir", self-interrupt, tag TTS ekspresif, slang Indonesia 2026 secukupnya (1–2 per 10 dtk).
+- **Dialog santai, sindiran & kata kasar:** karakter boleh saling sindir, roast, sarkasme, dan memakai kata kasar ringan–sedang (mis. *anjir, sial, bangsat, tolol, goblok*; EN: *damn, crap, shit, idiot*) sesuai kepribadian & momen agar tidak kaku dan terasa hidup. Jangan menumpuk umpatan tanpa alasan; batas aman: tanpa slur/SARA, pelecehan, ancaman nyata, atau eksplisit seksual (detail: `docs/04`).
 - **Caption = konten utama** (62–85% ditonton mute): 2–5 kata, lowercase, 60–90px, aman dari UI, word-level 18–28 CPS, struktur 3C.
 - **Audio/SFX:** 1 SFX per beat penting, 0,2–0,5 dtk setelah beat; utamakan VO + SFX original/royalty-free.
 - **Loop/seri:** sambungkan akhir ke awal atau tutup dengan payoff + pertanyaan baru ("PART 2?"); CTA di caption/komentar dipin.

@@ -470,3 +470,10 @@ Pelajaran visual:
 - **Horror timing & framing (L-130):** blackout 30–40 + 4 lightning, ghost dekat mulai 41, kamera x negatif agar Kenz tak terpotong.
 - **Pose mood & nostalgia (L-131):** `sitEdge`/`leanWall`/`lookUp`; S5 lengan dalam ke pangkuan agar dua karakter rapat tanpa tabrakan.
 - **Overlay & cuaca (L-132):** RainFx/PetalsFx + CSS overlay murah; flash memori S5 `interpolate(local,[0,12],[.88,0])`.
+
+## 12. EP03 `the signs.` — props, pose & catatan framing (L-151, L-152)
+- **Komposisi `EP03`:** 4645f (VO `public/voiceover-ep03.m4a` 4510f + 135f tail endcard), 37 shot, 5 env existing (rooftop sunset, cafe, park, sidewalk hujan, cozy room); Noelle (`char8`) & Kenz (`char1`). Endcard `the signs.` / `sign #47: the crusts.`.
+- **Props baru `src/assets/props/ep03Props.ts`:** `createBinoculars` (lensa cyan, hadap +Z), `createPigeon` + `posePigeon(pigeon, frame, 'idle'|'peck'|'fly')`, `createUmbrella` (origin gagang y=0, kanopi y≈1.24), `createCrustlessSandwich`, `createPaperBag`, `createCrustPile`, `createFryBox(fries)`, `createShrineBoard` (papan cork 1.56×1.06 + kartu THE SIGNS/2:14 AM/BISCUIT/LAST FRY/EVIDENCE CHART/SIGN #9/#23/#31/#40/#46 + benang merah), `createJacket`. Dispose via `disposeEp02Group`.
+- **Pose baru `hero.ts`:** `holdUmbrella`, `binoculars`, `eatSandwich`, `offer`.
+- **Framing & lighting:** rumus lebar 9:16 `W = 1.125·d·tan(fov/2)`; CU fov 36 perlu d≈2,8–3,1; waspadai lampshade lantai `(1.05, .55)` & tiang kasur CozyRoom (geser kamera x≈.25 atau z≤1.6); city ambient 1.2/bg `#93A4BA`, room ambient .85/bg `#2A2033`; attach ponsel di dada `[0,.74,.36]` scale .45, sandwich makan scale .65 `[-.06,1.5,.38]`, teropong di kepala `[0,.33,.3]`.
+- **Audio:** `scripts/gen-ep03-ambient.py` → 15 WAV `public/sfx/ep03-*.wav` (5 loop: rooftop/cafe/park/city/room; 10 one-shot: pigeon-coo, bird-flap, sparkle-ding, needle-scratch, heartbeat, phone-buzz, mug-clink, steps-soft, bag-rustle, warm-chime); `EP03_SFX` 35 cue, tanpa BGM. Uji klip 121f scale .25: mean −19,0 dB, max −1,0 dB.

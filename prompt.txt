@@ -3,7 +3,7 @@ Baca AGENTS.md terlebih dahulu, lalu skills/animasi-3d-shorts/SKILL.md. Gunakan 
 - docs/06-karakter.md (19 karakter, peran, armStyle, FaceConfig) dan docs/09-lab-aset-visual.md (katalog environment, props, pose, face, kamera).
 - docs/07-riset-konten-hooks-genz.md / docs/08-riset-konten-english-global.md untuk hook & slang, serta docs/agent-dataset/ (playbook, qa-checklist, pelajaran relevan).
 
-Tujuan kita: membuat Episode (durasi 20-120 detik, 9:16 1080x1920, 30 fps) menggunakan 19 karakter orisinal di src/assets/characters.ts (rig sendi penuh + rig wajah otomatis; char19 full mask tanpa face) dan latar dunia voxel di src/assets/world.ts atau environment low-poly di src/assets/environments/ (props di src/assets/props/). Tandai dengan jelas jika butuh aset baru (environment/pose/prop/ekspresi) yang belum ada di katalog.
+Tujuan kita: membuat Episode (durasi 20-180 detik, 9:16 1080x1920, 30 fps) menggunakan 19 karakter orisinal di src/assets/characters.ts (rig sendi penuh + rig wajah otomatis; char19 full mask tanpa face) dan latar dunia voxel di src/assets/world.ts atau environment low-poly di src/assets/environments/ (props di src/assets/props/). Tandai dengan jelas jika butuh aset baru (environment/pose/prop/ekspresi) yang belum ada di katalog.
 
 Tema / ide episode: [ISI TEMA SINGKAT, contoh: komedi relate developer saat deploy hari Jumat / edukasi lucu Minecraft]
 Bahasa: [Bahasa Indonesia / Inggris / bilingual sesuai request] santai dan gen-z/slang.

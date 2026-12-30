@@ -14,6 +14,7 @@
   - **Jangan distribusikan ulang** tekstur default `.jar` Minecraft (termasuk dalam repo GitHub publik atau template yang dijual). Untuk jangka panjang & aman endorsement, pertahankan tekstur prosedural 16x16 di `world.ts`.
   - Hindari musik pop berhak cipta (rawan Content ID).
 - **Label AI:** Animasi 3D bergaya kartun/blocky secara eksplisit **bebas dari kewajiban label AI fotorealistis** di YouTube & TikTok. Namun, konten template massal tanpa orisinalitas tetap bisa didemonetisasi sebagai *"inauthentic content"*.
+- **Kebijakan bahasa & nada (L-150):** Dialog boleh santai, memakai slang, sindiran, sarkasme, roast, dan **kata kasar ringan–sedang** (ID/EN) selama cocok dengan karakter, alur cerita, dan audiens. Ini bagian dari gaya bercerita proyek, bukan pelanggaran hak cipta. **Batas:** tanpa slur/ujaran kebencian SARA, pelecehan seksual, body-shaming permanen, ancaman nyata, atau konten dewasa eksplisit; untuk konten yang ditargetkan monetisasi/brand, hindari umpatan berat yang memicu age-restriction/demonetisasi. Cek pedoman komunitas platform saat rilis final.
 
 ## Realita Monetisasi di Indonesia (Snapshot Des 2026)
 - **YouTube Shorts & Long-Form (YPP):** **Tersedia di ID.** Hingga 31 Jan 2027: 1.000 subs + 10 jt views Shorts/90 hr (atau 4.000 jam tayang). **Mulai 1 Feb 2027:** syarat masuk baru naik 2x lipat ke **20 jt views/90 hr** (8.000 jam tayang), dan gajian bulanan pool Shorts butuh min 10 jt views/90 hr. RPM Shorts ID kecil (~Rp143k–Rp802k/1 jt views), jadi pertimbangkan kompilasi *long-form* atau audiens global/EN.

@@ -168,9 +168,10 @@ Pilih **satu format utama per episode**; jangan mencampur keempatnya.
 
 ### Gaya naskah
 - Kalimat pendek (3–8 kata), jeda, self-interrupt: "Eh... eh tunggu. Jangan."
-- Filler percakapan: "eh", "kayak", "kan", "lah", "kok", "jir", "anjir" (secukupnya, hindari kasar berlebihan), "yaudah", "gitu deh".
+- Filler percakapan: "eh", "kayak", "kan", "lah", "kok", "jir", "anjir", "sial", "yaudah", "gitu deh" (boleh santai/kasar ringan–sedang sesuai konteks; jangan bertumpuk tanpa alasan).
 - Reaksi berlapis: "Loh? LOH KOK BISA?!"
-- Sarcasm ringan: "Aman. Katanya."
+- Sarcasm, sindiran & roast: "Aman. Katanya.", "Wah, hebat ya, padahal baru juga salah.", "Enak banget jadi kamu, tinggal duduk manis." — boleh lebih pedas/getir sesuai karakter dan situasi; deadpan Kenz, overreact Kairo, sarkas lelah Rian, blunt manis Kasya.
+- **Kata kasar sesuai konteks (L-150):** kata kasar ringan–sedang seperti *anjir, jir, sial, bangsat, tolol, goblok, bego, kampret* boleh dipakai saat emosi/komedi/banter agar dialog hidup, bukan formal. Batas: tanpa slur/SARA, pelecehan seksual, hinaan fisik permanen, ancaman nyata, atau konten dewasa eksplisit; untuk target monetisasi/brand hindari umpatan berat yang memicu age-restriction. Jangan memaksa kata kotor di setiap kalimat — satu umpatan tepat waktu lebih kuat daripada lima.
 - TTS Google AI Studio: pakai tag ekspresi seperti `[nada panik tapi lucu]`, `[santai, penasaran]`, `[teriak kaget]`, `<gasp>`, `<laugh>`, `<whisper>`, dan `|` untuk jeda. Mulai kata pertama <0,5 detik.
 - Hindari bahasa formal/iklan: "Pada kesempatan kali ini...", "Mari kita simak...", "Jangan lupa follow".
 

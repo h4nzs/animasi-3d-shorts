@@ -11,6 +11,8 @@ Referensi baku untuk 19 karakter orisinal proyek (4 karakter utama + 15 karakter
 | `char3` / `public/skins/char3.png` | **Kairo** | Riang, badut, lucu (kebalikan Kenz) | Besar | Cokelat (`#2B1D14`, default) |
 | `char4` / `public/skins/char4.png` | **Rian** | Netral; melakukan apa pun demi keuntungan sendiri | Besar/menengah | Biru tua (`#1E3A8A`) |
 
+- **Gaya bicara & nada (L-150):** dialog boleh santai, hidup, memakai slang, sindiran, sarkasme, roast, dan kata kasar ringan–sedang sesuai karakter & konteks. Arahkan: **Kenz** deadpan kering, one-liner getir/sindiran brutal; **Kairo** overreact, dramatis, komentar sarkas/lucu; **Rian** sarkas lelah, pragmatis, roast halus; **Kasya** polos/lembut tetapi bisa blunt atau sindiran manis yang tak terduga. Jangan kaku/formal dan jangan menumpuk umpatan; batas aman ada di `docs/04`.
+
 ## 15 Karakter Pendukung
 
 | ID / File | Nama | Gender | Peran | Lengan | Ciri visual |
