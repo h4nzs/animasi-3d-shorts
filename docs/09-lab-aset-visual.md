@@ -477,3 +477,10 @@ Pelajaran visual:
 - **Pose baru `hero.ts`:** `holdUmbrella`, `binoculars`, `eatSandwich`, `offer`.
 - **Framing & lighting:** rumus lebar 9:16 `W = 1.125·d·tan(fov/2)`; CU fov 36 perlu d≈2,8–3,1; waspadai lampshade lantai `(1.05, .55)` & tiang kasur CozyRoom (geser kamera x≈.25 atau z≤1.6); city ambient 1.2/bg `#93A4BA`, room ambient .85/bg `#2A2033`; attach ponsel di dada `[0,.74,.36]` scale .45, sandwich makan scale .65 `[-.06,1.5,.38]`, teropong di kepala `[0,.33,.3]`.
 - **Audio:** `scripts/gen-ep03-ambient.py` → 15 WAV `public/sfx/ep03-*.wav` (5 loop: rooftop/cafe/park/city/room; 10 one-shot: pigeon-coo, bird-flap, sparkle-ding, needle-scratch, heartbeat, phone-buzz, mug-clink, steps-soft, bag-rustle, warm-chime); `EP03_SFX` 35 cue, tanpa BGM. Uji klip 121f scale .25: mean −19,0 dB, max −1,0 dB.
+
+
+## 13. EP03 revisi draft — sinkronisasi prop, bicara, tears (L-153, L-154)
+- **Pose tambahan `hero.ts`:** `holdUmbrellaIdle` (diam memegang payung kiri), `holdPhone` (duduk, dua tangan rapat memegang ponsel: wx .14, arm (-.3,0,±.55), elbow -1.5), `coverMouth` (dua tangan menutup mulut terharu); total bersama `holdUmbrella`, `binoculars`, `eatSandwich`, `offer`.
+- **`FaceOverrides.talk`:** flap mulut `mouthScaleX=.8+flap*.3`, `mouthScaleY=.35+flap*1.15`; dipicu caption speaker aktif di `EP03Scene.tsx`.
+- **Tears:** `tearDropX=min(2.9, eyeSpacing+.05)`, `tearStart=max(.25, eyeY-eyeHeight/2-.10)`, `tearSpan=max(.18,min(.42, tearStart-mouthY-.15))`, drop .52x.72; char8 → y 1.05→.87 di bawah kedua mata.
+- **`MugSync` / `PhoneSync` di `EP03Scene.tsx`:** mug mengikuti pose keyframe Kenz (SIT/HIGH/LOW, S04 push, S06 pull); ponsel dihitung dari midpoint kedua tangan → `center=mid+(0,.08,.01)`, `zAxis` ke muka lewat quaternion root, scale .64, case punggung pink + 2 lensa + speaker. Teropong `rig.head [0,.13,.39]` scale .9. Bukti: `out/ep03-rv7` (mulut), `out/ep03-rv8` (tears), `out/ep03-audit-sheet.jpg` (37 shot). Dataset 154 pelajaran.

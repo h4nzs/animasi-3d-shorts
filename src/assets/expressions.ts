@@ -87,6 +87,8 @@ export type FaceOverrides = {
   sweat?: boolean;
   /** Tampilkan air mata menetes di pipi (untuk ekspresi datar sedih). */
   tears?: boolean;
+  /** Gerakkan mulut bicara di atas preset ekspresi apa pun. */
+  talk?: boolean;
   /** Aktifkan kedip otomatis berbasis frame. */
   autoBlink?: boolean;
   /** Offset detik agar tiap karakter berkedip di waktu berbeda. */
@@ -114,6 +116,8 @@ export type FaceRig = {
     baseBrowY: number;
     maxLookX: number;
     maxLookY: number;
+    tearStart: number;
+    tearSpan: number;
   };
   dispose: () => void;
 };
@@ -236,16 +240,18 @@ export function createFaceRig(config: FaceConfig = {}): FaceRig {
   sweat.position.set(3.3 * PX, 5.45 * PX, Z_FX);
   sweat.visible = false;
 
-  // Air mata: dua tetes bergantian di bawah tiap mata.
+  // Air mata: dua tetes bergantian tepat di bawah tiap mata.
   const tears = new THREE.Group();
   tears.visible = false;
-  const tearDropX = Math.min(2.9, eyeSpacing + 0.25);
+  const tearDropX = Math.min(2.9, eyeSpacing + 0.05);
+  const tearStart = Math.max(0.25, eyeY - eyeHeight / 2 - 0.1);
+  const tearSpan = Math.max(0.18, Math.min(0.42, tearStart - mouthY - 0.15));
   const tearMatBase = new THREE.MeshBasicMaterial({ color: '#67E8F9', transparent: true, opacity: 0.98 });
   for (let side = 0; side < 2; side++) {
     for (let k = 0; k < 2; k++) {
       const mat = tearMatBase.clone();
-      const drop = makePlane(0.55, 1.05, mat);
-      drop.position.set((side === 0 ? -1 : 1) * tearDropX * PX, 2.5 * PX, Z_FX + 0.01 * PX);
+      const drop = makePlane(0.52, 0.72, mat);
+      drop.position.set((side === 0 ? -1 : 1) * tearDropX * PX, tearStart * PX, Z_FX + 0.01 * PX);
       drop.name = `tear${side}_${k}`;
       tears.add(drop);
     }
@@ -300,7 +306,7 @@ export function createFaceRig(config: FaceConfig = {}): FaceRig {
     rightBlush,
     sweat,
     tears,
-    meta: { baseBrowY, maxLookX, maxLookY },
+    meta: { baseBrowY, maxLookX, maxLookY, tearStart, tearSpan },
     dispose,
   };
 }
@@ -392,6 +398,12 @@ export function applyFaceExpression(
   blush = overrides.blush ?? blush;
   sweat = overrides.sweat ?? sweat;
 
+  if (overrides.talk) {
+    const flap = Math.abs(Math.sin(t * 11.5));
+    mouthScaleX = overrides.mouthScaleX ?? 0.8 + flap * 0.3;
+    mouthScaleY = overrides.mouthScaleY ?? 0.35 + flap * 1.15;
+  }
+
   let autoBlinkAmount = 0;
   const shouldAutoBlink = overrides.autoBlink ?? preset !== 'shock';
   if (shouldAutoBlink) {
@@ -438,14 +450,14 @@ export function applyFaceExpression(
   const showTears = overrides.tears ?? false;
   face.tears.visible = showTears;
   if (showTears) {
-    const startY = 3.2;
+    const { tearStart: startY, tearSpan } = face.meta;
     face.tears.children.forEach((child, i) => {
       const drop = child as THREE.Mesh;
       const side = i < 2 ? 0 : 1;
       const k = i % 2;
       const phase = (((t * 0.52 + k * 0.5 + side * 0.24) % 1) + 1) % 1;
-      drop.position.y = (startY - phase * 2.1) * PX;
-      drop.scale.y = 1 + phase * 0.25;
+      drop.position.y = (startY - phase * tearSpan) * PX;
+      drop.scale.y = 1 + phase * 0.2;
       const mat = drop.material as THREE.MeshBasicMaterial;
       mat.opacity = Math.sin(Math.min(1, phase * 1.12) * Math.PI) * 0.95;
       mat.transparent = true;

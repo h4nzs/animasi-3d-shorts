@@ -504,7 +504,7 @@ export const EP03_SHOTS: StoryShot[] = [
         key: 'noelle',
         home: CITY_N,
         rotY: 0.45,
-        beats: [{from: 0, pose: 'holdUmbrella', face: 'blush', faceOverrides: {blush: 0.8, lookX: -0.15}, head: {y: 0.08}}],
+        beats: [{from: 0, pose: 'holdUmbrellaIdle', face: 'blush', faceOverrides: {blush: 0.8, lookX: -0.15}, head: {y: 0.08}}],
       },
     ],
   ),
@@ -527,8 +527,8 @@ export const EP03_SHOTS: StoryShot[] = [
         home: CITY_N,
         rotY: 1.05,
         beats: [
-          {from: 0, pose: 'holdUmbrella', face: 'happy', faceOverrides: {blush: 0.6}},
-          {from: 105, pose: 'holdUmbrella', face: 'smug', faceOverrides: {blush: 0.7}, head: {y: 0.1}},
+          {from: 0, pose: 'holdUmbrellaIdle', face: 'happy', faceOverrides: {blush: 0.6}},
+          {from: 105, pose: 'holdUmbrellaIdle', face: 'smug', faceOverrides: {blush: 0.7}, head: {y: 0.1}},
         ],
       },
       {
@@ -537,7 +537,7 @@ export const EP03_SHOTS: StoryShot[] = [
         rotY: -1.0,
         beats: [
           {from: 0, pose: 'idle', face: 'neutral'},
-          {from: 33, pose: 'think', face: 'neutral', head: {x: 0.04}},
+          {from: 33, pose: 'idle', face: 'neutral', faceOverrides: {browTilt: -0.2, lookX: -0.1}, head: {y: 0.12}},
           {from: 100, pose: 'idle', face: 'neutral', head: {y: -0.12}},
         ],
       },
@@ -588,8 +588,8 @@ export const EP03_SHOTS: StoryShot[] = [
         home: ROOM_N,
         rotY: 0.22,
         beats: [
-          {from: 0, pose: 'sit', face: 'shock', faceOverrides: {lookY: 0.3, blush: 0.5}},
-          {from: 22, pose: 'sit', face: 'happy', faceOverrides: {lookY: 0.25, blush: 0.9}, head: {nod: 0.03, nodFreq: 0.7}},
+          {from: 0, pose: 'holdPhone', face: 'shock', faceOverrides: {lookY: -0.45, blush: 0.5}},
+          {from: 22, pose: 'holdPhone', face: 'happy', faceOverrides: {lookY: -0.4, blush: 0.9}, head: {nod: 0.03, nodFreq: 0.7}},
         ],
       },
     ],
@@ -638,9 +638,9 @@ export const EP03_SHOTS: StoryShot[] = [
         home: ROOM_N,
         rotY: 0.22,
         beats: [
-          {from: 0, pose: 'sit', face: 'neutral', faceOverrides: {lookY: 0.2}},
-          {from: 26, pose: 'sit', face: 'happy', faceOverrides: {lookY: 0.15}, head: {y: 0.1}},
-          {from: 50, pose: 'sit', face: 'smug', faceOverrides: {lookY: 0.1}},
+          {from: 0, pose: 'sit', face: 'neutral', faceOverrides: {lookY: -0.35, lookX: 0.25}},
+          {from: 26, pose: 'sit', face: 'happy', faceOverrides: {lookY: -0.35, lookX: 0.25}, head: {y: 0.1}},
+          {from: 50, pose: 'sit', face: 'smug', faceOverrides: {lookY: -0.3, lookX: 0.25}},
         ],
       },
     ],
@@ -664,8 +664,8 @@ export const EP03_SHOTS: StoryShot[] = [
         home: ROOM_N,
         rotY: 0.22,
         beats: [
-          {from: 0, pose: 'sit', face: 'happy', faceOverrides: {lookY: 0.3, blush: 0.5}, head: {x: 0.1}},
-          {from: 50, pose: 'sit', face: 'smug', faceOverrides: {lookY: 0.28, blush: 0.6}},
+          {from: 0, pose: 'sit', face: 'happy', faceOverrides: {lookY: -0.4, lookX: 0.35, blush: 0.5}, head: {x: 0.1}},
+          {from: 50, pose: 'sit', face: 'smug', faceOverrides: {lookY: -0.4, lookX: 0.35, blush: 0.6}},
         ],
       },
     ],
@@ -714,8 +714,8 @@ export const EP03_SHOTS: StoryShot[] = [
         home: ROOM_N,
         rotY: 0.22,
         beats: [
-          {from: 0, pose: 'sit', face: 'happy', faceOverrides: {lookX: -0.2, lookY: -0.25}, head: {x: -0.1}},
-          {from: 32, pose: 'sit', face: 'smug', faceOverrides: {lookX: -0.25, lookY: -0.3}, head: {x: -0.22, y: 0.05}},
+          {from: 0, pose: 'sit', face: 'happy', faceOverrides: {lookX: -0.2, lookY: 0.25}, head: {x: -0.08}},
+          {from: 32, pose: 'sit', face: 'smug', faceOverrides: {lookX: -0.25, lookY: 0.3}, head: {x: -0.22, y: 0.05}},
         ],
       },
     ],
@@ -773,7 +773,7 @@ export const EP03_SHOTS: StoryShot[] = [
         rotY: 0.28,
         beats: [
           {from: 0, pose: 'shy', face: 'blush', faceOverrides: {blush: 0.9, lookX: -0.15}},
-          {from: 25, pose: 'shy', face: 'talk', faceOverrides: {blush: 0.85, lookX: -0.15}, head: {nod: 0.03, nodFreq: 0.7}},
+          {from: 25, pose: 'shy', face: 'blush', faceOverrides: {blush: 0.85, lookX: -0.15}, head: {nod: 0.03, nodFreq: 0.7}},
           {from: 116, pose: 'shy', face: 'happy', faceOverrides: {blush: 0.8, lookX: -0.15}},
         ],
       },
@@ -783,7 +783,7 @@ export const EP03_SHOTS: StoryShot[] = [
         rotY: -0.2,
         beats: [
           {from: 0, pose: 'binoculars', face: 'neutral', head: {x: -0.04}},
-          {from: 120, pose: 'binoculars', face: 'talk', head: {x: -0.04}},
+          {from: 120, pose: 'binoculars', face: 'neutral', head: {x: -0.04}},
           {from: 164, pose: 'binoculars', face: 'neutral', head: {x: -0.04}},
         ],
       },
@@ -835,8 +835,8 @@ export const EP03_SHOTS: StoryShot[] = [
         beats: [
           {from: 0, pose: 'binoculars', face: 'neutral', head: {x: -0.04}},
           {from: 16, pose: 'idle', face: 'neutral'},
-          {from: 45, pose: 'idle', face: 'talk'},
-          {from: 56, pose: 'shock', face: 'talk', head: {x: 0.05}},
+          {from: 45, pose: 'idle', face: 'neutral'},
+          {from: 56, pose: 'shock', face: 'shock', head: {x: 0.05}},
           {from: 72, pose: 'point', face: 'shock', faceOverrides: {lookX: -0.2}},
         ],
       },
@@ -894,8 +894,8 @@ export const EP03_SHOTS: StoryShot[] = [
         rotY: -0.02,
         beats: [
           {from: 0, pose: 'point', face: 'neutral'},
-          {from: 38, pose: 'point', face: 'talk'},
-          {from: 80, pose: 'point', face: 'talk', head: {nod: 0.03, nodFreq: 0.7}},
+          {from: 38, pose: 'point', face: 'neutral'},
+          {from: 80, pose: 'point', face: 'neutral', head: {nod: 0.03, nodFreq: 0.7}},
           {from: 120, pose: 'point', face: 'neutral'},
         ],
       },
@@ -956,7 +956,7 @@ export const EP03_SHOTS: StoryShot[] = [
         rotY: -0.02,
         beats: [
           {from: 0, pose: 'idle', face: 'neutral', faceOverrides: {lookX: -0.3}},
-          {from: 45, pose: 'idle', face: 'talk', faceOverrides: {lookX: -0.3}},
+          {from: 45, pose: 'idle', face: 'neutral', faceOverrides: {lookX: -0.3}},
           {from: 70, pose: 'idle', face: 'neutral', faceOverrides: {lookX: -0.3}},
         ],
       },
@@ -983,7 +983,7 @@ export const EP03_SHOTS: StoryShot[] = [
         beats: [
           {from: 0, pose: 'idle', face: 'neutral'},
           {from: 12, pose: 'offer', face: 'neutral'},
-          {from: 56, pose: 'offer', face: 'talk'},
+          {from: 56, pose: 'offer', face: 'neutral'},
           {from: 112, pose: 'offer', face: 'neutral'},
         ],
       },
@@ -1008,8 +1008,8 @@ export const EP03_SHOTS: StoryShot[] = [
         home: ROOF_N,
         rotY: 0.22,
         beats: [
-          {from: 0, pose: 'startled', face: 'shock', faceOverrides: {blush: 0.8, tears: true}},
-          {from: 22, pose: 'startled', face: 'shock', faceOverrides: {blush: 0.95, tears: true}, head: {nod: 0.02, nodFreq: 0.7}},
+          {from: 0, pose: 'coverMouth', face: 'shock', faceOverrides: {blush: 0.9, tears: true}},
+          {from: 50, pose: 'coverMouth', face: 'happy', faceOverrides: {blush: 0.95, tears: true}, head: {nod: 0.02, nodFreq: 0.7}},
         ],
       },
     ],
@@ -1033,7 +1033,7 @@ export const EP03_SHOTS: StoryShot[] = [
         home: ROOF_K,
         rotY: -0.2,
         beats: [
-          {from: 0, pose: 'idle', face: 'talk', head: {x: 0.02}},
+          {from: 0, pose: 'idle', face: 'neutral', head: {x: 0.02}},
           {from: 60, pose: 'idle', face: 'neutral', head: {x: 0.02}},
         ],
       },
@@ -1083,7 +1083,7 @@ export const EP03_SHOTS: StoryShot[] = [
         home: ROOF_N,
         rotY: 0.18,
         beats: [
-          {from: 0, pose: 'shy', face: 'happy', faceOverrides: {blush: 0.9, tears: true}},
+          {from: 0, pose: 'shy', face: 'happy', faceOverrides: {blush: 0.9}},
           {from: 58, pose: 'shy', face: 'smug', faceOverrides: {blush: 0.8}},
         ],
       },
@@ -1120,7 +1120,7 @@ export const EP03_SHOTS: StoryShot[] = [
         beats: [
           {from: 0, pose: 'eatSandwich', face: 'happy', faceOverrides: {blush: 0.85, tears: true}},
           {from: 60, pose: 'eatSandwich', face: 'happy', faceOverrides: {blush: 0.7, tears: true}, head: {nod: 0.03, nodFreq: 0.8}},
-          {from: 110, pose: 'eatSandwich', face: 'smug', faceOverrides: {blush: 0.6}},
+          {from: 110, pose: 'eatSandwich', face: 'happy', faceOverrides: {blush: 0.6, tears: true}},
         ],
       },
     ],
@@ -1144,8 +1144,8 @@ export const EP03_SHOTS: StoryShot[] = [
         home: ROOF_N,
         rotY: 0.18,
         beats: [
-          {from: 0, pose: 'shy', face: 'happy', faceOverrides: {blush: 0.85, tears: true}},
-          {from: 22, pose: 'idle', face: 'happy', faceOverrides: {blush: 0.7, tears: true}, head: {y: 0.08}},
+          {from: 0, pose: 'shy', face: 'happy', faceOverrides: {blush: 0.85}},
+          {from: 22, pose: 'idle', face: 'happy', faceOverrides: {blush: 0.7}, head: {y: 0.08}},
           {from: 95, pose: 'idle', face: 'smug', faceOverrides: {blush: 0.6}},
         ],
       },

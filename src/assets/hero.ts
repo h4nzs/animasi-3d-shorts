@@ -369,6 +369,9 @@ export type HeroPose =
   | 'confront'
   | 'peek'
   | 'holdUmbrella'
+  | 'holdUmbrellaIdle'
+  | 'holdPhone'
+  | 'coverMouth'
   | 'binoculars'
   | 'eatSandwich'
   | 'offer';
@@ -954,6 +957,46 @@ export function applyHeroPose(
     rig.leftElbow.rotation.x = -1.45;
     rig.rightArm.rotation.x = -s * 0.32;
     rig.rightElbow.rotation.x = -0.3;
+  } else if (pose === 'holdUmbrellaIdle') {
+    // Diam berdiri memegang payung di tangan kiri (sisi +X).
+    const breath = Math.sin(t * 2.0);
+    rig.body.position.y = breath * 0.012;
+    rig.waist.rotation.x = 0.03 + breath * 0.01;
+    rig.head.rotation.x = 0.04;
+    rig.head.rotation.z = Math.sin(t * 1.2) * 0.025;
+    rig.leftArm.rotation.set(-0.55, 0, 0.2);
+    rig.leftElbow.rotation.x = -1.45;
+    rig.rightArm.rotation.x = 0.04;
+    rig.rightElbow.rotation.x = -0.25;
+  } else if (pose === 'holdPhone') {
+    // Duduk memegang ponsel dua tangan di depan dada, menunduk menatap layar.
+    const breath = Math.sin(t * 2.2);
+    rig.body.position.y = -0.36;
+    rig.waist.rotation.x = 0.14 + breath * 0.01;
+    rig.head.rotation.x = 0.28 + breath * 0.015;
+    rig.leftLeg.rotation.x = -1.45;
+    rig.rightLeg.rotation.x = -1.45;
+    rig.leftKnee.rotation.x = 1.45;
+    rig.rightKnee.rotation.x = 1.45;
+    rig.leftArm.rotation.set(-0.3, 0, -0.55);
+    rig.rightArm.rotation.set(-0.3, 0, 0.55);
+    rig.leftElbow.rotation.x = -1.5;
+    rig.rightElbow.rotation.x = -1.5;
+  } else if (pose === 'coverMouth') {
+    // Berdiri terharu: kedua tangan terangkat menutup mulut.
+    const jitter = Math.sin(t * 4.5) * 0.008;
+    rig.body.position.y = jitter;
+    rig.waist.rotation.x = -0.04 + jitter * 0.3;
+    rig.head.rotation.x = -0.04;
+    rig.head.rotation.z = Math.sin(t * 2.0) * 0.025;
+    rig.leftArm.rotation.set(-1.02, 0, -0.38);
+    rig.rightArm.rotation.set(-1.02, 0, 0.38);
+    rig.leftElbow.rotation.x = -1.95;
+    rig.rightElbow.rotation.x = -1.95;
+    rig.leftLeg.rotation.x = -0.06;
+    rig.rightLeg.rotation.x = 0.06;
+    rig.leftKnee.rotation.x = 0.12;
+    rig.rightKnee.rotation.x = 0.12;
   } else if (pose === 'binoculars') {
     // Berdiri mengangkat teropong ke mata, kepala sedikit mendongak.
     const breath = Math.sin(t * 2.4);
