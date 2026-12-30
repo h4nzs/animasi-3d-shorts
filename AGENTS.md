@@ -9,7 +9,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - `public/voiceover-labact.wav` — VO Gemini TTS untuk `LabAct` (23,15 dtk, PCM 24kHz mono); dipetakan ke 720f/24 dtk.
 - `scripts/vo-stt.sh` + `scripts/format-vo-stt.mjs` — STT lokal whisper.cpp (offline, `id`/`en`/auto) untuk timestamp kata VO; output `out/vo-stt/<nama>.txt` + `.words.json` (sudah dalam frame 30fps). Panduan: `docs/03-voiceover-google-tts.md`.
 - `src/assets/characters.ts` — registry 19 karakter (`CharacterId`: `'char1' | ... | 'char19'`, `armStyle`: `'classic' | 'slim'`; `face` opsional — `char19` tanpa face). Pemetaan peran/nama/face ada di `docs/06-karakter.md`.
-- `src/assets/hero.ts` — rig Minecraft ber-sendi penuh (`waist`, `leftElbow`/`rightElbow <= 0`, `leftKnee`/`rightKnee >= 0`), skala 16px = 1.0 unit (tinggi 2.0, kaki di `y = 0`), `NearestFilter`, layer kedua penuh.
+- `src/assets/hero.ts` — rig Minecraft ber-sendi penuh (`waist`, `leftElbow`/`rightElbow <= 0`, `leftKnee`/`rightKnee >= 0`), skala 16px = 1.0 unit (tinggi 2.0, kaki di `y = 0`), `NearestFilter`, layer kedua penuh **diekstrusi 3D per piksel opaque** (gaya 3D Skin Layers; `layerThicknessPx` default 0.75, merged BufferGeometry per part, fallback box datar bila alpha tak terbaca; `dispose` membuang geometry).
 - `src/assets/world.ts` — dunia voxel prosedural 16x16 bebas hak cipta (`InstancedMesh`, PRNG deterministik, permukaan rumput di `y = 0`).
 - `src/assets/camera.ts` — `<CameraRig />` dengan preset: `'wide-lineup' | 'hook-push-in' | 'two-shot' | 'closeup' | 'punch-in' | 'reveal-pullback'`.
 - `src/components/Captions.tsx` — overlay caption zona aman Reels/TikTok/Shorts (`left: 72`, `right: 150`, `bottom: 360` / `top: 250`).

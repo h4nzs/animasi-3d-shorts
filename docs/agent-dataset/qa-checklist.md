@@ -72,6 +72,7 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 ## 4d. QA lab/aset visual baru (environment, props, pose)
 - [ ] Render still `--scale=0.5` ke `out/lab/` dan periksa lewat contact sheet (bukan hanya percaya typecheck).
 - [ ] Aset baru dipreview lewat `EnvLab`/`PropLab` (mis. env `library`, prop `map`/`story`) dan `disposeGroup` membuang material + texture map; lihat `docs/09` bagian 14.
+- [ ] Layer kedua skin 3D (L-156/L-157): bandingkan side-by-side dengan layer datar — siluet harus sama (bukan hilang/bergeser); posisi vertex dari fraksi lokal face, UV dari atlas global; ketebalan default 0.75px, fallback datar bila alpha tak terbaca (`docs/09` bagian 15).
 - [ ] Pose diterapkan sinkron saat render (bukan `useEffect`); cek pose menghadap kamera tidak terpotong/terlihat aneh karena foreshortening.
 - [ ] Karakter terlihat jelas di environment gelap: ambient ≥0.75–0.8 + fill/directional depan, bukan hanya rim neon.
 - [ ] Tidak ada prop tinggi di garis kamera–subjek yang menutupi wajah/subjek utama di 9:16.
@@ -189,7 +190,7 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] S36B flashback Kasya–Kenz duduk (`sit`, bukan `talk`) dengan caption "she was sick."; S38 Kairo `kneelRise`→`confront` (marah+tears) → lesu saat Kenz bicara; **kedua wajah 3/4 terpisah jelas** (bukan tumpang tindih; cek f4280/f4300/f4320/f4350/f4385); S39 `kneelWipe` lalu `lookX:-.25/head.y:-.3` menoleh ke arah Kenz; S39B wide pullback tidak terhalang pohon, Kairo kecil di samping nisan, Kenz terlihat jelas berjalan diagonal menjauh tanpa terpotong, ruang kosong terbaca (cek f4505/f4520/f4535/f4552/f4558). Catatan: kamera z negatif membuat layar kanan = −X.
 - [ ] Endcard 4560–4630 fade 22f menampilkan eyebrow `episode 02` + judul `she always won.` tanpa baris moral; tidak ada teks moral lama.
 - [ ] Pose baru `kneelRise`/`kneelWipe`/`confront`/`peek` ada di `HeroPose`; `createPillBottle` + env cafe/rooftop + bottle di-dispose; semua animasi dari `useCurrentFrame()` tanpa `useFrame`/`Math.random`/`Date.now`/CSS keyframes/blur.
-- [ ] `npm run typecheck` + `npm run validate:dataset` (155 pelajaran) lolos; checkpoint ck14–ck20 ditinjau (ck18/ck19 framing final S16B/S38/S39/S39B; ck20 S12 Kasya speaker); draft GH `out/gh-ep02-draft/EP02-draft/EP02-draft.mp4` (540x960, 154,35 dtk, tanpa musik); final 1080x1920 hanya setelah approval user dan belum dirender.
+- [ ] `npm run typecheck` + `npm run validate:dataset` (157 pelajaran) lolos; checkpoint ck14–ck20 ditinjau (ck18/ck19 framing final S16B/S38/S39/S39B; ck20 S12 Kasya speaker); draft GH `out/gh-ep02-draft/EP02-draft/EP02-draft.mp4` (540x960, 154,35 dtk, tanpa musik); final 1080x1920 hanya setelah approval user dan belum dirender.
 
 ## 4q. QA audio ambient + SFX untuk setiap episode baru (L-142, L-147)
 - [ ] Episode baru memiliki minimal 1 loop ambient per environment yang dipakai + one-shot SFX untuk aksi penting; tidak ada BGM/musik kecuali user meminta eksplisit.

@@ -94,6 +94,192 @@ export function prepareSkinTexture(tex: THREE.Texture): THREE.Texture {
   return tex;
 }
 
+/** Deteksi piksel opaque pada layer kedua (koordinat grid 64x64, termasuk skin HD 128). */
+type LayerSampler = (gridX: number, gridY: number) => boolean;
+
+function createLayerSampler(texture: THREE.Texture): LayerSampler | null {
+  const image = texture.image as CanvasImageSource & { width?: number; height?: number; naturalWidth?: number; naturalHeight?: number } | undefined;
+  if (!image) return null;
+  const width = image.naturalWidth ?? image.width;
+  const height = image.naturalHeight ?? image.height;
+  if (!width || !height) return null;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(image, 0, 0, width, height);
+    const data = ctx.getImageData(0, 0, width, height).data;
+    const sx = width / 64;
+    const sy = height / 64;
+    return (gx, gy) => {
+      const px = Math.min(width - 1, Math.max(0, Math.floor((gx + 0.5) * sx)));
+      const py = Math.min(height - 1, Math.max(0, Math.floor((gy + 0.5) * sy)));
+      return data[(py * width + px) * 4 + 3] >= 128;
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Satu vertex sudut (0/1 uv) untuk tiap face BoxGeometry; dipakai untuk memetakan
+// sub-rectangle piksel layer kedua ke koordinat lokal yang identik dengan UV box lama.
+const BOX_FACE_POS_CORNERS: [number, number, number][][] = [
+  [[0.5, 0.5, 0.5], [0.5, 0.5, -0.5], [0.5, -0.5, 0.5], [0.5, -0.5, -0.5]],
+  [[-0.5, 0.5, -0.5], [-0.5, 0.5, 0.5], [-0.5, -0.5, -0.5], [-0.5, -0.5, 0.5]],
+  [[-0.5, 0.5, -0.5], [0.5, 0.5, -0.5], [-0.5, 0.5, 0.5], [0.5, 0.5, 0.5]],
+  [[-0.5, -0.5, 0.5], [0.5, -0.5, 0.5], [-0.5, -0.5, -0.5], [0.5, -0.5, -0.5]],
+  [[-0.5, 0.5, 0.5], [0.5, 0.5, 0.5], [-0.5, -0.5, 0.5], [0.5, -0.5, 0.5]],
+  [[0.5, 0.5, -0.5], [-0.5, 0.5, -0.5], [0.5, -0.5, -0.5], [-0.5, -0.5, -0.5]],
+];
+const BOX_FACE_NORMALS: [number, number, number][] = [
+  [1, 0, 0],
+  [-1, 0, 0],
+  [0, 1, 0],
+  [0, -1, 0],
+  [0, 0, 1],
+  [0, 0, -1],
+];
+
+/** Titik di permukaan box lokal (dalam px) untuk uv 0..1 pada face tertentu. */
+function facePointPx(
+  face: number,
+  u: number,
+  v: number,
+  dimsPx: [number, number, number],
+): [number, number, number] {
+  const p = BOX_FACE_POS_CORNERS[face];
+  // corner 0: (u0,v1), 1: (u1,v1), 2: (u0,v0), 3: (u1,v0)
+  return [
+    (p[0][0] * (1 - u) * v + p[1][0] * u * v + p[2][0] * (1 - u) * (1 - v) + p[3][0] * u * (1 - v)) * dimsPx[0],
+    (p[0][1] * (1 - u) * v + p[1][1] * u * v + p[2][1] * (1 - u) * (1 - v) + p[3][1] * u * (1 - v)) * dimsPx[1],
+    (p[0][2] * (1 - u) * v + p[1][2] * u * v + p[2][2] * (1 - u) * (1 - v) + p[3][2] * u * (1 - v)) * dimsPx[2],
+  ];
+}
+
+/**
+ * Membangun layer kedua 3D: setiap piksel opaque diekstrusi keluar setebal `thicknessPx`
+ * (gaya mod 3D Skin Layers). Semua piksel digabung ke satu BufferGeometry per part
+ * agar hemat draw call; dinding samping hanya dibuat di tepi yang menghadap piksel kosong.
+ * Mengembalikan null bila part tidak punya piksel opaque.
+ */
+function createExtrudedLayerGeometry(
+  dimsPx: [number, number, number],
+  faces: BoxFaces,
+  isOpaque: LayerSampler,
+  thicknessPx: number,
+): THREE.BufferGeometry | null {
+  const faceRects: { index: number; rect: Rect }[] = [
+    { index: 0, rect: faces.left },
+    { index: 1, rect: faces.right },
+    { index: 2, rect: faces.top },
+    { index: 3, rect: faces.bottom },
+    { index: 4, rect: faces.front },
+    { index: 5, rect: faces.back },
+  ];
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+
+  const pushVertex = (pos: [number, number, number], uv: [number, number], normal: [number, number, number]) => {
+    positions.push(pos[0] * PX, pos[1] * PX, pos[2] * PX);
+    uvs.push(uv[0], uv[1]);
+    normals.push(normal[0], normal[1], normal[2]);
+    return positions.length / 3 - 1;
+  };
+
+  for (const { index, rect } of faceRects) {
+    const [rx, ry, rw, rh] = rect;
+    const opaque: boolean[][] = [];
+    let count = 0;
+    for (let j = 0; j < rh; j++) {
+      opaque.push([]);
+      for (let i = 0; i < rw; i++) {
+        const isOn = isOpaque(rx + i, ry + j);
+        opaque[j].push(isOn);
+        if (isOn) count++;
+      }
+    }
+    if (count === 0) continue;
+
+    const normal = BOX_FACE_NORMALS[index];
+    for (let j = 0; j < rh; j++) {
+      for (let i = 0; i < rw; i++) {
+        if (!opaque[j][i]) continue;
+        const uMin = (rx + i) / 64;
+        const uMax = (rx + i + 1) / 64;
+        const vTop = 1 - (ry + j) / 64;
+        const vBottom = 1 - (ry + j + 1) / 64;
+        const uMid = (uMin + uMax) / 2;
+        const vMid = (vTop + vBottom) / 2;
+
+        // Posisi dihitung dari fraksi lokal face (0..1), sedangkan UV dari atlas 64x64.
+        const lu0 = i / rw;
+        const lu1 = (i + 1) / rw;
+        const lvTop = 1 - j / rh;
+        const lvBottom = 1 - (j + 1) / rh;
+        const luMid = (lu0 + lu1) / 2;
+        const lvMid = (lvTop + lvBottom) / 2;
+        const localCorners: [number, number, number][] = [
+          facePointPx(index, lu0, lvTop, dimsPx),
+          facePointPx(index, lu1, lvTop, dimsPx),
+          facePointPx(index, lu0, lvBottom, dimsPx),
+          facePointPx(index, lu1, lvBottom, dimsPx),
+        ];
+        const uvsCorners: [number, number][] = [
+          [uMin, vTop],
+          [uMax, vTop],
+          [uMin, vBottom],
+          [uMax, vBottom],
+        ];
+        const outerCorners = localCorners.map(([x, y, z]) => [
+          x + normal[0] * thicknessPx,
+          y + normal[1] * thicknessPx,
+          z + normal[2] * thicknessPx,
+        ] as [number, number, number]);
+
+        // Sisi luar (menghadap kamera) memakai tekstur piksel asli.
+        const baseIndex = positions.length / 3;
+        for (let k = 0; k < 4; k++) {
+          pushVertex(outerCorners[k], uvsCorners[k], normal);
+        }
+        indices.push(baseIndex, baseIndex + 2, baseIndex + 1, baseIndex + 2, baseIndex + 3, baseIndex + 1);
+
+        // Dinding ekstrusi hanya di tepi tanpa tetangga opaque pada face yang sama.
+        const center = facePointPx(index, luMid, lvMid, dimsPx);
+        const wallUv: [number, number] = [uMid, vMid];
+        const addWall = (edgeA: number, edgeB: number, probe: [number, number, number]) => {
+          const dx = probe[0] - center[0];
+          const dy = probe[1] - center[1];
+          const dz = probe[2] - center[2];
+          const len = Math.hypot(dx, dy, dz) || 1;
+          const wallNormal: [number, number, number] = [dx / len, dy / len, dz / len];
+          const i0 = pushVertex(outerCorners[edgeA], wallUv, wallNormal);
+          const i1 = pushVertex(outerCorners[edgeB], wallUv, wallNormal);
+          const i2 = pushVertex(localCorners[edgeA], wallUv, wallNormal);
+          const i3 = pushVertex(localCorners[edgeB], wallUv, wallNormal);
+          indices.push(i0, i1, i2, i1, i3, i2);
+        };
+
+        if (j === 0 || !opaque[j - 1][i]) addWall(0, 1, facePointPx(index, luMid, lvTop, dimsPx));
+        if (j === rh - 1 || !opaque[j + 1][i]) addWall(2, 3, facePointPx(index, luMid, lvBottom, dimsPx));
+        if (i === 0 || !opaque[j][i - 1]) addWall(0, 2, facePointPx(index, lu0, lvMid, dimsPx));
+        if (i === rw - 1 || !opaque[j][i + 1]) addWall(1, 3, facePointPx(index, lu1, lvMid, dimsPx));
+      }
+    }
+  }
+
+  if (positions.length === 0) return null;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setIndex(indices);
+  return geo;
+}
+
 export type HeroRig = {
   root: THREE.Group;
   body: THREE.Group;
@@ -114,11 +300,15 @@ export type HeroRig = {
 /**
  * Membangun rig karakter Minecraft ber-sendi penuh (pinggang, siku, lutut)
  * beserta seluruh layer kedua skin (64x64 / 128x128).
+ * Layer kedua diekstrusi 3D per piksel opaque (gaya mod 3D Skin Layers) setebal
+ * `layerThicknessPx` (default 0.75 px = 0.047 unit); fallback ke layer datar bila
+ * piksel gambar tidak bisa dibaca.
  */
 export function createSkinRig(
   texture: THREE.Texture,
   armStyle: ArmStyle = 'classic',
   faceConfig?: FaceConfig,
+  options: { layerThicknessPx?: number } = {},
 ): HeroRig {
   const tex = prepareSkinTexture(texture);
   const baseMat = new THREE.MeshLambertMaterial({ map: tex });
@@ -128,10 +318,26 @@ export function createSkinRig(
     alphaTest: 0.5,
     side: THREE.DoubleSide,
   });
+  const layerSampler = createLayerSampler(texture);
+  const layerThicknessPx = options.layerThicknessPx ?? 0.75;
 
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
+
+  // Layer kedua part: kembalikan mesh ekstrusi, null bila tak ada piksel opaque,
+  // atau box datar lama bila gambar tekstur tidak bisa dibaca.
+  function makeLayerPart(
+    wPx: number,
+    hPx: number,
+    dPx: number,
+    faces: BoxFaces,
+    fallbackInflatePx: number,
+  ): THREE.Mesh | null {
+    if (!layerSampler) return makePart(wPx, hPx, dPx, faces, layerMat, fallbackInflatePx);
+    const geo = createExtrudedLayerGeometry([wPx, hPx, dPx], faces, layerSampler, layerThicknessPx);
+    return geo ? new THREE.Mesh(geo, layerMat) : null;
+  }
 
   // Helper membuat kaki/lengan 2-segmen + layer kedua
   function buildBendingLimb(
@@ -148,17 +354,19 @@ export function createSkinRig(
     const layerSplit = splitVerticalFaces(layerFaces);
 
     const upperBase = makePart(wPx, 6, 4, baseSplit.upper, baseMat);
-    const upperLayer = makePart(wPx, 6, 4, layerSplit.upper, layerMat, 0.25);
+    const upperLayer = makeLayerPart(wPx, 6, 4, layerSplit.upper, 0.25);
     upperBase.position.y = jointOffsetY * PX;
-    upperLayer.position.y = jointOffsetY * PX;
+    if (upperLayer) upperLayer.position.y = jointOffsetY * PX;
 
     const lowerBase = makePart(wPx, 6, 4, baseSplit.lower, baseMat);
-    const lowerLayer = makePart(wPx, 6, 4, layerSplit.lower, layerMat, 0.25);
+    const lowerLayer = makeLayerPart(wPx, 6, 4, layerSplit.lower, 0.25);
     lowerBase.position.y = -3 * PX;
-    lowerLayer.position.y = -3 * PX;
+    if (lowerLayer) lowerLayer.position.y = -3 * PX;
 
-    joint.add(lowerBase, lowerLayer);
-    outer.add(upperBase, upperLayer, joint);
+    joint.add(lowerBase);
+    if (lowerLayer) joint.add(lowerLayer);
+    outer.add(upperBase, joint);
+    if (upperLayer) outer.add(upperLayer);
     return { outer, joint };
   }
 
@@ -205,17 +413,16 @@ export function createSkinRig(
     },
     baseMat,
   );
-  const torsoLayer = makePart(
+  const torsoLayer = makeLayerPart(
     8, 12, 4,
     {
       right: [16, 36, 4, 12], front: [20, 36, 8, 12], left: [28, 36, 4, 12], back: [32, 36, 8, 12],
       top: [20, 32, 8, 4], bottom: [28, 32, 8, 4],
     },
-    layerMat,
     0.25,
   );
   torsoBase.position.y = 6 * PX;
-  torsoLayer.position.y = 6 * PX;
+  if (torsoLayer) torsoLayer.position.y = 6 * PX;
 
   // --- Lengan (relatif terhadap pinggang y=12 -> bahu di y = 11px) ---
   const armW = armStyle === 'slim' ? 3 : 4;
@@ -282,24 +489,25 @@ export function createSkinRig(
   );
   headBase.position.y = 4 * PX;
 
-  const headHat = makePart(
+  const headHat = makeLayerPart(
     8, 8, 8,
     {
       right: [32, 8, 8, 8], front: [40, 8, 8, 8], left: [48, 8, 8, 8], back: [56, 8, 8, 8],
       top: [40, 0, 8, 8], bottom: [48, 0, 8, 8],
     },
-    layerMat,
     0.45,
   );
-  headHat.position.y = 4 * PX;
-  head.add(headBase, headHat);
+  if (headHat) headHat.position.y = 4 * PX;
+  head.add(headBase);
+  if (headHat) head.add(headHat);
 
   const face = faceConfig ? createFaceRig(faceConfig) : undefined;
   if (face) {
     head.add(face.root);
   }
 
-  waist.add(torsoBase, torsoLayer, rArm.outer, lArm.outer, head);
+  waist.add(torsoBase, rArm.outer, lArm.outer, head);
+  if (torsoLayer) waist.add(torsoLayer);
   body.add(rLeg.outer, lLeg.outer, waist);
 
   const dispose = () => {
