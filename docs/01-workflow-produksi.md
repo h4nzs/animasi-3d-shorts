@@ -69,6 +69,7 @@ Jika dialog berbahasa Inggris/Indonesia dan agent butuh teks persis, tempelkan t
 - **Pilih klip bersih tanpa musik berhak cipta** di belakang suara agar tidak terkena klaim Content ID.
 - **Jangan sertakan potongan video asli** di hasil render — 100% visual adalah animasi 3D buatan sendiri (karya transformatif); kreator asli tetap berhak mengajukan keberatan bila tidak berkenan.
 - Tetap ikuti aturan episode baru: VO/audio-first, ambient + SFX orisinal tanpa BGM (L-142/L-147), caption = transkrip audio, deterministik, dan cek 4 frame checkpoint sebelum render penuh.
+- **Contoh nyata (Clip01, L-159):** `src/episodes/clip01.ts` + `src/scenes/Clip01Scene.tsx` — klip 12 dtk `@ELi1010`, 5 shot, 3 SFX orisinal (`scripts/gen-clip01-ambient.py`), kredit di header file; catatan teknis di `docs/09-lab-aset-visual.md` bagian 16.
 
 ## Tools & Skill Pendamping
 - **Agen Coding:** DeepSeek V4.1 (mampu code + vision untuk mengecek `out/cek.png`) atau Claude/OpenCode.

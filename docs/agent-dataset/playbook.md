@@ -405,3 +405,10 @@ ffmpeg -v error -y -i out/lab-reel-draft.mp4 -vf "select='eq(n,15)+eq(n,75)+eq(n
 - **Prompt agent:** suruh baca `AGENTS.md`, ringkas urutan adegan/ekspresi dari `frame_*.jpg`, petakan ke `src/assets/characters.ts`, lalu tulis `src/episodes/epXX.ts` (pose sendi, face/pupil/blush, kamera, caption sinkron durasi audio) + daftarkan di `src/Root.tsx`, lalu render 4 frame checkpoint ke `out/`. Untuk teks persis, lampirkan transkrip per detik atau jalankan `scripts/vo-stt.sh public/audio-clip01.mp3` (`out/vo-stt/`).
 - **Hak cipta & monetisasi:** jangan sertakan potongan video asli; wajib kredit kreator asli di deskripsi & komentar pin (`Original audio by @NamaYouTuber`); pilih klip tanpa musik berhak cipta; kreator asli berhak ajukan keberatan. Tetap penuhi ambient + SFX orisinal tanpa BGM dan caption = transkrip audio.
 - **Lokasi docs:** alur lengkap `docs/01-workflow-produksi.md`, aturan hak cipta `docs/04`, catatan STT `docs/03`.
+
+## 41. Komposisi klip rekreasi pendek di 9:16 (L-159, `Clip01`)
+- **Ekstraksi:** klip pendek reaksi cepat pakai `ffmpeg -vf "fps=2,scale=480:-1"` (24 frame untuk 12 dtk); STT `scripts/vo-stt.sh public/audio-clipNN.mp3 --lang en --model small` lalu **selalu cross-check** transkrip dengan frame + catatan user (teriakan/efek seperti "ALLAH AKBAR" tidak tertangkap STT tetapi tampil sebagai teks di frame).
+- **Pesawat & ledakan:** jet low-poly hidung −Z (`createFighterJet`), skala pemain 0.62 / target 0.72, kamera pitch tinggi y≈1.85–2.4 lookAt z≈−1. Cut keras antar shot (90f intro, 45f chase, 45f allahu, 48f impact, 132f aftermath). Ledakan `createExplosion` skala 0.82: api oranye-kuning cepat pudar, asap gelap muncul p>0.09 agar jet penabrak tetap terlihat, flash overlay ~10f.
+- **Overlay teks punchline:** HTML `spring()` + `WebkitTextStroke`, posisi `top: 470`, tidak menabrak caption bawah; caption tetap = transkrip audio (termasuk "Well, that's it, guys!" / "Well done!").
+- **Audio:** 3 WAV orisinal (`scripts/gen-clip01-ambient.py`): sky loop 12 dtk mean −36.5 dB, whoosh 1.1 dtk, explosion 2.4 dtk max −3.0 dB; tanpa BGM. Kredit kreator asli ditulis di header `src/episodes/clip01.ts`.
+

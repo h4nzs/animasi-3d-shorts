@@ -31,6 +31,8 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 - `public/sfx/` + `scripts/gen-ep02-ambient.py` — 13 WAV ambient/SFX orisinal EP02 (6 loop env + 7 one-shot, Python stdlib, 22050 Hz mono 16-bit); generator deterministik untuk ambient/SFX.
 - `src/episodes/ep03.ts` + `src/scenes/EP03Scene.tsx` — episode romantis komedi Inggris 4645f/37 shot, VO tunggal `public/voiceover-ep03.m4a` (4510f, gabungan 5 job); MC Noelle (`char8`) & Kenz (`char1`); env cafe/park/sidewalk hujan/cozy room/rooftop sunset; props `ep03Props.ts` (teropong, merpati, payung, sandwich, papan bukti, dll), pose baru `holdUmbrella`/`holdUmbrellaIdle`/`holdPhone`/`coverMouth`/`binoculars`/`eatSandwich`/`offer`, `EP03_AMBIENT_SEGMENTS` + `EP03_SFX`; endcard "the signs." / "sign #47: the crusts.".
 - `public/sfx/ep03-*.wav` + `scripts/gen-ep03-ambient.py` — 15 WAV ambient/SFX orisinal EP03 (5 loop env + 10 one-shot, Python stdlib, 22050 Hz mono 16-bit); generator deterministik untuk ambient/SFX.
+- `src/episodes/clip01.ts` + `src/scenes/Clip01Scene.tsx` — **Clip01** (komposisi `Clip01`, 360f/12 dtk): rekreasi klip referensi pertama, audio `public/audio-clip01.mp3` (kredit kreator asli `@ELi1010`), 5 shot (pilot intro → chase 2 jet → "ALLAH AKBAR" → impact ledakan → aftermath), karakter Kenz `char1` di kokpit + jet tempur low-poly (`clip01Props.ts`: `createFighterJet`, `createCockpitFrame`, `createExplosion`), langit awan prosedural (`environments/clip01.ts`), overlay teks oranye + flash ledakan; visual 100% 3D orisinal.
+- `public/sfx/clip01-*.wav` + `scripts/gen-clip01-ambient.py` — 3 WAV orisinal Clip01 (sky loop 12 dtk, whoosh jet, explosion; Python stdlib, 22050 Hz mono 16-bit); tanpa BGM.
 - `.github/workflows/render.yml` — render video draft/final via `workflow_dispatch` di GitHub Actions; panduan lengkap: `docs/11-render-github-actions.md`.
 
 ## Aturan Wajib Kode
@@ -65,7 +67,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 ## Database Pengalaman Agen (WAJIB saat mulai sesi)
 Sebelum mengubah scene/kamera/pose/prop, baca:
 - `docs/agent-dataset/README.md` — cara pakai & skema dataset.
-- `docs/agent-dataset/lessons.jsonl` — 158 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/lessons.jsonl` — 159 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
 - `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
 - `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
 - `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.
