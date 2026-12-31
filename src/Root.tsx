@@ -6,6 +6,7 @@ import { EP01, getEpisodeDuration } from './episodes/ep01';
 import { EP02_DURATION, EP02Scene } from './scenes/EP02Scene';
 import { EP03_DURATION, EP03Scene } from './scenes/EP03Scene';
 import { Clip01Scene, CLIP01_DURATION } from './scenes/Clip01Scene';
+import { Clip01LootScene, CLIP01LOOT_DURATION } from './scenes/Clip01LootScene';
 import { ExperimentLabScene, type LabProps } from './scenes/ExperimentLabScene';
 import { HeadshotScene, type HeadshotProps } from './scenes/HeadshotScene';
 import { LabActScene, LAB_ACT_DURATION } from './scenes/LabActScene';
@@ -62,6 +63,14 @@ export const RemotionRoot: React.FC = () => {
         id="Clip01"
         component={Clip01Scene}
         durationInFrames={CLIP01_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Clip01Loot"
+        component={Clip01LootScene}
+        durationInFrames={CLIP01LOOT_DURATION}
         fps={30}
         width={1080}
         height={1920}

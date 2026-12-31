@@ -71,6 +71,7 @@ Jika dialog berbahasa Inggris/Indonesia dan agent butuh teks persis, tempelkan t
 - Tetap ikuti aturan episode baru: VO/audio-first, ambient + SFX orisinal tanpa BGM (L-142/L-147), caption = transkrip audio, deterministik, dan cek 4 frame checkpoint sebelum render penuh.
 - **Khusus caption rekreasi:** jangan tampilkan nama karakter (`speaker`) di caption; cukup teks transkrip audio. Pada momen punchline, pertahankan kamera aksi/TPV agar kejadian inti terlihat (jangan potong ke reaksi muka bila aksi itu yang bikin lucu).
 - **Contoh nyata (Clip01, L-159/L-160):** `src/episodes/clip01.ts` + `src/scenes/Clip01Scene.tsx` — klip 12 dtk `@ELi1010`, 4 shot (pilot Onyx `char19` di kokpit → TPV 3 jet termasuk jet kamikaze menabrak target saat overlay ALLAH AKBAR → impact → aftermath), 3 SFX orisinal (`scripts/gen-clip01-ambient.py`), caption tanpa badge nama karakter, kredit di header file; catatan teknis di `docs/09-lab-aset-visual.md` bagian 16.
+- **Contoh varian (Clip01Loot, L-161):** audio klip yang sama dipakai ulang untuk cerita alternatif — `char19` looting senapan dari peti militer ala game (HUD `JAMAR`/`M4A1`/prompt pickup), lalu jet merah menabrak gedung di latar saat overlay ALLAH AKBAR; kamera TPV memperlihatkan `char19` menoleh ke belakang ketika gedung meledak. File `src/episodes/clip01Loot.ts` + `src/scenes/Clip01LootScene.tsx`, komposisi `Clip01Loot`, catatan `docs/09-lab-aset-visual.md` bagian 17.
 
 ## Tools & Skill Pendamping
 - **Agen Coding:** DeepSeek V4.1 (mampu code + vision untuk mengecek `out/cek.png`) atau Claude/OpenCode.
