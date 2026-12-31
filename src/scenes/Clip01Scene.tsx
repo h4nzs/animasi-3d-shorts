@@ -17,7 +17,6 @@ import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CHARACTERS } from '../assets/characters';
-import { applyFaceExpression, type FacePreset } from '../assets/expressions';
 import { applyHeroPose, createSkinRig, type HeroRig } from '../assets/hero';
 import { createSkyEnvironment } from '../assets/environments/clip01';
 import {
@@ -49,7 +48,7 @@ const lerp3 = (a: Vec3, b: Vec3, t: number): Vec3 => [
   lerp(a[2], b[2], t),
 ];
 
-function useKenzRig(): HeroRig | null {
+function usePilotRig(): HeroRig | null {
   const [rig, setRig] = useState<HeroRig | null>(null);
 
   useEffect(() => {
@@ -60,14 +59,14 @@ function useKenzRig(): HeroRig | null {
     let cancelled = false;
 
     loader.load(
-      CHARACTERS.char1.skinUrl,
+      CHARACTERS.char19.skinUrl,
       (loaded) => {
         if (cancelled) {
           loaded.dispose();
           return;
         }
         tex = loaded;
-        created = createSkinRig(loaded, CHARACTERS.char1.armStyle, CHARACTERS.char1.face);
+        created = createSkinRig(loaded, CHARACTERS.char19.armStyle, CHARACTERS.char19.face);
         setRig(created);
         continueRender(handle);
       },
@@ -93,25 +92,17 @@ function getCamera(frame: number): CameraState {
   if (shot.id === 'intro') {
     const sway = Math.sin(frame * 0.045);
     return {
-      position: [0.55 + sway * 0.02, 1.47 + Math.sin(frame * 0.06) * 0.012, 2.62],
-      lookAt: [0.02, 1.42, 0.08],
+      position: [0.55 + sway * 0.02, 1.52 + Math.sin(frame * 0.06) * 0.012, 2.95],
+      lookAt: [0.02, 1.38, 0.08],
       fov: 37,
     };
   }
   if (shot.id === 'chase') {
     const t = interpolate(frame, [shot.start, shot.end - 1], [0, 1], clamp);
     return {
-      position: [0, lerp(2.42, 2.22, t), lerp(6.55, 6.15, t)],
+      position: [0, lerp(2.42, 2.2, t), lerp(6.55, 6.1, t)],
       lookAt: [0, 0.02, -1.2],
       fov: 42,
-    };
-  }
-  if (shot.id === 'allahu') {
-    const jitter = frame * 1.9;
-    return {
-      position: [0.5 + Math.sin(jitter) * 0.018, 1.47 + Math.cos(jitter * 1.3) * 0.012, 2.4],
-      lookAt: [0.02, 1.42, 0.08],
-      fov: 35,
     };
   }
   if (shot.id === 'impact') {
@@ -154,12 +145,16 @@ const ClipCamera: React.FC<{ state: CameraState }> = ({ state }) => {
 const Clip01World: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const rig = useKenzRig();
+  const rig = usePilotRig();
 
   const sky = useMemo(() => createSkyEnvironment(), []);
   const cockpit = useMemo(() => createCockpitFrame('#DC2626', '#F8FAFC'), []);
-  const playerJet = useMemo(
+  const heroJet = useMemo(
     () => createFighterJet({ body: '#DC2626', accent: '#F8FAFC', glass: '#38BDF8' }),
+    [],
+  );
+  const chaseJet = useMemo(
+    () => createFighterJet({ body: '#2563EB', accent: '#F8FAFC', glass: '#7DD3FC' }),
     [],
   );
   const targetJet = useMemo(
@@ -170,7 +165,8 @@ const Clip01World: React.FC = () => {
 
   useEffect(() => () => sky.dispose(), [sky]);
   useEffect(() => () => cockpit.dispose(), [cockpit]);
-  useEffect(() => () => playerJet.dispose(), [playerJet]);
+  useEffect(() => () => heroJet.dispose(), [heroJet]);
+  useEffect(() => () => chaseJet.dispose(), [chaseJet]);
   useEffect(() => () => targetJet.dispose(), [targetJet]);
   useEffect(() => () => explosion.dispose(), [explosion]);
 
@@ -178,7 +174,7 @@ const Clip01World: React.FC = () => {
     CLIP01_SHOTS.find((s) => frame >= s.start && frame < s.end) ??
     CLIP01_SHOTS[CLIP01_SHOTS.length - 1];
   const cam = getCamera(frame);
-  const isPilotShot = shot.id === 'intro' || shot.id === 'allahu';
+  const isPilotShot = shot.id === 'intro';
 
   // Pilot close-up (shot intro & allahu)
   cockpit.group.visible = isPilotShot;
@@ -188,32 +184,32 @@ const Clip01World: React.FC = () => {
       rig.root.position.set(0, -0.15, 0.05);
       rig.root.rotation.set(0, 0.16, 0);
       applyHeroPose(rig, frame, fps, 'drive', 0);
-      if (rig.face) {
-        const preset: FacePreset =
-          shot.id === 'intro' ? 'talk' : frame < 160 ? 'smug' : 'happy';
-        applyFaceExpression(rig.face, frame, fps, preset, {
-          autoBlink: preset !== 'smug',
-          lookX: shot.id === 'allahu' ? 0.16 : 0.05,
-          lookY: -0.04,
-        });
-      }
     }
   }
 
   // Jet eksternal
-  playerJet.group.visible = false;
+  heroJet.group.visible = false;
+  chaseJet.group.visible = false;
   targetJet.group.visible = false;
+  heroJet.group.position.set(0, 0, 0);
+  heroJet.group.rotation.set(0, 0, 0);
+  chaseJet.group.position.set(0, 0, 0);
+  chaseJet.group.rotation.set(0, 0, 0);
   targetJet.group.position.set(0, 0, 0);
   targetJet.group.rotation.set(0, 0, 0);
 
   if (shot.id === 'chase') {
     const t = interpolate(frame, [shot.start, shot.end - 1], [0, 1], clamp);
-    const bobP = Math.sin(frame * 0.13) * 0.035;
-    playerJet.group.visible = true;
-    playerJet.group.scale.setScalar(0.62);
-    playerJet.group.position.set(0.06 + Math.sin(frame * 0.07) * 0.04, -0.4 + bobP, 0.85);
-    playerJet.group.rotation.set(-0.02, 0, Math.sin(frame * 0.08) * 0.14);
 
+    // Jet pengejar (biru) di foreground, tetap mengejar target.
+    const bobC = Math.sin(frame * 0.13) * 0.035;
+    chaseJet.group.visible = true;
+    chaseJet.group.scale.setScalar(0.62);
+    chaseJet.group.position.set(0.06 + Math.sin(frame * 0.07) * 0.04, -0.4 + bobC, 0.85);
+    chaseJet.group.rotation.set(-0.02, 0, Math.sin(frame * 0.08) * 0.14);
+    setJetFlames(chaseJet.flames, 0.95, frame);
+
+    // Jet target (abu-abu oranye) di depan.
     const bobT = Math.sin(frame * 0.11 + 1.3) * 0.045;
     targetJet.group.visible = true;
     targetJet.group.scale.setScalar(0.72);
@@ -223,25 +219,46 @@ const Clip01World: React.FC = () => {
       lerp(-2.2, -2.75, t),
     );
     targetJet.group.rotation.set(0.02, 0, lerp(-0.12, -0.22, t) + Math.sin(frame * 0.09) * 0.05);
-
-    setJetFlames(playerJet.flames, 0.95, frame);
     setJetFlames(targetJet.flames, 0.9, frame);
+
+    // Jet ketiga (merah, pilot "ALLAH AKBAR") tiba-tiba melesat dari bawah-belakang
+    // dan menabrak target tepat di akhir shot (frame 180).
+    const arriveFrame = CLIP01_OVERLAY.allahuStart;
+    if (frame >= arriveFrame) {
+      const p = Math.pow(
+        interpolate(frame, [arriveFrame, shot.end - 1], [0, 1], clamp),
+        1.55,
+      );
+      heroJet.group.visible = true;
+      heroJet.group.scale.setScalar(lerp(0.3, 0.72, p));
+      heroJet.group.position.set(
+        lerp(1.55, 0.02, p),
+        lerp(-2.25, 0.28, p),
+        lerp(2.4, -2.25, p),
+      );
+      heroJet.group.rotation.set(
+        lerp(-0.25, 0.02, p),
+        lerp(-0.35, 0, p),
+        lerp(0.5, -0.08, p),
+      );
+      setJetFlames(heroJet.flames, 1, frame);
+    }
   } else if (shot.id === 'impact') {
     const local = frame - shot.start;
 
-    // Jet penabrak melesat dari belakang ke ledakan lalu keluar miring ke kanan.
-    playerJet.group.visible = true;
-    playerJet.group.scale.setScalar(0.62);
+    // Jet merah penabrak melesat melewati ledakan lalu keluar miring ke kanan.
+    heroJet.group.visible = true;
+    heroJet.group.scale.setScalar(0.62);
     if (local < 12) {
       const p = interpolate(local, [0, 11], [0, 1], clamp);
-      playerJet.group.position.set(lerp(0.02, 0.06, p), -0.3 + p * 0.12, lerp(0.95, -1.1, p));
-      playerJet.group.rotation.set(0.05 * p, 0, 0);
+      heroJet.group.position.set(lerp(0.02, 0.06, p), -0.3 + p * 0.12, lerp(0.95, -1.1, p));
+      heroJet.group.rotation.set(0.05 * p, 0, 0);
     } else {
       const p = interpolate(local, [12, 47], [0, 1], clamp);
-      playerJet.group.position.set(lerp(0.06, 1.22, p), lerp(-0.18, -0.08, p), lerp(-1.1, 0.32, p));
-      playerJet.group.rotation.set(0.38 * p, -0.2 * p, -0.62 * p);
+      heroJet.group.position.set(lerp(0.06, 1.22, p), lerp(-0.18, -0.08, p), lerp(-1.1, 0.32, p));
+      heroJet.group.rotation.set(0.38 * p, -0.2 * p, -0.62 * p);
     }
-    setJetFlames(playerJet.flames, 1, frame);
+    setJetFlames(heroJet.flames, 1, frame);
 
     // Jet target terlihat sesaat sebelum/ketika tertabrak lalu tersingkir.
     if (local < 12) {
@@ -253,20 +270,20 @@ const Clip01World: React.FC = () => {
       setJetFlames(targetJet.flames, 0.65, frame);
     }
   } else if (shot.id === 'aftermath') {
-    playerJet.group.visible = true;
+    heroJet.group.visible = true;
     const scale = interpolate(frame, [228, 310, 360], [0.59, 0.62, 0.66], clamp);
-    playerJet.group.scale.setScalar(scale);
-    playerJet.group.position.set(
+    heroJet.group.scale.setScalar(scale);
+    heroJet.group.position.set(
       interpolate(frame, [228, 275, 310, 360], [1.22, 0.72, 0.12, 0], clamp),
       interpolate(frame, [228, 275, 310, 360], [-0.08, 0.35, 0.47, 0.42], clamp),
       interpolate(frame, [228, 275, 310, 360], [0.32, 0.28, 0.45, 0.65], clamp),
     );
-    playerJet.group.rotation.set(
+    heroJet.group.rotation.set(
       interpolate(frame, [228, 275, 310, 360], [0.38, 0.16, 0, -0.04], clamp),
       0,
       interpolate(frame, [228, 275, 310, 360], [-0.62, -0.3, 0.07, 0], clamp),
     );
-    setJetFlames(playerJet.flames, 0.78, frame);
+    setJetFlames(heroJet.flames, 0.78, frame);
   }
 
   // Ledakan + asap bertahan sampai frame 290.
@@ -286,10 +303,12 @@ const Clip01World: React.FC = () => {
       <ambientLight intensity={0.95} color="#EFF6FF" />
       <hemisphereLight args={['#BFE6FF', '#3B82F6', 0.4]} />
       <directionalLight position={[4, 8, 6]} intensity={1.35} color="#FFF7D6" />
+      <pointLight position={[0.4, 2.1, 2.4]} intensity={5} distance={6.5} color="#FFE8C2" />
 
       <primitive object={sky.root} />
       <primitive object={cockpit.group} />
-      <primitive object={playerJet.group} />
+      <primitive object={chaseJet.group} />
+      <primitive object={heroJet.group} />
       <primitive object={targetJet.group} />
       <primitive object={explosion.group} />
       {rig ? <primitive object={rig.root} /> : null}

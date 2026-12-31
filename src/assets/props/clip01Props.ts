@@ -344,9 +344,9 @@ export type CockpitFrame = {
 /** Kokpit jet untuk close-up pilot (karakter duduk di [0,-0.15,0.05]). */
 export function createCockpitFrame(bodyColor = '#DC2626', accentColor = '#F8FAFC'): CockpitFrame {
   const group = new THREE.Group();
-  const dark = lambert('#1E293B');
-  const mid = lambert('#475569');
-  const light = lambert('#94A3B8');
+  const dark = lambert('#334155');
+  const mid = lambert('#64748B');
+  const light = lambert('#CBD5E1');
   const bodyMat = lambert(bodyColor);
   const accentMat = lambert(accentColor);
   const screenBlue = basic('#38BDF8');
@@ -370,7 +370,7 @@ export function createCockpitFrame(bodyColor = '#DC2626', accentColor = '#F8FAFC
   // Konsol samping + sandaran kursi
   box(group, 0.14, 0.42, 1.1, mid, 1.02, 0.64, 0.15);
   box(group, 0.14, 0.42, 1.1, mid, -1.02, 0.64, 0.15);
-  box(group, 0.82, 1.22, 0.16, dark, 0, 1.0, -0.48);
+  box(group, 0.82, 1.22, 0.16, mid, 0, 1.0, -0.48);
   box(group, 0.92, 0.14, 0.28, light, 0, 1.6, -0.5);
 
   // Pangkal sayap yang terlihat di kiri-kanan frame
