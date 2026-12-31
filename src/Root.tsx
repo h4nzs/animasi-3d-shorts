@@ -13,6 +13,7 @@ import { LabPS2Scene, LAB_PS2_DURATION } from './scenes/LabPS2Scene';
 import { LabReelScene, LAB_REEL_DURATION } from './scenes/LabReelScene';
 import { LabUrbanScene, LAB_URBAN_DURATION } from './scenes/LabUrbanScene';
 import { LabVibesScene, LAB_VIBES_DURATION } from './scenes/LabVibesScene';
+import { BrandAssetScene, type BrandAssetProps } from './scenes/BrandAssets';
 import { OfficeDemoScene } from './scenes/OfficeDemoScene';
 import { ShortScene } from './scenes/ShortScene';
 
@@ -136,6 +137,33 @@ export const RemotionRoot: React.FC = () => {
         component={HeadshotScene}
         defaultProps={{ characterId: 'char1' as CharacterId } satisfies HeadshotProps}
         durationInFrames={30}
+        fps={30}
+        width={1080}
+        height={1080}
+      />
+      <Composition
+        id="BannerYT"
+        component={BrandAssetScene}
+        defaultProps={{ variant: 'bannerYT' } satisfies BrandAssetProps}
+        durationInFrames={1}
+        fps={30}
+        width={2560}
+        height={1440}
+      />
+      <Composition
+        id="BannerFB"
+        component={BrandAssetScene}
+        defaultProps={{ variant: 'bannerFB' } satisfies BrandAssetProps}
+        durationInFrames={1}
+        fps={30}
+        width={1640}
+        height={624}
+      />
+      <Composition
+        id="Avatar"
+        component={BrandAssetScene}
+        defaultProps={{ variant: 'avatar' } satisfies BrandAssetProps}
+        durationInFrames={1}
         fps={30}
         width={1080}
         height={1080}
