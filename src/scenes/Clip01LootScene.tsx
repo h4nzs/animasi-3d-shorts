@@ -52,6 +52,12 @@ const lerp3 = (a: Vec3, b: Vec3, t: number): Vec3 => [
 
 const BUILDING_POS: Vec3 = [2.15, 0, -10.5];
 const JET_TARGET: Vec3 = [2.08, 3.15, -10.1];
+const JET_START_FRAME = 146;
+// Pegangan senapan lokal (relatif waist) selaras dengan posisi kedua tangan.
+const RIFLE_HOLD_POS: Vec3 = [-0.017, 0.563, 0.332];
+const RIFLE_HOLD_ROT: Vec3 = [-0.528, 1.107, -0.018];
+const RIFLE_TPV_POS: Vec3 = [-0.434, 0.505, 0.156];
+const RIFLE_TPV_ROT: Vec3 = [-0.869, -0.231, -0.107];
 
 function useOnyxRig(): HeroRig | null {
   const [rig, setRig] = useState<HeroRig | null>(null);
@@ -108,7 +114,7 @@ function getCamera(frame: number): CameraState {
   // Shot impact (120–360): TPV 3/4 lebar; gedung di kanan-belakang karakter.
   const pre = interpolate(frame, [120, 180], [0, 1], clamp);
   const basePos: Vec3 = [lerp(0.42, 0.34, pre), lerp(1.92, 1.84, pre), lerp(6.02, 5.86, pre)];
-  const baseLook: Vec3 = [lerp(0.42, 0.46, pre), 1.42, -2.0];
+  const baseLook: Vec3 = [lerp(0.36, 0.38, pre), 1.42, -2.0];
 
   if (frame >= 180) {
     const since = frame - 180;
@@ -117,8 +123,8 @@ function getCamera(frame: number): CameraState {
       easing: Easing.inOut(Easing.quad),
     });
     const targetPos = lerp3(basePos, [0.2, 1.74, 5.38], push);
-    const targetLook = lerp3(baseLook, [0.36, 1.52, -2.4], push);
-    const amp = Math.max(0, 1 - since / 46) * 0.22;
+    const targetLook = lerp3(baseLook, [0.3, 1.52, -2.4], push);
+    const amp = Math.max(0, 1 - since / 40) * 0.3;
     return {
       position: [
         targetPos[0] + Math.sin(frame * 3.4) * amp,
@@ -178,15 +184,6 @@ const LootWorld: React.FC = () => {
   useEffect(() => () => burnSmoke.dispose(), [burnSmoke]);
   useEffect(() => () => jet.dispose(), [jet]);
 
-  // Tempelkan senapan yang dipegang ke pinggang karakter.
-  useEffect(() => {
-    if (!rig) return;
-    rig.waist.add(heldRifle.group);
-    return () => {
-      rig.waist.remove(heldRifle.group);
-    };
-  }, [rig, heldRifle]);
-
   // Senapan di dalam peti.
   useEffect(() => {
     crate.group.add(crateRifle.group);
@@ -214,21 +211,22 @@ const LootWorld: React.FC = () => {
   intactBuilding.group.visible = frame < CLIP01LOOT_OVERLAY.impactFrame;
   ruinedBuilding.group.visible = frame >= CLIP01LOOT_OVERLAY.impactFrame;
 
-  // Jet kamikaze: menukik ke gedung frame 122–180.
-  const jetVisible = frame >= 128 && frame < CLIP01LOOT_OVERLAY.impactFrame;
+  // Jet kamikaze: muncul mendadak & makin cepat sebelum menghantam gedung (frame 146–180).
+  const jetVisible = frame >= JET_START_FRAME && frame < CLIP01LOOT_OVERLAY.impactFrame;
   jet.group.visible = jetVisible;
   if (jetVisible) {
-    const p = interpolate(frame, [128, 179], [0, 1], clamp);
-    const arc = Math.sin(p * Math.PI);
-    const x = lerp(3.2, JET_TARGET[0], p) - arc * 0.14;
-    const y = lerp(5.7, JET_TARGET[1], p) + arc * 0.3;
-    const z = lerp(-6.2, JET_TARGET[2] + 0.35, p);
+    const raw = interpolate(frame, [JET_START_FRAME, 179], [0, 1], clamp);
+    const p = Math.pow(raw, 2.35);
+    const arc = Math.sin(raw * Math.PI);
+    const x = lerp(5.6, JET_TARGET[0], p) - arc * 0.2;
+    const y = lerp(8.4, JET_TARGET[1], p) + arc * 0.45;
+    const z = lerp(-3.6, JET_TARGET[2] + 0.35, p);
     jet.group.position.set(x, y, z);
-    jet.group.scale.setScalar(lerp(0.62, 0.96, p));
+    jet.group.scale.setScalar(lerp(0.42, 1.02, p));
     jet.group.rotation.set(0, 0, 0);
     jet.group.lookAt(JET_TARGET[0], JET_TARGET[1], JET_TARGET[2]);
     jet.group.rotateY(Math.PI);
-    jet.group.rotateZ(-0.5 * (1 - p) + 0.18);
+    jet.group.rotateZ(-0.7 * (1 - raw) + 0.24);
     setJetFlames(jet.flames, 1, frame);
   } else {
     setJetFlames(jet.flames, 0, frame);
@@ -236,10 +234,10 @@ const LootWorld: React.FC = () => {
 
   // Ledakan + asap pasca-impact.
   explosion.group.position.set(2.05, 3.0, -10.0);
-  explosion.group.scale.setScalar(1.72);
+  explosion.group.scale.setScalar(2.12);
   const sinceImpact = frame - CLIP01LOOT_OVERLAY.impactFrame;
-  if (sinceImpact >= 0 && sinceImpact <= 116) {
-    updateExplosion(explosion.group, sinceImpact / 112);
+  if (sinceImpact >= 0 && sinceImpact <= 76) {
+    updateExplosion(explosion.group, sinceImpact / 72);
   } else {
     updateExplosion(explosion.group, -1);
   }
@@ -258,7 +256,7 @@ const LootWorld: React.FC = () => {
       rig.root.position.set(-0.5, 0, 0.28);
       rig.root.rotation.set(0, 0.28, 0);
     } else {
-      rig.root.position.set(-0.42, 0, 0.52);
+      rig.root.position.set(-0.05, 0, 0.52);
       rig.root.rotation.set(0, Math.PI, 0);
     }
 
@@ -283,12 +281,12 @@ const LootWorld: React.FC = () => {
       rig.rightLeg.rotation.z = -0.1;
 
       // Tangan mengaduk peti -> mengangkat senapan.
-      rig.leftArm.rotation.x = lerp(-0.72 - grab * 0.14, -1.0, holding);
-      rig.leftArm.rotation.z = lerp(0.22, 0.16, holding);
-      rig.leftElbow.rotation.x = lerp(-1.05 + grab * 0.18, -1.12, holding);
-      rig.rightArm.rotation.x = lerp(-0.86 + grab * 0.12, -0.82, holding);
-      rig.rightArm.rotation.z = lerp(-0.2, -0.12, holding);
-      rig.rightElbow.rotation.x = lerp(-1.0 - grab * 0.16, -1.02, holding);
+      rig.leftArm.rotation.x = lerp(-0.72 - grab * 0.14, -0.68, holding);
+      rig.leftArm.rotation.z = lerp(0.22, -0.24, holding);
+      rig.leftElbow.rotation.x = lerp(-1.05 + grab * 0.18, -1.68, holding);
+      rig.rightArm.rotation.x = lerp(-0.86 + grab * 0.12, -0.16, holding);
+      rig.rightArm.rotation.z = lerp(-0.2, 0.72, holding);
+      rig.rightElbow.rotation.x = lerp(-1.0 - grab * 0.16, -1.52, holding);
       rig.head.rotation.x = 0.16 + crouch * 0.16;
       rig.head.rotation.y = lerp(0.12 + Math.sin(frame * 0.12) * 0.06, 0.02, holding);
     } else {
@@ -296,12 +294,12 @@ const LootWorld: React.FC = () => {
       const idleBob = Math.sin(frame * 0.18) * 0.015;
       rig.body.position.y = idleBob;
       rig.waist.rotation.x = 0.04;
-      rig.leftArm.rotation.x = -0.98;
-      rig.leftArm.rotation.z = 0.18;
-      rig.leftElbow.rotation.x = -1.15;
-      rig.rightArm.rotation.x = -0.82;
-      rig.rightArm.rotation.z = -0.14;
-      rig.rightElbow.rotation.x = -1.04;
+      rig.leftArm.rotation.x = 0.05;
+      rig.leftArm.rotation.z = 0.08;
+      rig.leftElbow.rotation.x = -0.12;
+      rig.rightArm.rotation.x = 0.36;
+      rig.rightArm.rotation.z = -0.36;
+      rig.rightElbow.rotation.x = -1.98;
 
       const turnIn = interpolate(frame, [180, 212], [0, 1], {
         ...clamp,
@@ -323,11 +321,9 @@ const LootWorld: React.FC = () => {
 
       // Gestur "Well, that's it, guys!" (293–325) dan angguk "Well done!" (325–360).
       const shrugIn = interpolate(frame, [290, 302, 322, 334], [0, 1, 1, 0], clamp);
-      rig.leftArm.rotation.x = lerp(-0.98, -0.62, shrugIn);
-      rig.leftArm.rotation.z = lerp(0.18, 0.62, shrugIn);
-      rig.leftElbow.rotation.x = lerp(-1.15, -1.42, shrugIn);
-      rig.rightArm.rotation.x = lerp(-0.82, -0.58, shrugIn * 0.75);
-      rig.rightElbow.rotation.x = lerp(-1.04, -1.32, shrugIn * 0.75);
+      rig.leftArm.rotation.x = lerp(0.05, -0.62, shrugIn);
+      rig.leftArm.rotation.z = lerp(0.08, 0.62, shrugIn);
+      rig.leftElbow.rotation.x = lerp(-0.12, -1.42, shrugIn);
       if (frame >= 322) {
         const nod = Math.sin((frame - 322) * 0.34);
         rig.head.rotation.x += nod * 0.1 * interpolate(frame, [322, 334], [0, 1], clamp);
@@ -335,11 +331,20 @@ const LootWorld: React.FC = () => {
       }
     }
 
-    // Senapan yang dipegang (relatif pinggang).
+    // Senapan yang dipegang: konversi pose lokal pinggang ke world (rig di scene root).
     heldRifle.group.visible = looted && (inLoot || shot.id === 'impact');
-    heldRifle.group.position.set(0.2, 0.26, 0.4);
-    heldRifle.group.rotation.set(-0.12, 0.18, 0.06);
-    heldRifle.group.scale.setScalar(1.02);
+    rig.root.updateMatrixWorld(true);
+    const riflePos = inLoot ? RIFLE_HOLD_POS : RIFLE_TPV_POS;
+    const rifleRot = inLoot ? RIFLE_HOLD_ROT : RIFLE_TPV_ROT;
+    const localMatrix = new THREE.Matrix4().compose(
+      new THREE.Vector3(...riflePos),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(...rifleRot)),
+      new THREE.Vector3(0.95, 0.95, 0.95),
+    );
+    const worldMatrix = new THREE.Matrix4().multiplyMatrices(rig.waist.matrixWorld, localMatrix);
+    worldMatrix.decompose(heldRifle.group.position, heldRifle.group.quaternion, heldRifle.group.scale);
+  } else {
+    heldRifle.group.visible = false;
   }
 
   return (
@@ -364,6 +369,7 @@ const LootWorld: React.FC = () => {
       <primitive object={sky.root} />
       <primitive object={outpost.root} />
       <primitive object={crate.group} />
+      <primitive object={heldRifle.group} />
       <primitive object={intactBuilding.group} />
       <primitive object={ruinedBuilding.group} />
       <primitive object={jet.group} />
@@ -446,7 +452,8 @@ const AllahuOverlay: React.FC<{ frame: number }> = ({ frame }) => {
 const GameHud: React.FC<{ frame: number }> = ({ frame }) => {
   const { fps } = useVideoConfig();
   const looted = frame >= CLIP01LOOT_OVERLAY.pickupFrame;
-  const healthPct = interpolate(frame, [0, 120, 190, 215], [1, 1, 1, 0.72], clamp);
+  const healthPct = interpolate(frame, [0, 180, 185, 190], [1, 1, 0.38, 0], clamp);
+  const eliminated = frame >= 184;
   const ammoPop = looted
     ? spring({
         frame: frame - CLIP01LOOT_OVERLAY.pickupFrame,
@@ -485,13 +492,13 @@ const GameHud: React.FC<{ frame: number }> = ({ frame }) => {
             style={{
               width: `${healthPct * 100}%`,
               height: '100%',
-              background: healthPct > 0.85 ? '#4ADE80' : '#FB923C',
+              background: healthPct > 0.5 ? '#4ADE80' : '#EF4444',
               borderRadius: 8,
             }}
           />
         </div>
-        <div style={{ marginTop: 6, fontSize: 15, fontWeight: 700, color: 'rgba(248,250,252,0.72)', letterSpacing: 2 }}>
-          {Math.round(healthPct * 100)} HP
+        <div style={{ marginTop: 6, fontSize: 15, fontWeight: 700, color: eliminated ? '#F87171' : 'rgba(248,250,252,0.72)', letterSpacing: 2 }}>
+          {eliminated ? 'ELIMINATED' : `${Math.round(healthPct * 100)} HP`}
         </div>
       </div>
 
@@ -569,7 +576,91 @@ const GameHud: React.FC<{ frame: number }> = ({ frame }) => {
         </div>
       ) : null}
 
+      {/* Banner eliminasi ala battle royale, muncul sesaat setelah gedung meledak */}
+      <EliminatedBanner frame={frame} />
     </>
+  );
+};
+
+const EliminatedBanner: React.FC<{ frame: number }> = ({ frame }) => {
+  const { fps } = useVideoConfig();
+  const start = 184;
+  if (frame < start || frame > 286) return null;
+  const local = frame - start;
+  const pop = spring({ frame: local, fps, config: { damping: 13, stiffness: 210, mass: 0.65 } });
+  const enter = interpolate(pop, [0, 1], [0, 1]);
+  const out = interpolate(frame, [270, 286], [1, 0], clamp);
+  const opacity = Math.min(1, enter * 1.2) * out;
+  const scale = lerp(0.82, 1, Math.min(1, enter));
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: 448,
+        left: 72,
+        right: 150,
+        display: 'flex',
+        justifyContent: 'center',
+        zIndex: 14,
+        pointerEvents: 'none',
+        opacity,
+        transform: `scale(${scale})`,
+      }}
+    >
+      <div
+        style={{
+          width: '100%',
+          backgroundColor: 'rgba(12, 6, 10, 0.82)',
+          border: '2px solid rgba(239, 68, 68, 0.85)',
+          borderLeft: '10px solid #EF4444',
+          borderRadius: 12,
+          padding: '14px 20px 15px',
+          textAlign: 'center',
+          boxShadow: '0 10px 0 rgba(127, 29, 29, 0.55)',
+        }}
+      >
+        <div
+          style={{
+            color: '#EF4444',
+            fontFamily: "'Arial Black', Impact, system-ui, sans-serif",
+            fontWeight: 900,
+            fontSize: 58,
+            lineHeight: 1,
+            letterSpacing: 3,
+            textTransform: 'uppercase',
+          }}
+        >
+          ELIMINATED
+        </div>
+        <div
+          style={{
+            marginTop: 10,
+            color: '#F8FAFC',
+            fontFamily: "'Arial Black', Impact, system-ui, sans-serif",
+            fontWeight: 800,
+            fontSize: 25,
+            letterSpacing: 1,
+            textTransform: 'uppercase',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          JAMAR was killed by <span style={{ color: '#FCA5A5' }}>KAMIKAZE_JET</span>
+        </div>
+        <div
+          style={{
+            marginTop: 8,
+            color: 'rgba(248,250,252,0.68)',
+            fontFamily: "'Arial Black', Impact, system-ui, sans-serif",
+            fontWeight: 700,
+            fontSize: 16,
+            letterSpacing: 2.2,
+            textTransform: 'uppercase',
+          }}
+        >
+          M4A1 · 0 KILLS · #14 / 50
+        </div>
+      </div>
+    </div>
   );
 };
 

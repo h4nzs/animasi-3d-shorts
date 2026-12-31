@@ -190,7 +190,7 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] S36B flashback Kasya–Kenz duduk (`sit`, bukan `talk`) dengan caption "she was sick."; S38 Kairo `kneelRise`→`confront` (marah+tears) → lesu saat Kenz bicara; **kedua wajah 3/4 terpisah jelas** (bukan tumpang tindih; cek f4280/f4300/f4320/f4350/f4385); S39 `kneelWipe` lalu `lookX:-.25/head.y:-.3` menoleh ke arah Kenz; S39B wide pullback tidak terhalang pohon, Kairo kecil di samping nisan, Kenz terlihat jelas berjalan diagonal menjauh tanpa terpotong, ruang kosong terbaca (cek f4505/f4520/f4535/f4552/f4558). Catatan: kamera z negatif membuat layar kanan = −X.
 - [ ] Endcard 4560–4630 fade 22f menampilkan eyebrow `episode 02` + judul `she always won.` tanpa baris moral; tidak ada teks moral lama.
 - [ ] Pose baru `kneelRise`/`kneelWipe`/`confront`/`peek` ada di `HeroPose`; `createPillBottle` + env cafe/rooftop + bottle di-dispose; semua animasi dari `useCurrentFrame()` tanpa `useFrame`/`Math.random`/`Date.now`/CSS keyframes/blur.
-- [ ] `npm run typecheck` + `npm run validate:dataset` (161 pelajaran) lolos; checkpoint ck14–ck20 ditinjau (ck18/ck19 framing final S16B/S38/S39/S39B; ck20 S12 Kasya speaker); draft GH `out/gh-ep02-draft/EP02-draft/EP02-draft.mp4` (540x960, 154,35 dtk, tanpa musik); final 1080x1920 hanya setelah approval user dan belum dirender.
+- [ ] `npm run typecheck` + `npm run validate:dataset` (162 pelajaran) lolos; checkpoint ck14–ck20 ditinjau (ck18/ck19 framing final S16B/S38/S39/S39B; ck20 S12 Kasya speaker); draft GH `out/gh-ep02-draft/EP02-draft/EP02-draft.mp4` (540x960, 154,35 dtk, tanpa musik); final 1080x1920 hanya setelah approval user dan belum dirender.
 
 ## 4q. QA audio ambient + SFX untuk setiap episode baru (L-142, L-147)
 - [ ] Episode baru memiliki minimal 1 loop ambient per environment yang dipakai + one-shot SFX untuk aksi penting; tidak ada BGM/musik kecuali user meminta eksplisit.
@@ -215,9 +215,10 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 
 ## 4t. QA varian klip rekreasi (L-161)
 - [ ] Varian baru memakai komposisi & file terpisah (`Clip01Loot`), tidak mengubah scene klip lama; audio & kredit kreator asli tetap sama.
-- [ ] Objek yang menempel ke rig/peti (senapan) di-`add()` manual lewat `useEffect` dan tidak dirender ganda sebagai `<primitive>` (hindari rifle melayang).
+- [ ] Objek statis di peti boleh di-`add()` manual, tetapi objek yang menempel ke sendi rig bergerak (senapan di tangan) dirender `<primitive>` di scene root lalu ditransformasi dari `rig.waist.matrixWorld * localMatrix` (L-162; `rig.waist.add()` manual tidak ter-render). Cek visual rifle benar-benar terlihat & tangan menempel di grip/handguard.
 - [ ] Karakter gelap (`char19`) terbaca di latar terang: cek ambient/hemisphere/directional + fill light; cek gedung runtuh/ledakan/asap terbaca.
 - [ ] HUD/prompt tidak menutupi muka karakter; caption rekreasi tanpa badge nama; TPV menampilkan aksi inti + `char19` menoleh ke belakang saat gedung meledak.
+- [ ] Jet/aksi kejut dipercepat (mis. `pow(raw,2.35)` mulai frame 146) + ledakan besar; UI battleroyale `ELIMINATED — JAMAR was killed by KAMIKAZE_JET` + health bar habis muncul sesaat setelah impact; material rifle kontras dengan badan `char19`.
 - [ ] Ambient loop + one-shot SFX orisinal tanpa BGM; `npm run typecheck` + `npm run validate:dataset` lolos.
 
 ## 5. Sebelum commit

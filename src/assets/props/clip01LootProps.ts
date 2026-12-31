@@ -48,10 +48,10 @@ export type ClipProp = {
 /** Senapan serbu low-poly original; laras mengarah +Z (depan karakter). */
 export function createRifle(): ClipProp {
   const group = new THREE.Group();
-  const black = lambert('#111827');
-  const gunmetal = lambert('#64748B');
-  const tan = lambert('#A16207');
-  const grey = lambert('#64748B');
+  const black = lambert('#334155');
+  const gunmetal = lambert('#94A3B8');
+  const tan = lambert('#B45309');
+  const grey = lambert('#CBD5E1');
 
   // Receiver + handguard
   box(group, 0.08, 0.1, 0.42, gunmetal, 0, 0, 0.02);
