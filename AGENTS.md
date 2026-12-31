@@ -68,7 +68,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 ## Database Pengalaman Agen (WAJIB saat mulai sesi)
 Sebelum mengubah scene/kamera/pose/prop, baca:
 - `docs/agent-dataset/README.md` — cara pakai & skema dataset.
-- `docs/agent-dataset/lessons.jsonl` — 162 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/lessons.jsonl` — 163 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
 - `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
 - `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
 - `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.

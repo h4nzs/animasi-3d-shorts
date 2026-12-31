@@ -220,6 +220,7 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] HUD/prompt tidak menutupi muka karakter; caption rekreasi tanpa badge nama; TPV menampilkan aksi inti + `char19` menoleh ke belakang saat gedung meledak.
 - [ ] Jet/aksi kejut dipercepat (mis. `pow(raw,2.35)` mulai frame 146) + ledakan besar; UI battleroyale `ELIMINATED — JAMAR was killed by KAMIKAZE_JET` + health bar habis muncul sesaat setelah impact; material rifle kontras dengan badan `char19`.
 - [ ] Ambient loop + one-shot SFX orisinal tanpa BGM; `npm run typecheck` + `npm run validate:dataset` lolos.
+- [ ] Render lokal tidak menimpa concurrency ke 1 tanpa alasan: pakai default config `2` atau `--concurrency=2` (L-163); hanya turun ke 1 bila OOM.
 
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).

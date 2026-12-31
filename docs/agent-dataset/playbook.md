@@ -334,6 +334,7 @@ ffmpeg -v error -y -i out/lab-reel-draft.mp4 -vf "select='eq(n,15)+eq(n,75)+eq(n
 
 ## 32. Render video draft/final di GitHub Actions (L-146)
 - **Pembagian tugas:** still/checkpoint (`remotion still`, `render ... --frames=... --image-format=jpeg`), uji audio pendek (`--frames=... --scale=0.25`), dan eksperimen visual **tetap lokal**. Video draft/final penuh atau klip panjang **di GitHub Actions**.
+- **Concurrency lokal (L-163):** `remotion.config.ts` mengunci `Config.setConcurrency(2)`; jangan menimpa ke 1 tanpa alasan. Checkpoint beberapa frame jalankan tanpa flag atau `--concurrency=2` (`npx remotion render src/index.ts Clip01Loot out/cek --frames=100,170,190 --scale=0.5 --image-format=jpeg --concurrency=2`). Turunkan ke 1 hanya bila RAM benar-benar penuh/OOM dan catat alasannya. GitHub Actions tetap memakai input `concurrency` (public 4, private 2).
 - **Workflow:** `.github/workflows/render.yml` (`workflow_dispatch`) input `composition` (default EP02), `mode` (`draft`=scale .5/crf 28, `final`=scale 1/crf 23), `frames` opsional (`0-179` -> output `*-clip.mp4`), `concurrency` default 4. Runner `ubuntu-latest` 4 vCPU/16 GB (public) atau 2 vCPU/8 GB (private), timeout 350m, Node 24 + `npm ci`, upload artifact `<COMP>-<MODE>` retention 14 hari.
 - **Perintah:**
   ```sh
