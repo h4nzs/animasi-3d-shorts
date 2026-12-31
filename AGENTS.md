@@ -42,6 +42,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 6. **Hak Cipta & Kebijakan AI:** Karakter harus tetap memakai skin orisinal di `public/skins/`. Dunia tetap memakai tekstur prosedural orisinal di `world.ts` (jangan commit tekstur default Minecraft ke repo publik).
 7. **Audio Tiap Episode Wajib Ada Ambient + SFX (L-142, L-147):** Setiap episode baru tidak boleh hanya VO + keheningan. Wajib tambahkan **ambient loop per environment** (mis. classroom/park/city/cemetery/cafe/rooftop) dan **one-shot SFX** untuk aksi penting (pintu, langkah, kursi, halaman, bell, botol, dsb.) agar audio tidak datar. Ikuti pola EP02: sintesis deterministik Python stdlib (`scripts/gen-ep02-ambient.py` -> `public/sfx/epXX-*.wav`, 22050 Hz mono 16-bit) atau aset orisinal bebas royalti; merge shot berurutan ber-env sama menjadi segmen ambient (`<Audio loop volume={1.1}>`), cue SFX `.35-.55` di `<Sequence durationInFrames={60}>`. **Jangan tambah BGM/musik** kecuali user meminta (user sering mengedit musik manual). Level ambient ±−36..−38 dB relatif VO; verifikasi `ffmpeg -af volumedetect` agar VO tetap dominan.
 8. **Bahasa Santai, Sindiran & Kata Kasar Sesuai Konteks (L-150):** Dialog dan caption boleh memakai bahasa gaul, **sindiran, sarkasme, roast/banter, dan kata kasar ringan–sedang** (ID: *anjir, jir, sial, bangsat, tolol, goblok, bego, kampret*; EN: *damn, hell, crap, shit, freaking, ass, suck, idiot/stupid*) agar terasa santai, bebas, hidup, dan cocok dengan alur/karakter — jangan kaku/formal. Sesuaikan tingkat kekasaran dengan karakter & momen (Kenz deadpan/getir, Kairo overreact/dramatis, Rian sarkas lelah, Kasya polos tapi bisa blunt); jangan menumpuk umpatan di setiap kalimat. **Batas aman:** tanpa slur/SARA, pelecehan seksual, body-shaming permanen, ancaman nyata, atau konten dewasa eksplisit; untuk target monetisasi/brand hindari umpatan berat yang memicu age-restriction. Caption tetap sama persis dengan transkrip VO.
+9. **Rekreasi Klip Referensi (Audio Viral YouTube, L-158):** selingan boleh memakai audio klip viral dari YouTube, tetapi wajib pecah dulu menjadi `ref/clip01/` (di-.gitignore) berisi `source.mp4` + `frame_*.jpg` per detik (fps=1, atau fps=2 untuk reaksi cepat) + audio `public/audio-clip01.mp3`; agent membaca frame + transkrip (`scripts/vo-stt.sh`, opsional) lalu menuangkannya ke `src/episodes/epXX.ts` & `Root.tsx`. **Jangan sertakan potongan video asli** (visual 100% animasi 3D orisinal), wajib kredit kreator asli di deskripsi & komentar pin (`Original audio by @NamaYouTuber`), pilih klip tanpa musik berhak cipta, dan jadikan episode orisinal tulang punggung channel. Detail: `docs/01-workflow-produksi.md` & `docs/04`.
 
 ## Alur Kerja & Perintah Hemat Waktu
 - **Audio-first:** Kunci durasi voiceover terlebih dahulu (`durationInFrames = Math.ceil(detik * 30)`).
@@ -64,7 +65,7 @@ Panduan proyek animasi 3D vertikal (9:16, 1080x1920, 30 fps) berbasis **Remotion
 ## Database Pengalaman Agen (WAJIB saat mulai sesi)
 Sebelum mengubah scene/kamera/pose/prop, baca:
 - `docs/agent-dataset/README.md` — cara pakai & skema dataset.
-- `docs/agent-dataset/lessons.jsonl` — 150 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
+- `docs/agent-dataset/lessons.jsonl` — 158 pelajaran terstruktur dari semua sesi (kesalahan, akar masalah, solusi terbukti).
 - `docs/agent-dataset/playbook.md` — angka kamera 9:16, pose, face config, staging, perintah render.
 - `docs/agent-dataset/qa-checklist.md` — daftar cek sebelum render penuh & commit.
 - `docs/agent-dataset/experiments.md` — logbook eksperimen naratif per sesi.
@@ -73,7 +74,7 @@ Setelah menemukan hal non-trivial baru (gejala -> sebab -> solusi), **tambahkan 
 
 ## Referensi Detail (`docs/`)
 Baca file terkait hanya saat dibutuhkan agar konteks tetap hemat:
-- `docs/01-workflow-produksi.md` — alur 6 tahap, flag render aman (`--scale=0.5`/`0.75`), tools.
+- `docs/01-workflow-produksi.md` — alur 6 tahap, flag render aman (`--scale=0.5`/`0.75`), alur khusus rekreasi klip referensi (audio viral YouTube), tools.
 - `docs/02-storytelling-hooks-pacing.md` — struktur edukasi/meme, seamless loop, kamera & zona aman caption.
 - `docs/03-voiceover-google-tts.md` — panduan lengkap tag `<...>`, `|...|`, style, & format output VO siap salin ke Google AI Studio Speech Playground.
 - `docs/04-visual-hak-cipta-monetisasi.md` — aturan skin/voxel, hak cipta, label AI, & strategi monetisasi Indonesia.

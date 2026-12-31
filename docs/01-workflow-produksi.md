@@ -25,6 +25,51 @@ Alur 6 tahap bergaya studio mini: **kunci keputusan di hulu** (ide, audio, story
    - Draft/final video penuh: **GitHub Actions** (runner public 4 vCPU/16 GB RAM jauh lebih cepat dari laptop low-end; EP02 draft 4630f = 25 mnt di runner vs estimasi 2+ jam lokal). Panduan lengkap, perintah `gh workflow run`, batas kuota, concurrency, dan troubleshooting: `docs/11-render-github-actions.md`.
    - Final 1080x1920 hanya setelah approval user; verifikasi `ffprobe` + `ffmpeg volumedetect` + contact sheet setelah artifact diunduh.
 
+## Alur Khusus: Rekreasi Klip Referensi (Audio Viral YouTube)
+
+Selain episode orisinal, VoxtionLab bisa membuat selingan dari **audio klip viral YouTube** (rekreasi visual 100% animasi 3D orisinal). Karena AI agent membaca **gambar statis** (bukan stream video langsung), pecah klip referensi menjadi **audio terpisah + kumpulan frame per detik + transkrip bertimestamp** agar agent bisa melihat urutan adegan, ekspresi, sudut kamera, dan tempo dialog untuk diterjemahkan menjadi `epXX.ts`.
+
+**Tools:** `ffmpeg` dan `yt-dlp` (sudah terpasang di laptop ini). Folder mentah `ref/` masuk `.gitignore` agar klip tidak ikut commit; audio hasil ekstrak di `public/` tetap di-track.
+
+### 1. Siapkan folder & ekstrak klip (3 perintah)
+```sh
+mkdir -p ref/clip01
+
+# 1. Unduh klip referensi (480p cukup untuk dibaca AI)
+yt-dlp -f "bestvideo[height<=480]+bestaudio/best[height<=480]" \
+  --download-sections "*00:00:10-00:00:40" \
+  -o "ref/clip01/source.mp4" "URL_VIDEO_YOUTUBE"
+
+# 2. Ekstrak audio untuk public/
+ffmpeg -i ref/clip01/source.mp4 -vn -acodec libmp3lame -q:a 4 public/audio-clip01.mp3
+
+# 3. Ekstrak 1 gambar per detik (kecil, 480 lebar, hemat token vision)
+ffmpeg -i ref/clip01/source.mp4 -vf "fps=1,scale=480:-1" ref/clip01/frame_%02d.jpg
+```
+Untuk adegan reaksi yang sangat cepat/lucu, naikkan `fps=1` menjadi `fps=2`. (Contoh nama file generik: `ref/clip'N'/` dan `public/audio-clip'N'.mp3`.)
+
+### 2. Prompt agent untuk storyboard
+Setelah folder `ref/clip01/` dan audio siap, arahkan agent (mis. DeepSeek V4.1) dengan prompt:
+```text
+Baca AGENTS.md. Saya ingin merekreasi momen dari klip referensi di folder ref/clip01/.
+- File audio sudah saya taruh di public/audio-clip01.mp3 (durasi: [X] detik).
+- Lihat urutan gambar di ref/clip01/frame_*.jpg untuk memahami posisi karakter, ekspresi, aksi, dan pergantian sudut kamera tiap detik.
+
+Tugas:
+1. Ringkas urutan adegan & ekspresi dari frame tersebut.
+2. Petakan ke karakter orisinal saya di src/assets/characters.ts.
+3. Buatkan file episode baru src/episodes/epXX.ts lengkap dengan pose sendi, ekspresi wajah/pupil/blush, pergerakan kamera, dan caption yang sinkron dengan durasi audio (daftarkan juga komposisinya di src/Root.tsx).
+4. Setelah selesai, render 4 frame checkpoint ke out/ untuk saya cek sebelum render penuh.
+```
+Jika dialog berbahasa Inggris/Indonesia dan agent butuh teks persis, tempelkan transkrip singkat per detik bersama prompt. Untuk transkrip + timestamp otomatis, jalankan STT lokal: `scripts/vo-stt.sh public/audio-clip01.mp3` (output `out/vo-stt/<nama>.txt` + `.words.json`, lihat `docs/03`).
+
+### 3. Aturan produksi & hak cipta (wajib)
+- **Posisi sebagai selingan:** rekreasi audio viral cocok untuk menarik penonton, tetapi **episode orisinal tetap tulang punggung channel VoxtionLab** (100% aman monetisasi).
+- **Wajib kredit kreator asli** di deskripsi dan komentar yang di-pin, mis. `Original audio by @NamaYouTuber` (sertakan link bila ada).
+- **Pilih klip bersih tanpa musik berhak cipta** di belakang suara agar tidak terkena klaim Content ID.
+- **Jangan sertakan potongan video asli** di hasil render — 100% visual adalah animasi 3D buatan sendiri (karya transformatif); kreator asli tetap berhak mengajukan keberatan bila tidak berkenan.
+- Tetap ikuti aturan episode baru: VO/audio-first, ambient + SFX orisinal tanpa BGM (L-142/L-147), caption = transkrip audio, deterministik, dan cek 4 frame checkpoint sebelum render penuh.
+
 ## Tools & Skill Pendamping
 - **Agen Coding:** DeepSeek V4.1 (mampu code + vision untuk mengecek `out/cek.png`) atau Claude/OpenCode.
 - **Skill proyek:** `skills/animasi-3d-shorts/SKILL.md` (memori agen: aturan kritis, peta file, perintah render; symlink ke `.agents/skills/animasi-3d-shorts`).

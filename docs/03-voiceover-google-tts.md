@@ -85,6 +85,8 @@ Output:
 
 `scripts/vo-stt.sh` mengonversi audio apa pun (wav/mp3) ke 16kHz mono dulu via ffmpeg, menjalankan `whisper-cli -ml 1 -oj`, lalu `scripts/format-vo-stt.mjs` menggabungkan token menjadi kata bertimestamp. `out/` gitignored.
 
+**Untuk alur rekreasi klip referensi (L-158):** jalankan `scripts/vo-stt.sh public/audio-clip01.mp3` pada audio hasil ekstraksi `ffmpeg` agar caption/beat episode `epXX.ts` sinkron dengan dialog asli; panduan ekstraksi frame + prompt storyboard ada di `docs/01-workflow-produksi.md`.
+
 ### Catatan akurasi
 - Timestamp whisper bersifat perkiraan (~0,1–0,3 dtk); untuk VO dengan jeda dramatis/tag `<gasp>`/`<chuckle>`, cek ulang batas kalimat dengan `ffmpeg silencedetect` dan/atau dengarkan draft.
 - Kata yang sangat pendek/tertutup tag ekspresi bisa terlewat (contoh: kata "Aku" pendek di awal kalimat Kasya tidak tertangkap model small); selalu cocokkan dengan naskah asli.

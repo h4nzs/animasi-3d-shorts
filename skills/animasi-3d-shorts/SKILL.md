@@ -20,7 +20,7 @@ Skill ini adalah pengingat cepat urutan kerja dan jebakan yang sudah pernah terj
 
 Untuk konten: `docs/07-riset-konten-hooks-genz.md` (Indonesia/Gen Z) dan
 `docs/08-riset-konten-english-global.md` (Inggris/global). Untuk VO: `docs/03-voiceover-google-tts.md`.
-Untuk hak cipta/monetisasi: `docs/04-visual-hak-cipta-monetisasi.md`.
+Untuk hak cipta/monetisasi & aturan rekreasi klip referensi: `docs/04-visual-hak-cipta-monetisasi.md` (alur teknis di `docs/01-workflow-produksi.md`).
 
 ## 2. Aturan yang paling sering dilanggar
 - **Deterministik 100%:** semua gerak dari `useCurrentFrame()` + `useVideoConfig().fps`; RNG ber-seed hanya saat setup. **Dilarang** `useFrame()`, `Math.random()`, `Date.now()`, CSS keyframes/transitions.
@@ -36,6 +36,7 @@ Untuk hak cipta/monetisasi: `docs/04-visual-hak-cipta-monetisasi.md`.
 - **Jangan commit/push/install paket/ubah sistem** tanpa izin eksplisit. Jangan print secrets. Jangan sentuh perubahan user lain.
 - **Audio tiap episode WAJIB ada ambient + SFX (L-142, L-147):** bukan hanya VO + hening. Buat minimal 1 loop ambient per environment + one-shot SFX aksi penting (pola `scripts/gen-ep02-ambient.py` -> `public/sfx/epXX-*.wav`, 22050 Hz mono 16-bit, atau aset orisinal bebas royalti). **Tanpa BGM/musik** kecuali user minta. Ambient −36..−38 dB, SFX .35–.55, VO dominan; verifikasi `ffmpeg volumedetect`. Merge shot berurutan env sama menjadi segmen ambient (`<Audio loop volume={1.1}>`).
 - **Render video draft/final penuh di GitHub Actions (L-146):** still/checkpoint/uji audio pendek tetap lokal; draft/final 1080x1920 lewat `.github/workflows/render.yml` (`gh workflow run render.yml -f composition=EP02 -f mode=draft -f concurrency=4`; public 4-core, private wajib concurrency 2). Benchmark EP02 draft 4630f = 25 mnt 22 dtk (lokal ~32 frame/menit). Final 1080x1920 hanya setelah approval user. Panduan: `docs/11-render-github-actions.md`.
+- **Rekreasi klip referensi / audio viral YouTube (L-158):** selingan boleh, tetapi pecah klip dulu menjadi `ref/clipNN/source.mp4` (gitignored) + `frame_*.jpg` (`fps=1`, `fps=2` untuk reaksi cepat) + `public/audio-clipNN.mp3`; baca frame & transkrip (`scripts/vo-stt.sh`) sebelum menulis `src/episodes/epXX.ts` + register `Root.tsx`. Jangan pakai potongan video asli (visual 100% animasi 3D orisinal), wajib kredit kreator asli di deskripsi/komentar pin, pilih audio tanpa musik berhak cipta, dan jaga episode orisinal sebagai tulang punggung channel aman monetisasi. Detail: `docs/01` & `docs/04`.
 - **Dialog santai, sindiran & kata kasar sesuai konteks (L-150):** naskah boleh memakai slang, sindiran, sarkasme, roast, dan kata kasar ringan–sedang (ID/EN) agar hidup dan tidak kaku; sesuaikan dengan karakter & alur, jangan bertumpuk. Batas: tanpa slur/SARA, pelecehan seksual, ancaman nyata, atau konten dewasa eksplisit; hindari umpatan berat untuk target monetisasi. Caption = transkrip VO.
 
 ## 3. Peta singkat proyek

@@ -190,7 +190,7 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] S36B flashback Kasya–Kenz duduk (`sit`, bukan `talk`) dengan caption "she was sick."; S38 Kairo `kneelRise`→`confront` (marah+tears) → lesu saat Kenz bicara; **kedua wajah 3/4 terpisah jelas** (bukan tumpang tindih; cek f4280/f4300/f4320/f4350/f4385); S39 `kneelWipe` lalu `lookX:-.25/head.y:-.3` menoleh ke arah Kenz; S39B wide pullback tidak terhalang pohon, Kairo kecil di samping nisan, Kenz terlihat jelas berjalan diagonal menjauh tanpa terpotong, ruang kosong terbaca (cek f4505/f4520/f4535/f4552/f4558). Catatan: kamera z negatif membuat layar kanan = −X.
 - [ ] Endcard 4560–4630 fade 22f menampilkan eyebrow `episode 02` + judul `she always won.` tanpa baris moral; tidak ada teks moral lama.
 - [ ] Pose baru `kneelRise`/`kneelWipe`/`confront`/`peek` ada di `HeroPose`; `createPillBottle` + env cafe/rooftop + bottle di-dispose; semua animasi dari `useCurrentFrame()` tanpa `useFrame`/`Math.random`/`Date.now`/CSS keyframes/blur.
-- [ ] `npm run typecheck` + `npm run validate:dataset` (157 pelajaran) lolos; checkpoint ck14–ck20 ditinjau (ck18/ck19 framing final S16B/S38/S39/S39B; ck20 S12 Kasya speaker); draft GH `out/gh-ep02-draft/EP02-draft/EP02-draft.mp4` (540x960, 154,35 dtk, tanpa musik); final 1080x1920 hanya setelah approval user dan belum dirender.
+- [ ] `npm run typecheck` + `npm run validate:dataset` (158 pelajaran) lolos; checkpoint ck14–ck20 ditinjau (ck18/ck19 framing final S16B/S38/S39/S39B; ck20 S12 Kasya speaker); draft GH `out/gh-ep02-draft/EP02-draft/EP02-draft.mp4` (540x960, 154,35 dtk, tanpa musik); final 1080x1920 hanya setelah approval user dan belum dirender.
 
 ## 4q. QA audio ambient + SFX untuk setiap episode baru (L-142, L-147)
 - [ ] Episode baru memiliki minimal 1 loop ambient per environment yang dipakai + one-shot SFX untuk aksi penting; tidak ada BGM/musik kecuali user meminta eksplisit.
@@ -203,6 +203,13 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Workflow sudah ter-push ke branch default; repo public pakai `concurrency=4` (private wajib 2); input `composition`, `mode` (draft/final), `frames` opsional benar.
 - [ ] Final 1080x1920 hanya dijalankan setelah approval user; draft 540x960 dicek dulu (ffprobe durasi/resolusi/codec, volumedetect, contact sheet).
 - [ ] Artifact `<COMP>-<MODE>` diunduh sebelum 14 hari ke `out/` (gitignored), bukan di-commit; path ditemukan via `find out/... -name '*.mp4'` karena bisa bersarang; catat benchmark/waktu di docs.
+
+## 4s. QA rekreasi klip referensi / audio viral YouTube (L-158)
+- [ ] Folder `ref/clipNN/` ada di `.gitignore` (`git status` tidak menampilkan klip mentah) dan berisi `source.mp4` + `frame_*.jpg` (fps=1; fps=2 untuk reaksi cepat) + audio `public/audio-clipNN.mp3`.
+- [ ] Episode baru didaftarkan di `src/Root.tsx` (durasi = durasi audio), caption/beat sinkron dengan transkrip (`scripts/vo-stt.sh` bila perlu), pose/face/kamera ditulis di data `src/episodes/epXX.ts`.
+- [ ] Hasil render 100% animasi 3D orisinal — tidak ada potongan video/frame asli di video; tidak memakai musik berhak cipta di belakang audio.
+- [ ] Kredit kreator asli (`Original audio by @NamaYouTuber`) tercantum di deskripsi & komentar pin; episode orisinal tetap jadi konten utama channel.
+- [ ] Tetap cek 4 frame checkpoint lokal sebelum render penuh; ambient + SFX orisinal tanpa BGM; batas aman bahasa (L-150).
 
 ## 5. Sebelum commit
 - [ ] Docs terkait diperbarui (AGENTS.md, docs/04, docs/06, dataset).
