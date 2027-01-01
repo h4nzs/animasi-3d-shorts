@@ -233,3 +233,11 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Pose MCU/close tidak memakai `think`/`facepalm`/`leanWall` bila menutupi wajah; karakter `char6` (poni mini) & `char19` (masker) dicek kontras dan jarak kamera (jangan close-up terlalu dekat).
 - [ ] Env yang dipakai satu episode dibuat sekali di `useMemo` + di-dispose semua (`disposeEp02Group`); prop baru (neraca) masuk frame di shot yang dimaksud.
 - [ ] Ambient loop tiap env (mean ≈ −36..−38 dB) + one-shot SFX orisinal tanpa BGM; semua file `public/sfx/ep04-*.wav` & VO ada; `npm run typecheck` + `npm run validate:dataset` lolos.
+
+## 4v. QA rekreasi klip FPS squad (`Clip02`, L-166)
+- [ ] `createSkyEnvironment()` Clip01 bila dipakai di peta panjang: naikkan `sky.root.position.y` (~11) agar awan rendah z -10..-26 tidak menutupi kamera gudang; cek frame shot gudang/langit tidak abu-abu polos.
+- [ ] Kamera portrait tidak di belakang badan karakter sampai menutupi wajah/target; untuk MCU/close-up Kenz `lookAt.y≈1,62–1,68`, jarak fov cukup, kepala terlihat di bawah judul (top 152–350) dan air mata `tears:true` terbaca.
+- [ ] Killfeed HUD durasi pendek (≤36f) tidak tumpang tindih dengan kill berikutnya; `SQUAD n KILLS` naik di frame yang sama dengan kill; muzzle flash/tracer/hit spark muncul di frame tembakan.
+- [ ] Semua rig dimuat dengan map berbasis `key` (callback async), di-dispose; rifle tiap karakter di-`syncRifle` via `waist.matrixWorld` (L-162), `hidden` saat enemy `ko`.
+- [ ] Caption Inggris tanpa badge nama, judul persisten "Bro was the target audience", kredit `Original audio by GAMEME`, audio asli dominan di atas ambient/SFX; `npm run typecheck` + `npm run validate:dataset` lolos; checkpoint lokal `--concurrency=2`.
+
