@@ -65,21 +65,21 @@ const RIFLE_SCALE = 0.95;
 type FireCue = { shooter: CastKey; frame: number; target: Vec3; big?: boolean };
 
 const FIRE_CUES: FireCue[] = [
-  // S2 firefight (75–150), kill Kairo @102
-  { shooter: 'kairo', frame: 82, target: [-0.35, 1.15, -8.4] },
-  { shooter: 'rian', frame: 88, target: [-0.3, 1.15, -7.8] },
-  { shooter: 'kairo', frame: 94, target: [-0.35, 1.15, -7.4] },
-  { shooter: 'rian', frame: 99, target: [-0.35, 1.15, -7.0] },
-  { shooter: 'kairo', frame: 101, target: [-0.35, 1.15, -6.6], big: true },
+  // S2 firefight (75–150), kill Kairo @102 (enemy lari ke arah kamera)
+  { shooter: 'kairo', frame: 82, target: [-0.35, 1.15, -4.5] },
+  { shooter: 'rian', frame: 88, target: [-0.3, 1.15, -4.9] },
+  { shooter: 'kairo', frame: 94, target: [-0.35, 1.15, -5.3] },
+  { shooter: 'rian', frame: 99, target: [-0.35, 1.15, -5.6] },
+  { shooter: 'kairo', frame: 101, target: [-0.35, 1.15, -5.7], big: true },
   // S4 crackUp (240–300), kill Ingrid @268
   { shooter: 'ingrid', frame: 252, target: [-0.5, 1.15, -18.0] },
   { shooter: 'ingrid', frame: 260, target: [-0.5, 1.15, -17.4] },
   { shooter: 'ingrid', frame: 266, target: [-0.45, 1.15, -16.9], big: true },
   // S5 breach (300–360), kill Rian @336
-  { shooter: 'rian', frame: 314, target: [-0.55, 1.15, -32.4] },
-  { shooter: 'rian', frame: 322, target: [-0.55, 1.15, -31.8] },
-  { shooter: 'rian', frame: 330, target: [-0.55, 1.15, -31.2] },
-  { shooter: 'rian', frame: 335, target: [-0.55, 1.15, -30.6], big: true },
+  { shooter: 'rian', frame: 314, target: [-0.45, 1.15, -31.6] },
+  { shooter: 'rian', frame: 322, target: [-0.45, 1.15, -30.6] },
+  { shooter: 'rian', frame: 330, target: [-0.42, 1.15, -29.6] },
+  { shooter: 'rian', frame: 335, target: [-0.38, 1.15, -28.8], big: true },
   // S6 birthday (360–480), kill Kasya @450
   { shooter: 'kasya', frame: 436, target: [-0.45, 1.15, -37.0] },
   { shooter: 'kasya', frame: 444, target: [-0.45, 1.15, -36.2] },
@@ -87,9 +87,9 @@ const FIRE_CUES: FireCue[] = [
 ];
 
 const KILL_EVENTS = [
-  { frame: 102, at: [-0.35, 1.15, -6.4] as Vec3 },
+  { frame: 102, at: [-0.35, 1.15, -5.75] as Vec3 },
   { frame: 268, at: [-0.45, 1.15, -16.8] as Vec3 },
-  { frame: 336, at: [-0.55, 1.15, -30.3] as Vec3 },
+  { frame: 336, at: [-0.28, 1.15, -28.4] as Vec3 },
   { frame: 450, at: [-0.45, 1.15, -34.7] as Vec3 },
 ];
 
@@ -188,10 +188,11 @@ function getCamera(frame: number): CameraState {
 
   if (shot.id === 'breach') {
     const t = interpolate(frame, [300, 360], [0, 1], clamp);
+    const kick = FIRE_CUES.some((f) => f.shooter === 'rian' && frame >= f.frame && frame <= f.frame + 2) ? 0.025 : 0;
     return {
-      position: [lerp(-1.25, -1.0, t), 2.45, lerp(-20.9, -20.5, t)],
-      lookAt: [0.15, 1.05, -27.2],
-      fov: 52,
+      position: [lerp(-0.38, -0.22, t), 2.02 + kick, lerp(-21.0, -20.6, t)],
+      lookAt: [-0.08, 1.12, -28.5],
+      fov: 50,
     };
   }
 
@@ -491,14 +492,14 @@ const Clip02World: React.FC = () => {
         : 0;
       if (dead) {
         applyHeroPose(enemy, frame, fps, 'ko', 0);
-        placeRig(enemy, [-0.35, 0, -6.4], 0.12, fall);
+        placeRig(enemy, [-0.35, 0, -5.75], Math.PI, fall);
         syncRifle(enemy, rifles.enemy, 'hidden');
       } else {
         const ep = interpolate(frame, [75, 102], [0, 1], clamp);
-        const ez = lerp(-9.3, -6.4, ep);
+        const ez = lerp(-3.85, -5.75, ep);
         const runPhase = Math.abs(Math.sin(frame * 0.36)) * 0.06;
         applyHeroPose(enemy, frame, fps, 'run', 0.2);
-        placeRig(enemy, [-0.35, runPhase, ez], 0);
+        placeRig(enemy, [-0.35, runPhase, ez], Math.PI);
         holdTwoHands(enemy);
         syncRifle(enemy, rifles.enemy, 'hold', muzzlePositions.enemy);
       }
@@ -609,10 +610,10 @@ const Clip02World: React.FC = () => {
       syncRifle(rian, rifles.rian, 'hidden');
     } else if (shot.id === 'breach') {
       const squad: { key: Exclude<CastKey, 'enemy'>; pos: Vec3; rot: number; pose: 'idle' | 'walk'; phase: number }[] = [
-        { key: 'rian', pos: [0.85, 0, -24.9], rot: Math.PI + 0.08, pose: 'idle', phase: 0.2 },
-        { key: 'kasya', pos: [-1.05, 0, -25.2], rot: Math.PI - 0.15, pose: 'walk', phase: 0.5 },
-        { key: 'kairo', pos: [-0.35, 0, -24.7], rot: Math.PI + 0.05, pose: 'walk', phase: 0.8 },
-        { key: 'ingrid', pos: [0.35, 0, -25.9], rot: Math.PI, pose: 'idle', phase: 0.35 },
+        { key: 'rian', pos: [0.72, 0, -25.0], rot: Math.PI + 0.2, pose: 'idle', phase: 0.2 },
+        { key: 'kasya', pos: [-0.82, 0, -25.35], rot: Math.PI - 0.16, pose: 'walk', phase: 0.5 },
+        { key: 'kairo', pos: [0.95, 0, -26.15], rot: Math.PI + 0.12, pose: 'walk', phase: 0.8 },
+        { key: 'ingrid', pos: [-1.05, 0, -26.3], rot: Math.PI - 0.14, pose: 'idle', phase: 0.35 },
       ];
       squad.forEach((s) => {
         const r = rig(s.key);
@@ -633,7 +634,7 @@ const Clip02World: React.FC = () => {
 
       // Kenz di sisi kanan, masih tertawa.
       applyHeroPose(kenz, frame, fps, 'idle', 0.65);
-      placeRig(kenz, [1.85, 0, -27.3], 0.3);
+      placeRig(kenz, [1.05, 0, -27.3], Math.PI - 0.18);
       kenzLaugh(1.02, 'mouth');
       syncRifle(kenz, rifles.kenz, 'one', muzzlePositions.kenz);
 
@@ -643,12 +644,12 @@ const Clip02World: React.FC = () => {
         : 0;
       if (dead) {
         applyHeroPose(enemy, frame, fps, 'ko', 0);
-        placeRig(enemy, [-0.55, 0, -30.3], 0.15, fall);
+        placeRig(enemy, [-0.28, 0, -28.4], 0.1, fall);
         syncRifle(enemy, rifles.enemy, 'hidden');
       } else {
         const ep = interpolate(frame, [300, 336], [0, 1], clamp);
-        const ez = lerp(-34.2, -30.3, ep);
-        const ex = lerp(-1.0, -0.55, ep);
+        const ez = lerp(-32.8, -28.4, ep);
+        const ex = lerp(-0.65, -0.28, ep);
         applyHeroPose(enemy, frame, fps, 'run', 0.25);
         placeRig(enemy, [ex, Math.abs(Math.sin(frame * 0.38)) * 0.05, ez], 0.1);
         holdTwoHands(enemy);
@@ -926,7 +927,7 @@ const Clip02World: React.FC = () => {
     hitSpark.group.visible = true;
     hitSpark.group.position.set(...activeKill.at);
     const k = (frame - activeKill.frame) / 6;
-    hitSpark.group.scale.setScalar(1.2 + k * 1.9);
+    hitSpark.group.scale.setScalar(0.85 + k * 1.15);
     hitSpark.group.rotation.z = frame * 0.8;
   } else {
     hitSpark.group.visible = false;
