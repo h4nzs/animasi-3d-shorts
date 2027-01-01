@@ -5,6 +5,7 @@ import { DEMO_OFFICE_SHOTS, getDemoDuration } from './episodes/demoOffice';
 import { EP01, getEpisodeDuration } from './episodes/ep01';
 import { EP02_DURATION, EP02Scene } from './scenes/EP02Scene';
 import { EP03_DURATION, EP03Scene } from './scenes/EP03Scene';
+import { EP04_DURATION, EP04Scene } from './scenes/EP04Scene';
 import { Clip01Scene, CLIP01_DURATION } from './scenes/Clip01Scene';
 import { Clip01LootScene, CLIP01LOOT_DURATION } from './scenes/Clip01LootScene';
 import { ExperimentLabScene, type LabProps } from './scenes/ExperimentLabScene';
@@ -34,6 +35,14 @@ export const RemotionRoot: React.FC = () => {
           durationInFrames: getEpisodeDuration(props.episode),
           fps: props.episode.fps,
         })}
+      />
+      <Composition
+        id="EP04"
+        component={EP04Scene}
+        durationInFrames={EP04_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
       />
       <Composition
         id="EP03"

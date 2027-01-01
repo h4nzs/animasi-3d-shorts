@@ -227,3 +227,9 @@ ffmpeg -v error -y -ss <detik> -i out/<nama>.mp4 -frames:v 1 /tmp/opencode/democ
 - [ ] Temuan baru ditambahkan ke `docs/agent-dataset/lessons.jsonl` + `experiments.md` bila perlu.
 - [ ] `out/` tidak ikut ter-stage (sudah di .gitignore).
 - [ ] Commit message jelas; push ke `origin main` bila diminta.
+
+## 4u. QA episode orisinal multi-job (`EP04`, L-164, L-165)
+- [ ] VO gabungan dari beberapa job dirapikan urutannya sesuai naskah; `durationInFrames` = ceil(durasi VO × 30); caption = teks naskah (bukan ejaan STT) dan **kontigu** tanpa frame kosong/overlap; shot start dihitung dari caption.
+- [ ] Pose MCU/close tidak memakai `think`/`facepalm`/`leanWall` bila menutupi wajah; karakter `char6` (poni mini) & `char19` (masker) dicek kontras dan jarak kamera (jangan close-up terlalu dekat).
+- [ ] Env yang dipakai satu episode dibuat sekali di `useMemo` + di-dispose semua (`disposeEp02Group`); prop baru (neraca) masuk frame di shot yang dimaksud.
+- [ ] Ambient loop tiap env (mean ≈ −36..−38 dB) + one-shot SFX orisinal tanpa BGM; semua file `public/sfx/ep04-*.wav` & VO ada; `npm run typecheck` + `npm run validate:dataset` lolos.
