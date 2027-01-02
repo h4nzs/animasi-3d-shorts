@@ -11,8 +11,6 @@ const Z_LASH = 4.48 * PX;
 const Z_BROW = 4.10 * PX;
 const Z_MOUTH = 4.05 * PX;
 const Z_MOUTH_CAVITY = 4.066 * PX;
-const Z_MOUTH_TONGUE = 4.076 * PX;
-const Z_MOUTH_TEETH = 4.082 * PX;
 // Efek komedi di depan headHat agar tidak tertutup poni
 const Z_FX = 4.50 * PX;
 
@@ -541,28 +539,6 @@ export function createFaceRig(config: FaceConfig = {}): FaceRig {
     { x: 0, y: 0.3 * H, w: 0.44 * W, h: 0.14 * H },
   ];
   openMouth.add(blockMesh(cavityRects, cavityMat, Z_MOUTH_CAVITY));
-
-  const tongueMat = new THREE.MeshBasicMaterial({ color: '#E879A6' });
-  const tongue = blockMesh(
-    [
-      { x: -0.11 * W, y: -0.31 * H, w: 0.2 * W, h: 0.17 * H },
-      { x: 0.11 * W, y: -0.31 * H, w: 0.2 * W, h: 0.17 * H },
-    ],
-    tongueMat,
-    Z_MOUTH_TONGUE,
-  );
-  openMouth.add(tongue);
-
-  const teethMat = new THREE.MeshBasicMaterial({ color: '#FFFDF7' });
-  const teeth = blockMesh(
-    [
-      { x: -0.12 * W, y: 0.245 * H, w: 0.22 * W, h: 0.17 * H },
-      { x: 0.12 * W, y: 0.245 * H, w: 0.22 * W, h: 0.17 * H },
-    ],
-    teethMat,
-    Z_MOUTH_TEETH,
-  );
-  openMouth.add(teeth);
   openMouth.visible = false;
 
   // Blush blocky bertangga.
@@ -696,7 +672,6 @@ export function applyFaceExpression(
   let blush = 0;
   let sweat = false;
   let mouthVariant: MouthVariant = 'flat';
-  let allowTongue = true;
   const mouthCurve = face.meta.mouthCurve;
 
   const applyClosedVariant = () => {
@@ -730,7 +705,6 @@ export function applyFaceExpression(
     mouthScaleX = 0.65;
     mouthScaleY = 2.0;
     sweat = true;
-    allowTongue = false;
   } else if (preset === 'angry') {
     eyeScaleY = 0.78;
     pupilScale = 0.82;
@@ -738,7 +712,6 @@ export function applyFaceExpression(
     browY = -0.25;
     mouthScaleX = 0.9;
     mouthScaleY = 0.55;
-    allowTongue = false;
   } else if (preset === 'sad') {
     lookY = -0.25;
     eyeScaleY = 0.85;
@@ -746,7 +719,6 @@ export function applyFaceExpression(
     browY = 0.05;
     mouthScaleX = 0.75;
     mouthScaleY = 0.45;
-    allowTongue = false;
   } else if (preset === 'smug') {
     baseBlink = 0.36;
     lookX = 0.4;
@@ -822,7 +794,7 @@ export function applyFaceExpression(
   face.rightBrow.rotation.z = -browTilt;
   face.leftBrow.rotation.z = browTilt;
 
-  // Mulut: tertutup (varian blocky) atau terbuka (bibir+bibir dalam+gigi/lidah).
+  // Mulut: tertutup (varian blocky) atau terbuka (bingkai bibir + rongga gelap; tanpa gigi/lidah).
   // Ambang buka: mouthScaleY <= ~0.9 = bibir tertutup, >= ~1.0 mulai terbuka.
   const openness = clamp((mouthScaleY - 0.92) / 0.58, 0, 1.15);
   const isOpen = openness > 0.1;
@@ -847,13 +819,6 @@ export function applyFaceExpression(
     openMouth.visible = isOpen;
     if (isOpen) {
       openMouth.scale.set(1, openness, 1);
-      const tongueMesh = openMouth.children[2] as THREE.Mesh | undefined;
-      const teethMesh = openMouth.children[3] as THREE.Mesh | undefined;
-      if (teethMesh) teethMesh.visible = preset !== 'shock' && preset !== 'sad';
-      if (tongueMesh) {
-        tongueMesh.visible =
-          allowTongue && preset !== 'shock' && preset !== 'sad' && openness > 0.22;
-      }
     }
   }
 
