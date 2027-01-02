@@ -45,17 +45,18 @@ Aturan tanda: `elbow.rotation.x <= 0`, `knee.rotation.x >= 0`, `waist.rotation.x
   `applyFaceExpression(rig.face, frame, fps, preset, overrides)` setelah `applyHeroPose`.
 - `preset`: `'neutral' | 'happy' | 'talk' | 'shock' | 'angry' | 'sad' | 'smug' | 'blush'`.
 - Grid wajah 8x8 px dari dagu (tidak dikali 2 untuk skin 128px). `eyeY` dalam px.
-- Z-layer: mata/pupil/kelopak/alis/mulut 4.03–4.10 px (di belakang `headHat`); blush/sweat 4.50 px (di depan).
+- Z-layer: sclera 4.03 / iris 4.046 / shine 4.062 / kelopak 4.075 / alis 4.10 px (di belakang `headHat`); **garis lash + bulu mata lentik 4.48 px** (di depan `headHat` agar tidak tertutup rambut); mulut 4.05–4.082 px; blush/sweat/tears 4.50 px (di depan).
 - `overrides.blink` menggantikan autoBlink → set `autoBlink:false` untuk setengah tertutup.
 - `glance = Math.tanh(Math.sin(t*2.4)*3)` memberi lirikan yang diam sejenak lalu beralih.
 
 | Karakter | eyeWidth×eyeHeight | eyeY | showShine | Pupil | skinColor | mouthY |
 | --- | --- | --- | --- | --- | --- | --- |
-| Kenz (char1) | 2×1 | 2.0 | false | `#800000` | `#EFE3EE` | `mouthY: 0.8` |
+| Kenz (char1) | 2×1.55 | 2.05 | false | `#800000` (iris `#A01A1A`) | `#EFE3EE` | `mouthY: 0.8`, `baseLidCover 0.24` |
 | Kasya (char2) | 2×2 | 1.9 | true | `#D8A0D8` | `#F5C6AE` | `mouthY: 0.8` |
 | Kairo (char3) | 2×2 | 3.1 | true | `#2B1D14` | `#DAA691` | `mouthY: 0.95` |
 | Rian (char4) | 2×2 | 2.6 | true | `#1E3A8A` | `#EBAE80` | `mouthY: 0.95` |
 
+- **Blocky detail (2027-01-02, L-167):** semua fitur tetap quad persegi (`makeBlockGeometry`) — jangan pakai ShapeGeometry/kurva halus (sudah dicoba, user minta blocky). Field `FaceConfig` opsional: `irisColor, lashColor, lipColor, lashes, lashLength, baseLidCover, browThickness, browArch, mouthCurve, eyeHighlightColor`. Perempuan P = `lashes:true` + `lipColor` + brow tipis melengkung; Kenz `baseLidCover .24` (half-lidded) + sclera 2×1.55. Mulut: `openness = clamp((mouthScaleY-.5)/.95,0,1.12)`; `mouthScaleY` ≤ ~0.58 → varian tertutup blocky (`flat/soft/smile/frown/stern/smirk/shy`), lebih besar → mulut terbuka (bibir+rongga+gigi+lidah; `shock`/`sad` tanpa gigi-lidah). Lash line+lashes satu mesh yang ikut turun bersama kelopak (`boundary = lidTopY - lidHeight*cover - lashHeight*.35`).
 - **Standar ukuran mata:** skin MC 64x64 = mata 2x2 px. Ukuran besar (3x4/4x4) bukan default; preset `'shock'` memperbesar basis 2x2 dengan `eyeScaleX 1.5`, `eyeScaleY 1.9` (~3x3.8 px). Mulut `mouthY 0.95` = tepat di atas pixel baris pertama dari bawah; `0.8` = sedikit lebih bawah.
 
 ## 5. Proporsi prop (karakter 2.0 unit)
