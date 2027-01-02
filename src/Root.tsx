@@ -11,6 +11,7 @@ import { Clip01LootScene, CLIP01LOOT_DURATION } from './scenes/Clip01LootScene';
 import { Clip02Scene, CLIP02_DURATION } from './scenes/Clip02Scene';
 import { ExperimentLabScene, type LabProps } from './scenes/ExperimentLabScene';
 import { HeadshotScene, type HeadshotProps } from './scenes/HeadshotScene';
+import { FaceLabScene, type FaceLabProps } from './scenes/FaceLabScene';
 import { LabActScene, LAB_ACT_DURATION } from './scenes/LabActScene';
 import { LabActionScene, LAB_ACTION_DURATION } from './scenes/LabActionScene';
 import { LabPS2Scene, LAB_PS2_DURATION } from './scenes/LabPS2Scene';
@@ -175,6 +176,15 @@ export const RemotionRoot: React.FC = () => {
         durationInFrames={30}
         fps={30}
         width={1080}
+        height={1080}
+      />
+      <Composition
+        id="FaceLab"
+        component={FaceLabScene}
+        defaultProps={{ characterId: 'char1' as CharacterId } satisfies FaceLabProps}
+        durationInFrames={30}
+        fps={30}
+        width={1920}
         height={1080}
       />
       <Composition

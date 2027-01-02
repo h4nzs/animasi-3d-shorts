@@ -342,6 +342,7 @@ function createEye(
   eye.add(sclera);
 
   const pupil = new THREE.Group();
+  pupil.position.z = Z_IRIS;
   eye.add(pupil);
 
   const rimMat = new THREE.MeshBasicMaterial({ color: shade(irisColor, -0.45) });
@@ -350,29 +351,29 @@ function createEye(
   const irisBottomMat = new THREE.MeshBasicMaterial({ color: shade(irisColor, -0.24) });
   const coreMat = new THREE.MeshBasicMaterial({ color: shade(irisColor, -0.58) });
 
-  pupil.add(blockMesh([{ x: 0, y: 0, w: pupilW, h: pupilH }], rimMat, Z_IRIS));
+  pupil.add(blockMesh([{ x: 0, y: 0, w: pupilW, h: pupilH }], rimMat, 0));
   const innerW = pupilW * 0.82;
   const innerH = pupilH * 0.86;
-  pupil.add(blockMesh([{ x: 0, y: 0, w: innerW, h: innerH }], irisMat, Z_IRIS + 0.004 * PX));
+  pupil.add(blockMesh([{ x: 0, y: 0, w: innerW, h: innerH }], irisMat, 0.004 * PX));
   pupil.add(
     blockMesh(
       [{ x: 0, y: innerH * 0.3, w: innerW, h: innerH * 0.26 }],
       irisTopMat,
-      Z_IRIS + 0.008 * PX,
+      0.008 * PX,
     ),
   );
   pupil.add(
     blockMesh(
       [{ x: 0, y: -innerH * 0.34, w: innerW, h: innerH * 0.18 }],
       irisBottomMat,
-      Z_IRIS + 0.008 * PX,
+      0.008 * PX,
     ),
   );
   pupil.add(
     blockMesh(
       [{ x: 0, y: 0, w: pupilW * 0.4, h: pupilH * 0.4 }],
       coreMat,
-      Z_IRIS + 0.012 * PX,
+      0.012 * PX,
     ),
   );
   if (showShine) {
@@ -382,7 +383,7 @@ function createEye(
       blockMesh(
         [{ x: -pupilW * 0.19, y: pupilH * 0.2, w: big, h: big }],
         shineMat,
-        Z_SHINE,
+        Z_SHINE - Z_IRIS,
       ),
     );
     const small = big * 0.46;
@@ -390,7 +391,7 @@ function createEye(
       blockMesh(
         [{ x: pupilW * 0.2, y: -pupilH * 0.1, w: small, h: small }],
         shineMat,
-        Z_SHINE + 0.002 * PX,
+        Z_SHINE - Z_IRIS + 0.002 * PX,
       ),
     );
   }
@@ -713,8 +714,8 @@ export function applyFaceExpression(
     eyeScaleY = 0.88;
     pupilScale = 1.18;
     browY = 0.25;
-    mouthScaleX = 1.15;
-    mouthScaleY = 0.9;
+    mouthScaleX = 1.2;
+    mouthScaleY = 1.25;
     blush = 0.35;
   } else if (preset === 'talk') {
     const flap = Math.abs(Math.sin(t * 11.5));
@@ -722,9 +723,9 @@ export function applyFaceExpression(
     mouthScaleX = 0.8 + flap * 0.3;
     mouthScaleY = 0.35 + flap * 1.15;
   } else if (preset === 'shock') {
-    eyeScaleX = 1.5;
-    eyeScaleY = 1.9;
-    pupilScale = 0.45;
+    eyeScaleX = 1.3;
+    eyeScaleY = 1.55;
+    pupilScale = 0.58;
     browY = 0.55;
     mouthScaleX = 0.65;
     mouthScaleY = 2.0;
@@ -798,18 +799,16 @@ export function applyFaceExpression(
   // Mata: skala, pupil look, kelopak + garis bulu mata.
   face.rightEye.scale.set(eyeScaleX, eyeScaleY, 1);
   face.leftEye.scale.set(eyeScaleX, eyeScaleY, 1);
-  face.rightPupil.scale.setScalar(pupilScale);
-  face.leftPupil.scale.setScalar(pupilScale);
+  face.rightPupil.scale.set(pupilScale, pupilScale, 1);
+  face.leftPupil.scale.set(pupilScale, pupilScale, 1);
   const lookPX = lookX * face.meta.maxLookX * PX;
   const lookPY = lookY * face.meta.maxLookY * PX;
-  face.rightPupil.position.set(lookPX, lookPY, 0);
-  face.leftPupil.position.set(lookPX, lookPY, 0);
+  face.rightPupil.position.set(lookPX, lookPY, Z_IRIS);
+  face.leftPupil.position.set(lookPX, lookPY, Z_IRIS);
 
-  const cover = clamp(
-    face.meta.baseLidCover + (1 - face.meta.baseLidCover) * finalBlink,
-    0,
-    1,
-  );
+  // Saat kaget/terkejut, kelopak half-lidded (mis. Kenz) ikut terangkat.
+  const baseLid = preset === 'shock' ? face.meta.baseLidCover * 0.15 : face.meta.baseLidCover;
+  const cover = clamp(baseLid + (1 - baseLid) * finalBlink, 0, 1);
   face.rightLid.scale.y = cover;
   face.leftLid.scale.y = cover;
   // Lash line & outer lashes ikut turun bersama kelopak.
@@ -824,8 +823,9 @@ export function applyFaceExpression(
   face.leftBrow.rotation.z = browTilt;
 
   // Mulut: tertutup (varian blocky) atau terbuka (bibir+bibir dalam+gigi/lidah).
-  const openness = clamp((mouthScaleY - 0.5) / 0.95, 0, 1.12);
-  const isOpen = openness > 0.08;
+  // Ambang buka: mouthScaleY <= ~0.9 = bibir tertutup, >= ~1.0 mulai terbuka.
+  const openness = clamp((mouthScaleY - 0.92) / 0.58, 0, 1.15);
+  const isOpen = openness > 0.1;
   face.mouth.scale.set(mouthScaleX, 1, 1);
 
   const openMouth = face.mouth.children.find((c) => c instanceof THREE.Group) as
