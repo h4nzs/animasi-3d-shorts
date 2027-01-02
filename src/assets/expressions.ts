@@ -721,14 +721,14 @@ export function applyFaceExpression(
   } else if (preset === 'angry') {
     eyeScaleY = 0.78;
     pupilScale = 0.82;
-    browTilt = -0.34;
+    browTilt = 0.34;
     browY = -0.25;
     mouthScaleX = 0.9;
     mouthScaleY = 0.55;
   } else if (preset === 'sad') {
     lookY = -0.25;
     eyeScaleY = 0.85;
-    browTilt = 0.3;
+    browTilt = -0.3;
     browY = 0.05;
     mouthScaleX = 0.75;
     mouthScaleY = 0.45;
