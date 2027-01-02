@@ -11,6 +11,7 @@ const Z_LASH = 4.48 * PX;
 const Z_BROW = 4.10 * PX;
 const Z_MOUTH = 4.05 * PX;
 const Z_MOUTH_CAVITY = 4.066 * PX;
+const Z_MOUTH_TONGUE = 4.074 * PX;
 // Efek komedi di depan headHat agar tidak tertutup poni
 const Z_FX = 4.50 * PX;
 
@@ -539,6 +540,18 @@ export function createFaceRig(config: FaceConfig = {}): FaceRig {
     { x: 0, y: 0.3 * H, w: 0.44 * W, h: 0.14 * H },
   ];
   openMouth.add(blockMesh(cavityRects, cavityMat, Z_MOUTH_CAVITY));
+
+  // Lidah menempel di dalam rongga (bukan di bibir bawah): dua blok kecil di tengah-bawah.
+  const tongueMat = new THREE.MeshBasicMaterial({ color: '#E879A6' });
+  const tongue = blockMesh(
+    [
+      { x: -0.085 * W, y: -0.1 * H, w: 0.15 * W, h: 0.16 * H },
+      { x: 0.085 * W, y: -0.1 * H, w: 0.15 * W, h: 0.16 * H },
+    ],
+    tongueMat,
+    Z_MOUTH_TONGUE,
+  );
+  openMouth.add(tongue);
   openMouth.visible = false;
 
   // Blush blocky bertangga.
@@ -794,7 +807,7 @@ export function applyFaceExpression(
   face.rightBrow.rotation.z = -browTilt;
   face.leftBrow.rotation.z = browTilt;
 
-  // Mulut: tertutup (varian blocky) atau terbuka (bingkai bibir + rongga gelap; tanpa gigi/lidah).
+  // Mulut: tertutup (varian blocky) atau terbuka (bingkai bibir + rongga gelap + lidah di dalam, tanpa gigi).
   // Ambang buka: mouthScaleY <= ~0.9 = bibir tertutup, >= ~1.0 mulai terbuka.
   const openness = clamp((mouthScaleY - 0.92) / 0.58, 0, 1.15);
   const isOpen = openness > 0.1;
@@ -819,6 +832,11 @@ export function applyFaceExpression(
     openMouth.visible = isOpen;
     if (isOpen) {
       openMouth.scale.set(1, openness, 1);
+      const tongueMesh = openMouth.children[2] as THREE.Mesh | undefined;
+      if (tongueMesh) {
+        tongueMesh.visible =
+          preset !== 'shock' && preset !== 'sad' && openness > 0.22;
+      }
     }
   }
 
